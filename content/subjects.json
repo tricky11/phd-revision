@@ -1,0 +1,8 @@
+[
+  {"id": "probability", "title": "Probability Theory", "pool": "Maths", "color": "#2563eb",
+   "description": "Axioms, conditioning, random variables, named distributions, joint and conditional distributions, functions of random variables, multivariate Gaussian."},
+  {"id": "algorithms", "title": "Design and Analysis of Algorithms", "pool": "Theory", "color": "#16a34a",
+   "description": "Recurrences, greedy, divide and conquer, dynamic programming, flows, randomized and streaming algorithms, NP-hardness, approximation, plus a data-structures fix-list."},
+  {"id": "ml", "title": "Machine Learning", "pool": "Systems", "color": "#9333ea",
+   "description": "Bias-variance, regression, logistic regression, Bayes and naive Bayes, SVMs and kernels, trees and ensembles, clustering, PCA, neural networks."}
+]
