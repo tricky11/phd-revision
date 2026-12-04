@@ -7,3 +7,5 @@ tools
 content-ids.snapshot.json
 package-lock.json
 *.md
+test-results
+playwright-report

@@ -23,7 +23,7 @@ function CardsBody({ all }: { all: AllContent }) {
   const items = useStore((s) => s.items)
   const [subject, setSubject] = useState('')
   const [run, setRun] = useState<Card[] | null>(null)
-  const [now] = useState(() => Date.now())
+  const [now, setNow] = useState(() => Date.now())
 
   const entries: QueueEntry[] = useMemo(
     () =>
@@ -36,7 +36,16 @@ function CardsBody({ all }: { all: AllContent }) {
   const fresh = entries.filter((e) => !items[e.id]?.seen)
   const byId = (id: string) => all.cards.get(id)!.card
 
-  if (run) return <CardSession initial={run} onExit={() => setRun(null)} />
+  if (run)
+    return (
+      <CardSession
+        initial={run}
+        onExit={() => {
+          setNow(Date.now())
+          setRun(null)
+        }}
+      />
+    )
 
   return (
     <>

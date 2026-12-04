@@ -39,4 +39,8 @@ Where the spec left a choice, the simpler option was taken:
 - `order` questions use up/down buttons only (no drag and drop), which also satisfies the keyboard and tap requirement.
 - The confidence selector is optional: skipping it records no confidence (so it cannot raise the danger flag).
 - The "Mistakes" notebook lists questions whose latest attempt was wrong, partial or a confidence-1 guess, plus any danger item, until marked understood.
+- Offline: the service worker (vite-plugin-pwa) precaches the shell, every content chunk and the KaTeX woff2 fonts; `e2e/offline.spec.ts` checks a lesson loads with the network off. Updates apply automatically on the next visit after a deploy.
+- Review covers quiz questions; flashcards have their own due queue under Cards. In cram mode (under 10 hours to the interview) every seen item is always due.
+- The calibration chart marks 33% / 66% / 92% as the "ideal" accuracy for Guess / Fairly sure / Certain.
+- Lighthouse has not been run in CI; the main shell is about 60 kB gzipped and the maths renderer loads only when a lesson or question opens.
 - The content `index.json` also carries each lesson's question and card ids so the dashboard can compute mastery and due counts without loading lesson bodies.

@@ -13,7 +13,7 @@ export default function Review() {
   const items = useStore((s) => s.items)
   const settings = useStore((s) => s.settings)
   const [session, setSession] = useState<Q[] | null>(null)
-  const [now] = useState(() => Date.now())
+  const [now, setNow] = useState(() => Date.now())
 
   return (
     <>
@@ -25,7 +25,10 @@ export default function Review() {
             items={items}
             now={now}
             session={session}
-            setSession={setSession}
+            setSession={(q) => {
+              setNow(Date.now())
+              setSession(q)
+            }}
             interviewMs={Date.parse(settings.interviewDate) || interviewTime()}
           />
         )}
