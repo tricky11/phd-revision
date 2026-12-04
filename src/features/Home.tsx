@@ -53,6 +53,11 @@ export default function Home() {
           const cont = nextLesson(lastSubject, items)
           const qIds = idx.subjects.flatMap((s) => s.lessons.flatMap((l) => l.q_ids))
           const due = countDue(qIds, items, now)
+          const dueCards = countDue(
+            idx.subjects.flatMap((s) => s.lessons.flatMap((l) => l.c_ids)),
+            items,
+            now,
+          )
           return (
             <>
               <Link to={`/l/${cont.id}`} className="btn primary huge">
@@ -73,6 +78,11 @@ export default function Home() {
                 })}
                 <li>
                   {due} item{due === 1 ? '' : 's'} due for review
+                </li>
+                <li>
+                  <Link to="/cards">
+                    {dueCards} flashcard{dueCards === 1 ? '' : 's'} due
+                  </Link>
                 </li>
               </ul>
               <h2>Subjects</h2>

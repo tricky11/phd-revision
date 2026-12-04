@@ -570,3 +570,9 @@ textarea.note {
 .form.wide {
   max-width: 32rem;
 }
+.timer {
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 0.5rem 0;
+}

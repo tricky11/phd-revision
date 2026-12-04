@@ -6,6 +6,8 @@ import LessonPage from './features/lesson/LessonPage'
 import Mistakes from './features/Mistakes'
 import Review from './features/review/Review'
 import Practice from './features/practice/Practice'
+import Cards from './features/cards/Cards'
+import Interview from './features/interview/Interview'
 import Settings from './features/Settings'
 import { useStore } from './store'
 
@@ -33,6 +35,8 @@ export default function App() {
         <nav aria-label="Main" className="nav">
           <NavLink to="/review">Review</NavLink>
           <NavLink to="/practice">Practice</NavLink>
+          <NavLink to="/cards">Cards</NavLink>
+          <NavLink to="/interview">Interview</NavLink>
           <NavLink to="/mistakes">Mistakes</NavLink>
           <NavLink to="/settings">Settings</NavLink>
         </nav>
@@ -50,6 +54,8 @@ export default function App() {
           <Route path="/l/:lessonId" element={<LessonPage />} />
           <Route path="/review" element={<Review />} />
           <Route path="/practice" element={<Practice />} />
+          <Route path="/cards" element={<Cards />} />
+          <Route path="/interview" element={<Interview />} />
           <Route path="/mistakes" element={<Mistakes />} />
           <Route path="/settings" element={<Settings />} />
           <Route
