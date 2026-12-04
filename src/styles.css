@@ -195,3 +195,284 @@ a.card:hover {
     animation: none !important;
   }
 }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.qcard {
+  margin: 1.25rem 0;
+}
+fieldset.qbody {
+  border: 0;
+  padding: 0;
+  margin: 0.5rem 0;
+  min-width: 0;
+}
+.opts {
+  display: grid;
+  gap: 0.5rem;
+}
+.opt {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.opt.right {
+  background: var(--okbg);
+}
+.opt.wrong {
+  background: var(--badbg);
+}
+.opt input {
+  margin-top: 0.35rem;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.key {
+  color: var(--muted);
+  font-size: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 0.35rem;
+  margin-top: 0.2rem;
+}
+.optbody {
+  flex: 1;
+  min-width: 0;
+}
+.tag.good {
+  color: var(--ok);
+  font-weight: 600;
+}
+.tag.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+.tf {
+  display: flex;
+  gap: 0.75rem;
+}
+.btn.big {
+  flex: 1;
+  font-size: 1.1rem;
+  padding: 1rem;
+}
+.btn.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.btn.right {
+  background: var(--okbg);
+}
+.btn.sm {
+  min-width: 44px;
+  padding: 0.3rem 0.6rem;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.fill {
+  line-height: 2.4;
+}
+.fill .rich-inline {
+  display: inline;
+}
+input.blank {
+  font: inherit;
+  width: 9rem;
+  max-width: 100%;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--accent);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--fg);
+}
+input.blank.right {
+  background: var(--okbg);
+}
+input.blank.wrong {
+  background: var(--badbg);
+}
+.num-in {
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  width: 100%;
+  max-width: 16rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--fg);
+  min-height: 44px;
+}
+.order {
+  list-style: decimal inside;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.orow,
+.mrow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.mrow {
+  margin-bottom: 0.4rem;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.match select {
+  font: inherit;
+  padding: 0.4rem;
+  min-height: 44px;
+  max-width: 55%;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+textarea.note {
+  width: 100%;
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+}
+.rubric {
+  list-style: none;
+  padding: 0;
+}
+.rubric li {
+  padding: 0.35rem 0;
+}
+.qactions {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.conf {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.chip {
+  font: inherit;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  min-height: 40px;
+  cursor: pointer;
+}
+.chip.on {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.hint {
+  background: var(--card);
+  border-left: 4px solid var(--accent);
+  padding: 0.4rem 0.8rem;
+  margin: 0;
+}
+.feedback {
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+}
+.feedback.good {
+  background: var(--okbg);
+}
+.feedback.bad {
+  background: var(--badbg);
+}
+.feedback.part {
+  background: var(--card);
+}
+.verdict {
+  font-weight: 700;
+  margin: 0;
+}
+.qmeta {
+  margin-bottom: 0.3rem;
+}
+.flash .face {
+  width: 100%;
+  min-height: 12rem;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  display: grid;
+  align-content: center;
+  gap: 0.4rem;
+}
+.grades {
+  margin-top: 0.75rem;
+}
+.grades .btn {
+  flex: 1;
+}
+.progress {
+  height: 6px;
+  background: var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress > div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+.lhead {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding: 0.5rem 0;
+  z-index: 5;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.stat {
+  text-align: center;
+}
+.stat b {
+  display: block;
+  font-size: 1.6rem;
+}

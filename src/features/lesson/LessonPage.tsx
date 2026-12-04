@@ -1,43 +1,219 @@
+import { useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { loadLesson } from '../../lib/content'
 import { useAsync } from '../../lib/useAsync'
 import { AsyncView } from '../../components/Async'
 import { Rich } from '../../components/Rich'
+import { FlashCard } from '../../components/FlashCard'
+import { QuestionCard, type AttemptInput } from '../../components/quiz/QuestionCard'
+import { useSettings } from '../../store/settings'
+import type { Item, Lesson, Q, Subject } from '../../types'
+import type { Result } from '../../lib/grading'
 
-/** M1: read-only lesson view. Replaced by the interactive player in M2. */
 export default function LessonPage() {
   const { lessonId = '' } = useParams()
   const [state, retry] = useAsync('lesson:' + lessonId, () => loadLesson(lessonId))
   return (
     <AsyncView state={state} retry={retry}>
-      {({ subject, lesson }) => (
-        <article style={{ ['--accent' as string]: subject.color }}>
-          <p>
-            <Link to={`/s/${subject.id}`}>← {subject.title}</Link>
-          </p>
-          <h1>{lesson.title}</h1>
-          {lesson.items.map((it, i) =>
-            it.kind === 'text' ? (
-              <Rich key={i} md={it.md} />
-            ) : it.kind === 'quiz' ? (
-              <div key={i} className="card">
-                <Rich md={it.prompt} />
-              </div>
-            ) : (
-              <div key={i} className="card">
-                <strong>Flashcards</strong>
-                <ul>
-                  {it.cards.map((c) => (
-                    <li key={c.id}>
-                      <Rich md={c.front} inline />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ),
-          )}
-        </article>
-      )}
+      {({ subject, lesson }) => <Player key={lesson.id} subject={subject} lesson={lesson} />}
     </AsyncView>
+  )
+}
+
+interface QResult {
+  q: Q
+  result: Result | 'skipped'
+}
+
+function Player({ subject, lesson }: { subject: Subject; lesson: Lesson }) {
+  const [round, setRound] = useState<{ items: Item[]; n: number }>({ items: lesson.items, n: 0 })
+  const [pos, setPos] = useState(0)
+  const [results, setResults] = useState<Record<string, QResult>>({})
+  const started = useRef(Date.now())
+  const seed = useMemo(() => `${lesson.id}:${Date.now()}`, [lesson.id])
+  const confidenceOn = useSettings((s) => s.confidenceOn)
+  const items = round.items
+  const done = pos >= items.length
+  const next = () => setPos((p) => p + 1)
+
+  const record = (q: Q, result: Result | 'skipped') => setResults((r) => ({ ...r, [q.id]: { q, result } }))
+  const onSubmit = (q: Q) => (a: AttemptInput) => record(q, a.correct)
+  const onAmend = (q: Q) => (p: { correct?: Result }) => p.correct !== undefined && record(q, p.correct)
+
+  const idx = subject.lessons.findIndex((l) => l.id === lesson.id)
+  const nextLesson = subject.lessons[idx + 1]
+
+  if (done)
+    return (
+      <Summary
+        subject={subject}
+        lesson={lesson}
+        results={items
+          .filter((i): i is Q => i.kind === 'quiz')
+          .map((q) => results[q.id] ?? { q, result: 'skipped' as const })}
+        ms={Date.now() - started.current}
+        nextLessonId={nextLesson?.id}
+        onRetry={(missed) => {
+          setRound({ items: missed, n: round.n + 1 })
+          setPos(0)
+          setResults({})
+          started.current = Date.now()
+        }}
+      />
+    )
+
+  const item = items[pos]
+  return (
+    <article style={{ ['--accent' as string]: subject.color }}>
+      <div className="lhead">
+        <p className="small">
+          <Link to={`/s/${subject.id}`}>← {subject.title}</Link>
+        </p>
+        <h1 className="ltitle">{lesson.title}</h1>
+        <div
+          className="progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={items.length}
+          aria-valuenow={pos}
+          aria-label="Lesson progress"
+        >
+          <div style={{ width: `${(pos / items.length) * 100}%` }} />
+        </div>
+      </div>
+      {item.kind === 'text' ? (
+        <>
+          <Rich md={item.md} />
+          <button type="button" className="btn primary" onClick={next}>
+            Continue
+          </button>
+        </>
+      ) : item.kind === 'quiz' ? (
+        <QuestionCard
+          key={`${round.n}:${item.id}`}
+          q={item}
+          seed={seed + round.n}
+          confidenceOn={confidenceOn}
+          onSubmit={onSubmit(item)}
+          onAmend={onAmend(item)}
+          onNext={next}
+          onSkip={() => {
+            record(item, 'skipped')
+            next()
+          }}
+          nextLabel={pos === items.length - 1 ? 'Finish' : 'Continue'}
+        />
+      ) : (
+        <CardsStep key={pos} cards={item.cards} onDone={next} />
+      )}
+    </article>
+  )
+}
+
+function CardsStep({
+  cards,
+  onDone,
+}: {
+  cards: { id: string; front: string; back: string }[]
+  onDone: () => void
+}) {
+  const [i, setI] = useState(0)
+  return (
+    <section aria-label="Flashcards">
+      <h2>
+        Flashcards ({Math.min(i + 1, cards.length)}/{cards.length})
+      </h2>
+      <FlashCard key={i} card={cards[i]} onGrade={() => (i + 1 >= cards.length ? onDone() : setI(i + 1))} />
+    </section>
+  )
+}
+
+function Summary({
+  subject,
+  lesson,
+  results,
+  ms,
+  nextLessonId,
+  onRetry,
+}: {
+  subject: Subject
+  lesson: Lesson
+  results: QResult[]
+  ms: number
+  nextLessonId?: string
+  onRetry: (missed: Q[]) => void
+}) {
+  const answered = results.filter((r) => r.result !== 'skipped')
+  const correct = results.filter((r) => r.result === true).length
+  const missed = results.filter((r) => r.result !== true)
+  const tags = new Map<string, { ok: number; n: number }>()
+  for (const r of answered)
+    for (const t of r.q.tags.length ? r.q.tags : ['untagged']) {
+      const e = tags.get(t) ?? { ok: 0, n: 0 }
+      e.n++
+      if (r.result === true) e.ok++
+      tags.set(t, e)
+    }
+  const mins = Math.max(1, Math.round(ms / 60000))
+  return (
+    <article style={{ ['--accent' as string]: subject.color }}>
+      <h1>Lesson complete: {lesson.title}</h1>
+      <div className="summary-grid">
+        <div className="card stat">
+          <b>
+            {correct}/{results.length}
+          </b>
+          correct
+        </div>
+        <div className="card stat">
+          <b>{mins} min</b>time
+        </div>
+        <div className="card stat">
+          <b>{results.length - answered.length}</b>skipped
+        </div>
+      </div>
+      {tags.size > 0 && (
+        <>
+          <h2>Accuracy by tag</h2>
+          <ul>
+            {[...tags].map(([t, e]) => (
+              <li key={t}>
+                {t}: {e.ok}/{e.n}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {missed.length > 0 && (
+        <>
+          <h2>Missed questions</h2>
+          {missed.map((r) => (
+            <div key={r.q.id} className="card" style={{ marginBottom: '.6rem' }}>
+              <Rich md={r.q.prompt} />
+              <p className="small muted">
+                {r.result === 'skipped' ? 'Skipped' : r.result === 'partial' ? 'Partly correct' : 'Incorrect'}
+              </p>
+              <Rich md={r.q.type === 'explain' ? r.q.model_answer : r.q.explanation} />
+            </div>
+          ))}
+        </>
+      )}
+      <div className="row">
+        {missed.length > 0 && (
+          <button type="button" className="btn" onClick={() => onRetry(missed.map((m) => m.q))}>
+            Retry missed ({missed.length})
+          </button>
+        )}
+        {nextLessonId ? (
+          <Link className="btn primary" to={`/l/${nextLessonId}`}>
+            Next lesson
+          </Link>
+        ) : (
+          <Link className="btn primary" to={`/s/${subject.id}`}>
+            Back to {subject.title}
+          </Link>
+        )}
+      </div>
+    </article>
   )
 }
