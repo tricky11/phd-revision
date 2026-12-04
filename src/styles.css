@@ -567,3 +567,6 @@ textarea.note {
   color: #fff;
   border-color: var(--bad);
 }
+.form.wide {
+  max-width: 32rem;
+}

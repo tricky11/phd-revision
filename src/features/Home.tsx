@@ -51,8 +51,8 @@ export default function Home() {
           const lastSubject =
             idx.subjects.find((s) => s.lessons.some((l) => l.q_ids.includes(lastQ))) ?? idx.subjects[0]
           const cont = nextLesson(lastSubject, items)
-          const allIds = idx.subjects.flatMap((s) => s.lessons.flatMap((l) => [...l.q_ids, ...l.c_ids]))
-          const due = countDue(allIds, items, now)
+          const qIds = idx.subjects.flatMap((s) => s.lessons.flatMap((l) => l.q_ids))
+          const due = countDue(qIds, items, now)
           return (
             <>
               <Link to={`/l/${cont.id}`} className="btn primary huge">
