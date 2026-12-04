@@ -22,6 +22,8 @@ try {
       lessons: lessons.map((l: Obj) => {
         const lm = { ...l }
         delete lm.items
+        lm.q_ids = l.items.filter((it: Obj) => it.kind === 'quiz').map((it: Obj) => it.id)
+        lm.c_ids = l.items.flatMap((it: Obj) => (it.kind === 'cards' ? it.cards.map((c: Obj) => c.id) : []))
         return lm
       }),
     })

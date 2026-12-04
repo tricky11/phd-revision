@@ -51,3 +51,36 @@ export async function loadLesson(lessonId: string) {
   const lesson = subject.lessons.find((l) => l.id === lessonId)!
   return { subject, lesson }
 }
+
+export interface QRef {
+  q: import('../types').Q
+  lesson: import('../types').Lesson
+  subject: Subject
+}
+
+export interface AllContent {
+  subjects: Subject[]
+  questions: Map<string, QRef>
+  cards: Map<string, { card: import('../types').Card; lesson: import('../types').Lesson; subject: Subject }>
+}
+
+let allP: Promise<AllContent> | null = null
+/** Every subject loaded and indexed by question/card id (for mistakes, review, practice, stats). */
+export function loadAll(): Promise<AllContent> {
+  if (!allP) {
+    allP = loadAllSubjects().then((subjects) => {
+      const questions: AllContent['questions'] = new Map()
+      const cards: AllContent['cards'] = new Map()
+      for (const subject of subjects)
+        for (const lesson of subject.lessons)
+          for (const it of lesson.items) {
+            if (it.kind === 'quiz') questions.set(it.id, { q: it, lesson, subject })
+            else if (it.kind === 'cards')
+              for (const card of it.cards) cards.set(card.id, { card, lesson, subject })
+          }
+      return { subjects, questions, cards }
+    })
+    allP.catch(() => (allP = null))
+  }
+  return allP
+}

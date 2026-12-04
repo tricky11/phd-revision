@@ -56,6 +56,10 @@ export interface LessonMeta {
   n_questions: number
   n_cards: number
 }
+export interface IndexLesson extends LessonMeta {
+  q_ids: string[]
+  c_ids: string[]
+}
 export interface Lesson extends LessonMeta {
   items: Item[]
 }
@@ -70,7 +74,7 @@ export interface Subject extends SubjectMeta {
   lessons: Lesson[]
 }
 export interface IndexSubject extends SubjectMeta {
-  lessons: LessonMeta[]
+  lessons: IndexLesson[]
 }
 export interface ContentIndex {
   schema_version: number

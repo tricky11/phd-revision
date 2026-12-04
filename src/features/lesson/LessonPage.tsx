@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { loadLesson } from '../../lib/content'
 import { useAsync } from '../../lib/useAsync'
@@ -6,7 +6,7 @@ import { AsyncView } from '../../components/Async'
 import { Rich } from '../../components/Rich'
 import { FlashCard } from '../../components/FlashCard'
 import { QuestionCard, type AttemptInput } from '../../components/quiz/QuestionCard'
-import { useSettings } from '../../store/settings'
+import { useStore } from '../../store'
 import type { Item, Lesson, Q, Subject } from '../../types'
 import type { Result } from '../../lib/grading'
 
@@ -31,14 +31,33 @@ function Player({ subject, lesson }: { subject: Subject; lesson: Lesson }) {
   const [results, setResults] = useState<Record<string, QResult>>({})
   const started = useRef(Date.now())
   const seed = useMemo(() => `${lesson.id}:${Date.now()}`, [lesson.id])
-  const confidenceOn = useSettings((s) => s.confidenceOn)
+  const confidenceOn = useStore((s) => s.settings.confidenceOn)
+  const { recordAttempt, amendAttempt, completeLesson, addStudyMs, gradeCard } = useStore.getState()
+  const stepStart = useRef(Date.now())
   const items = round.items
   const done = pos >= items.length
-  const next = () => setPos((p) => p + 1)
+  const next = () => {
+    stepStart.current = Date.now()
+    setPos((p) => p + 1)
+  }
 
   const record = (q: Q, result: Result | 'skipped') => setResults((r) => ({ ...r, [q.id]: { q, result } }))
-  const onSubmit = (q: Q) => (a: AttemptInput) => record(q, a.correct)
-  const onAmend = (q: Q) => (p: { correct?: Result }) => p.correct !== undefined && record(q, p.correct)
+  const onSubmit = (q: Q) => (a: AttemptInput) => {
+    record(q, a.correct)
+    recordAttempt(a)
+  }
+  const onAmend = (q: Q) => (p: { correct?: Result; override?: boolean; note?: string }) => {
+    if (p.correct !== undefined) record(q, p.correct)
+    amendAttempt(q.id, p)
+  }
+
+  const quizCount = items.filter((i) => i.kind === 'quiz').length
+  useEffect(() => {
+    if (!done || round.n !== 0) return
+    const all = Object.values(results)
+    completeLesson(lesson.id, quizCount ? all.filter((r) => r.result === true).length / quizCount : 1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done])
 
   const idx = subject.lessons.findIndex((l) => l.id === lesson.id)
   const nextLesson = subject.lessons[idx + 1]
@@ -84,7 +103,14 @@ function Player({ subject, lesson }: { subject: Subject; lesson: Lesson }) {
       {item.kind === 'text' ? (
         <>
           <Rich md={item.md} />
-          <button type="button" className="btn primary" onClick={next}>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => {
+              addStudyMs(Date.now() - stepStart.current)
+              next()
+            }}
+          >
             Continue
           </button>
         </>
@@ -104,18 +130,20 @@ function Player({ subject, lesson }: { subject: Subject; lesson: Lesson }) {
           nextLabel={pos === items.length - 1 ? 'Finish' : 'Continue'}
         />
       ) : (
-        <CardsStep key={pos} cards={item.cards} onDone={next} />
+        <CardsStep key={pos} cards={item.cards} onGrade={gradeCard} onDone={next} />
       )}
     </article>
   )
 }
 
 function CardsStep({
+  onGrade,
   cards,
   onDone,
 }: {
   cards: { id: string; front: string; back: string }[]
   onDone: () => void
+  onGrade: (id: string, g: 1 | 2 | 3 | 4) => void
 }) {
   const [i, setI] = useState(0)
   return (
@@ -123,7 +151,15 @@ function CardsStep({
       <h2>
         Flashcards ({Math.min(i + 1, cards.length)}/{cards.length})
       </h2>
-      <FlashCard key={i} card={cards[i]} onGrade={() => (i + 1 >= cards.length ? onDone() : setI(i + 1))} />
+      <FlashCard
+        key={i}
+        card={cards[i]}
+        onGrade={(g) => {
+          onGrade(cards[i].id, g)
+          if (i + 1 >= cards.length) onDone()
+          else setI(i + 1)
+        }}
+      />
     </section>
   )
 }

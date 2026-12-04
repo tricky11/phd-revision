@@ -476,3 +476,94 @@ textarea.note {
   display: block;
   font-size: 1.6rem;
 }
+.nav {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.nav a {
+  color: var(--fg);
+  text-decoration: none;
+  padding: 0.3rem 0.2rem;
+}
+.nav a.active {
+  font-weight: 700;
+  border-bottom: 2px solid var(--accent);
+}
+.banner {
+  background: var(--badbg);
+  color: var(--fg);
+  margin: 0;
+  padding: 0.6rem 1rem;
+}
+.hero {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.count {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0.2rem 0;
+}
+.btn.huge {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  font-size: 1.1rem;
+  padding: 1rem;
+}
+.plan {
+  padding-left: 1.2rem;
+}
+.subject-card {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.subject-card h3 {
+  margin: 0 0 0.2rem;
+}
+.ring {
+  flex: none;
+}
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+}
+.form label {
+  display: grid;
+  gap: 0.25rem;
+}
+.form input,
+.form select {
+  font: inherit;
+  padding: 0.5rem;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+}
+.form .check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.form .check input {
+  min-height: auto;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.danger {
+  color: var(--bad);
+}
+.bad-text {
+  color: var(--bad);
+}
+.danger-btn {
+  background: var(--bad);
+  color: #fff;
+  border-color: var(--bad);
+}

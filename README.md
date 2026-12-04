@@ -32,4 +32,11 @@ Edit the Markdown in `content/` (format in `FORMAT.md`) and push. Never reorder 
 
 ## Decisions
 
-Notes where the spec left a choice are listed here as milestones land.
+Where the spec left a choice, the simpler option was taken:
+
+- A lesson is "complete" when every quiz question in it has been attempted at least once (flashcards are optional). Mastery averages box/5 over questions and cards, unseen counting 0.
+- A hinted correct answer earns half a Leitner box (boxes can be fractional, e.g. 2.5; intervals use the floor). A correct "guess" (confidence 1) leaves the box unchanged.
+- `order` questions use up/down buttons only (no drag and drop), which also satisfies the keyboard and tap requirement.
+- The confidence selector is optional: skipping it records no confidence (so it cannot raise the danger flag).
+- The "Mistakes" notebook lists questions whose latest attempt was wrong, partial or a confidence-1 guess, plus any danger item, until marked understood.
+- The content `index.json` also carries each lesson's question and card ids so the dashboard can compute mastery and due counts without loading lesson bodies.
