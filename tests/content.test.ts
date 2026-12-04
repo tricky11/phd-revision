@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildContent, parseLesson } from '../scripts/content-lib'
@@ -72,7 +73,7 @@ describe('validation rules fail on bad fixtures', () => {
   })
 
   it('duplicate lesson ids and unknown subjects fail the build', () => {
-    const dir = fs.mkdtempSync(path.join(root, 'tests/fixtures/tmp-'))
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prepapp-'))
     try {
       fs.mkdirSync(path.join(dir, 's'))
       fs.writeFileSync(path.join(dir, 'subjects.json'), JSON.stringify([{ id: 's', title: 'S' }]))
