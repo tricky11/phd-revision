@@ -20,7 +20,7 @@ type: fill
 q: The first principal component is the eigenvector of the {{c}} matrix with the {{e}} eigenvalue.
 blank: c | covariance | sample covariance
 blank: e | largest | largest | maximum | top
-exp: Maximising w^T S w with ||w||=1 gives S w = lambda w, with variance lambda.
+exp: Maximising $w^\top Sw$ with $\|w\|=1$ gives $Sw=\lambda w$, with variance $\lambda$.
 diff: 1
 tag: pca
 ```
@@ -30,7 +30,7 @@ type: numeric
 q: The covariance matrix has eigenvalues 4 and 1. What fraction of the variance does the first principal component explain?
 ans: 0.8
 tol: 0.001
-exp: 4 / (4 + 1) = 0.8.
+exp: $4 / (4 + 1) = 0.8$.
 diff: 1
 tag: variance-explained
 ```
@@ -38,10 +38,10 @@ tag: variance-explained
 ```quiz
 type: explain
 q: Derive why the first principal component is the top eigenvector of the covariance matrix.
-model: After centring the data, the variance of the projection onto a unit vector w is w^T S w where S is the sample covariance. To find the direction of maximum variance we maximise w^T S w subject to w^T w = 1. Introduce a Lagrange multiplier lambda; setting the gradient of w^T S w - lambda (w^T w - 1) to zero gives S w = lambda w, so w must be an eigenvector. Then the variance equals w^T S w = lambda, so it is maximised by the eigenvector with the largest eigenvalue. Subsequent components are the next eigenvectors, orthogonal since S is symmetric.
-rubric: Writes the objective w^T S w with the unit-norm constraint
-rubric: Uses a Lagrange multiplier to reach S w = lambda w
-rubric: Concludes variance = lambda so choose the largest eigenvalue
+model: After centring the data, the variance of the projection onto a unit vector $w$ is $w^\top Sw$ where $S$ is the sample covariance. To find the direction of maximum variance we maximise $w^\top Sw$ subject to $w^\top w=1$. Introduce a Lagrange multiplier $\lambda$; setting the gradient of $w^\top Sw-\lambda(w^\top w-1)$ to zero gives $Sw=\lambda w$, so $w$ must be an eigenvector. Then the variance equals $w^\top Sw=\lambda$, so it is maximised by the eigenvector with the largest eigenvalue. Subsequent components are the next eigenvectors, orthogonal since $S$ is symmetric.
+rubric: Writes the objective $w^\top Sw$ with the unit-norm constraint
+rubric: Uses a Lagrange multiplier to reach $Sw=\lambda w$
+rubric: Concludes variance $=\lambda$ so choose the largest eigenvalue
 diff: 3
 tag: pca
 ```
@@ -59,7 +59,7 @@ opt: Columns of $U$
 opt*: Columns of $V$
 opt: Diagonal entries of $\Sigma$
 opt: Rows of $U$
-exp: V holds the right singular vectors, which are the eigenvectors of X^T X. The eigenvalues are sigma_i^2 / n.
+exp: $V$ holds the right singular vectors, which are the eigenvectors of $X^\top X$. The eigenvalues are $\sigma_i^2/n$.
 diff: 2
 tag: svd
 ```
@@ -87,11 +87,11 @@ tag: pca
 
 ```cards
 front: PCA objective
-back: Maximise w^T S w subject to ||w||=1: S w = lambda w; pick the largest eigenvalue.
+back: Maximise $w^\top Sw$ subject to $\|w\|=1$: $Sw=\lambda w$; pick the largest eigenvalue.
 front: PCA via SVD
-back: Centred X = U Sigma V^T: principal directions = columns of V; eigenvalues sigma_i^2/n; scores = U Sigma.
+back: Centred $X=U\Sigma V^\top$: principal directions = columns of $V$; eigenvalues $\sigma_i^2/n$; scores = $U\Sigma$.
 front: Variance explained
-back: sum_{i<=k} lambda_i / sum_i lambda_i.
+back: $\sum_{i\le k}\lambda_i\big/\sum_i\lambda_i$.
 front: PCA caveats
 back: Centre, scale features, linear and unsupervised; high variance is not high predictive value.
 ```

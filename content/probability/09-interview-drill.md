@@ -32,7 +32,7 @@ type: numeric
 q: A fair coin is tossed 100 times. Using Chebyshev with $k=2$ on the number of heads (mean 50, standard deviation 5), what is the upper bound on $P(|X-50|\ge10)$?
 ans: 0.25
 tol: 0.001
-exp: 1/k^2 = 1/4. The normal approximation gives about 0.05, so Chebyshev is valid but loose.
+exp: $1/k^2 = 1/4$. The normal approximation gives about 0.05, so Chebyshev is valid but loose.
 diff: 2
 tag: chebyshev
 ```
@@ -44,9 +44,9 @@ Cover the model answer, answer aloud in 60–90 seconds, then check the rubric.
 ```quiz
 type: explain
 q: Monty Hall: three doors, one prize. You pick door 1, the host (who knows) opens a losing door 3. Should you switch? Why?
-model: Switching wins with probability 2/3. Your first pick is right with probability 1/3. If it is wrong (probability 2/3) the host is forced to open the only other losing door, so the remaining door wins. Equivalently, conditioning on the host's action leaves 1/3 on your door and 2/3 on the other. The host's knowledge is what makes this differ from a random reveal.
-rubric: States 2/3 for switching
-rubric: Explains using the initial 1/3 versus 2/3 split or Bayes
+model: Switching wins with probability $\tfrac{2}{3}$. Your first pick is right with probability $\tfrac{1}{3}$. If it is wrong (probability $\tfrac{2}{3}$) the host is forced to open the only other losing door, so the remaining door wins. Equivalently, conditioning on the host's action leaves $\tfrac{1}{3}$ on your door and $\tfrac{2}{3}$ on the other. The host's knowledge is what makes this differ from a random reveal.
+rubric: States $\tfrac{2}{3}$ for switching
+rubric: Explains using the initial $\tfrac{1}{3}$ versus $\tfrac{2}{3}$ split or Bayes
 rubric: Notes that the host's knowledge matters
 diff: 2
 tag: bayes
@@ -54,8 +54,8 @@ tag: bayes
 
 ```quiz
 type: explain
-q: A test for a rare condition is 99% accurate. You test positive. Why is the chance you have it not 99%?
-model: Because of base rates. P(condition | positive) = P(+ | condition)P(condition) / P(+), and P(+) includes false positives from the large healthy majority. With prevalence 1%, sensitivity 99% and a 5% false-positive rate the posterior is about 1/6. The prior matters as much as the test accuracy.
+q: A test for a rare condition (1 in 1,000 people have it) is 99% accurate: it is positive for 99% of people who have it and negative for 99% of people who do not. You test positive. Why is the chance you have it not 99%?
+model: Because of base rates. $P(\text{condition}\mid +)=P(+\mid\text{condition})P(\text{condition})/P(+)$, and $P(+)$ includes false positives from the large healthy majority. With prevalence 1%, sensitivity 99% and a 5% false-positive rate the posterior is about $\tfrac{1}{6}$. The prior matters as much as the test accuracy.
 rubric: Names Bayes' rule and the role of the prior
 rubric: Mentions false positives from the healthy group
 rubric: Gives a worked number or the intuition
@@ -66,8 +66,8 @@ tag: bayes
 ```quiz
 type: explain
 q: When can a Poisson distribution approximate a binomial, and what is the underlying reason?
-model: When n is large, p is small and np = lambda is moderate. The binomial pmf C(n,k)p^k(1-p)^(n-k) tends to e^{-lambda} lambda^k/k! because C(n,k)p^k tends to lambda^k/k! and (1-p)^(n-k) tends to e^{-lambda}. Poisson models counts of many rare, nearly independent events.
-rubric: Gives the conditions n large, p small, np fixed
+model: When $n$ is large, $p$ is small and $np=\lambda$ is moderate. The binomial pmf $\binom nk p^k(1-p)^{n-k}$ tends to $e^{-\lambda}\lambda^k/k!$ because $\binom nk p^k$ tends to $\lambda^k/k!$ and $(1-p)^{n-k}$ tends to $e^{-\lambda}$. Poisson models counts of many rare, nearly independent events.
+rubric: Gives the conditions $n$ large, $p$ small, $np$ fixed
 rubric: Sketches the limit of the pmf or names the rare-events idea
 diff: 2
 tag: poisson
@@ -76,7 +76,7 @@ tag: poisson
 ```quiz
 type: explain
 q: Is the exponential distribution memoryless? Why does that matter for modelling waiting times, and what does it imply for a queue?
-model: Yes: P(X>s+t | X>s)=P(X>t). It means that the remaining wait does not depend on how long you have already waited, so the hazard rate is constant, as for a process with no ageing. In queueing (M/M/1) it makes the system Markov, since the residual service time and the time to next arrival need no history, which makes the analysis tractable.
+model: Yes: $P(X>s+t\mid X>s)=P(X>t)$. It means that the remaining wait does not depend on how long you have already waited, so the hazard rate is constant, as for a process with no ageing. In queueing $(M/M/1)$ it makes the system Markov, since the residual service time and the time to next arrival need no history, which makes the analysis tractable.
 rubric: States and justifies memorylessness
 rubric: Connects to constant hazard rate
 rubric: Mentions Markov property in queues or Poisson processes
@@ -87,10 +87,10 @@ tag: exponential
 ```quiz
 type: explain
 q: Explain how you would show that the sample mean of i.i.d. data is a good estimate of the true mean, and how many samples you need for a given accuracy.
-model: The estimator is unbiased with variance sigma^2/n, so by Chebyshev (or the weak law) it concentrates around mu. By the CLT, the error is about N(0, sigma^2/n), so a 95% interval is mean plus or minus 1.96 sigma/sqrt(n). To get half-width epsilon you need n about (1.96 sigma/epsilon)^2. Halving the error needs four times the data.
-rubric: Gives unbiasedness and variance sigma^2/n
+model: The estimator is unbiased with variance $\sigma^2/n$, so by Chebyshev (or the weak law) it concentrates around $\mu$. By the CLT, the error is about $N(0, \sigma^2/n)$, so a 95% interval is mean plus or minus $1.96\,\sigma/\sqrt n$. To get half-width $\epsilon$ you need $n\approx(1.96\,\sigma/\epsilon)^2$. Halving the error needs four times the data.
+rubric: Gives unbiasedness and variance $\sigma^2/n$
 rubric: Uses CLT for the interval
-rubric: Gives n scaling as 1/epsilon^2
+rubric: Gives $n$ scaling as $1/\epsilon^2$
 diff: 3
 tag: clt
 ```
@@ -98,10 +98,10 @@ tag: clt
 ```quiz
 type: explain
 q: Coupon collector: there are $n$ equally likely coupon types. How many draws do you expect before you have all types? Sketch the derivation.
-model: Let T_i be the draws needed to go from i-1 distinct coupons to i distinct. Each is geometric with success probability (n-i+1)/n, so E[T_i] = n/(n-i+1). By linearity E[T] = sum_{i=1}^n n/(n-i+1) = n * H_n, about n ln n.
+model: Let $T_i$ be the draws needed to go from $i-1$ distinct coupons to $i$ distinct. Each is geometric with success probability $(n-i+1)/n$, so $E[T_i] = n/(n-i+1)$. By linearity $E[T]=\sum_{i=1}^{n}\frac{n}{n-i+1}=n\,H_n$, about $n \ln n$.
 rubric: Splits the process into geometric stages
 rubric: Uses linearity of expectation
-rubric: Arrives at n times the harmonic number, about n ln n
+rubric: Arrives at $n$ times the harmonic number, about $n \ln n$
 diff: 3
 tag: indicator
 ```
@@ -109,7 +109,7 @@ tag: indicator
 ```quiz
 type: explain
 q: Two random variables are uncorrelated. Can you conclude they are independent? When, if ever?
-model: No. Uncorrelated means zero covariance, a statement about linear dependence only; for example X~N(0,1) and Y=X^2 have covariance E[X^3]=0 yet Y is a function of X. The implication does hold when the pair is jointly Gaussian, and also for two Bernoulli variables, since zero covariance forces the joint pmf to factorise. Being merely marginally normal is not enough.
+model: No. Uncorrelated means zero covariance, a statement about linear dependence only; for example $X\sim N(0,1)$ and $Y=X^2$ have covariance $E[X^3]=0$ yet $Y$ is a function of $X$. The implication does hold when the pair is jointly Gaussian, and also for two Bernoulli variables, since zero covariance forces the joint pmf to factorise. Being merely marginally normal is not enough.
 rubric: Says no in general with a valid counterexample
 rubric: States joint Gaussian as the exception
 rubric: Does not confuse marginally normal with jointly normal
@@ -121,9 +121,9 @@ tag: independence
 front: Weak law of large numbers
 back: Sample mean converges in probability to the true mean.
 front: Central limit theorem
-back: (S_n - n mu)/(sigma sqrt n) converges in distribution to N(0,1).
+back: $(S_n-n\mu)/(\sigma\sqrt n)$ converges in distribution to $N(0,1)$.
 front: Markov and Chebyshev
-back: P(X>=a)<=E[X]/a for X>=0; P(|X-mu|>=k sigma)<=1/k^2.
+back: $P(X\ge a)\le E[X]/a$ for $X\ge0$; $P(|X-\mu|\ge k\sigma)\le1/k^2$.
 front: Coupon collector
-back: Expected draws n*H_n, about n ln n.
+back: Expected draws $n\cdot H_n$, about $n \ln n$.
 ```

@@ -32,7 +32,7 @@ type: fill
 q: In randomized quicksort, the elements of rank $i<j$ are compared with probability {{p}}, so the expected comparison count is about {{c}}.
 blank: p | 2/(j-i+1) | 2/(j - i + 1)
 blank: c | 2n ln n | 2 n ln n | 1.39 n log n | 1.39 n log2 n
-exp: They are compared iff one of them is the first pivot among the j-i+1 elements between them.
+exp: They are compared iff one of them is the first pivot among the $j-i+1$ elements between them.
 diff: 3
 tag: quicksort
 ```
@@ -41,7 +41,7 @@ tag: quicksort
 type: tf
 q: Karger's algorithm returns a minimum cut with probability 1 in a single run.
 ans: false
-exp: One run succeeds with probability at least 2/(n(n-1)); you repeat it about n^2 ln n times to get high probability.
+exp: One run succeeds with probability at least $2/(n(n-1))$; you repeat it about $n^2 \ln n$ times to get high probability.
 diff: 1
 tag: karger
 ```
@@ -62,7 +62,7 @@ opt: $1/n$
 opt*: $k/n$
 opt: $k/2$
 opt: $1/k$
-exp: Item i enters with probability k/i and then survives each later step with probability 1 - 1/j; the product telescopes to k/n.
+exp: Item $i$ enters with probability $k/i$ and then survives each later step with probability $1 - 1/j$; the product telescopes to $k/n$.
 diff: 2
 tag: reservoir
 ```
@@ -74,7 +74,7 @@ opt: Every item is counted exactly
 opt*: Every item with frequency greater than $n/k$ is among the stored items
 opt: Only the most frequent item is stored
 opt: The sketch uses $O(n)$ space
-exp: Each decrement-all event removes k distinct items' worth of count, so at most n/k decrements occur.
+exp: Each decrement-all event removes $k$ distinct items' worth of count, so at most $n/k$ decrements occur.
 diff: 3
 tag: misra-gries
 ```
@@ -82,10 +82,10 @@ tag: misra-gries
 ```quiz
 type: explain
 q: Design a one-pass algorithm to find all items that make up more than 1% of a huge stream using little memory. State the memory and the guarantee.
-model: Use Misra-Gries with k = 100, that is 99 counters. For each item: if it has a counter, increment it; else if a counter is free, start it at 1; otherwise decrement every counter and drop zeros. Any item with frequency above n/100 is guaranteed to remain in the table at the end, and its stored count under-estimates the true count by at most n/100. A second pass (or a Count-Min sketch) can verify candidates and remove false positives. Memory is O(k) counters, independent of n.
-rubric: Chooses Misra-Gries (or Count-Min) with k about 100
+model: Use Misra-Gries with $k = 100$, that is 99 counters. For each item: if it has a counter, increment it; else if a counter is free, start it at 1; otherwise decrement every counter and drop zeros. Any item with frequency above $n/100$ is guaranteed to remain in the table at the end, and its stored count under-estimates the true count by at most $n/100$. A second pass (or a Count-Min sketch) can verify candidates and remove false positives. Memory is $O(k)$ counters, independent of $n$.
+rubric: Chooses Misra-Gries (or Count-Min) with $k$ about 100
 rubric: Describes the increment, start, and decrement-all rules
-rubric: States the guarantee (freq > n/k retained, error at most n/k) and O(k) memory
+rubric: States the guarantee (freq $> n/k$ retained, error at most $n/k$) and $O(k)$ memory
 diff: 3
 tag: heavy-hitters
 ```
@@ -94,11 +94,11 @@ tag: heavy-hitters
 front: Las Vegas vs Monte Carlo
 back: Las Vegas: always correct, random time. Monte Carlo: fixed time, may err with small probability.
 front: Expected comparisons in randomized quicksort
-back: About 2 n ln n; pair (i,j) compared with probability 2/(j-i+1).
+back: About 2 $n \ln n$; pair $(i,j)$ compared with probability $\frac{2}{j-i+1}$.
 front: Karger min cut
-back: Contract random edges; success >= 2/(n(n-1)); repeat ~ n^2 ln n times.
+back: Contract random edges; success $\ge 2/(n(n-1))$; repeat $\approx n^2 \ln n$ times.
 front: Reservoir sampling
-back: Replace with probability k/i for item i; each item ends up with probability k/n.
+back: Replace with probability $k/i$ for item $i$; each item ends up with probability $k/n$.
 front: Count-Min sketch
-back: d x w counters; estimate = min over rows; over-estimates by at most eps*n with prob 1-delta.
+back: $d\times w$ counters; estimate $=\min$ over rows; over-estimates by at most $\varepsilon n$ with probability $1-\delta$.
 ```

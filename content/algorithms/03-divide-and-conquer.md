@@ -24,7 +24,7 @@ opt: Using FFT
 opt*: Replacing four half-size multiplications by three
 opt: Sorting the digits
 opt: Using randomisation
-exp: Computing (a+b)(c+d) and subtracting ac and bd gives the middle term with one extra multiplication instead of two.
+exp: Computing $(a+b)(c+d)$ and subtracting $ac$ and $bd$ gives the middle term with one extra multiplication instead of two.
 diff: 1
 tag: karatsuba
 ```
@@ -44,7 +44,7 @@ type: numeric
 q: Matrix multiplication: how many half-size multiplications does Strassen use per recursion level (instead of 8)?
 ans: 7
 tol: 0.001
-exp: Seven, giving T(n)=7T(n/2)+O(n^2)=Theta(n^{log2 7}).
+exp: Seven, giving $T(n)=7T(n/2)+O(n^2)=\Theta(n^{\log_{2} 7})$.
 diff: 1
 tag: strassen
 ```
@@ -60,7 +60,7 @@ opt: Because the two subproblems have equal size
 opt*: Because $\tfrac15+\tfrac7{10}<1$, so the total size shrinks geometrically each level
 opt: Because it uses randomisation
 opt: Because the combine step is free
-exp: The total work forms a geometric series with ratio 9/10 dominated by the cn term at the top.
+exp: The total work forms a geometric series with ratio $\tfrac{9}{10}$ dominated by the $cn$ term at the top.
 diff: 3
 tag: selection
 ```
@@ -68,9 +68,9 @@ tag: selection
 ```quiz
 type: explain
 q: Compare quickselect and median of medians. When would you use each?
-model: Quickselect picks a random pivot, partitions, and recurses into the one side that contains the target rank; its expected time is O(n) but the worst case is O(n^2). Median of medians chooses a pivot guaranteed to be between the 30th and 70th percentile, which gives a worst-case O(n) bound, but with a large constant. In practice quickselect (often with a random or median-of-three pivot) is used, and median of medians is used where a worst-case guarantee matters.
-rubric: States expected O(n) and worst-case O(n^2) for quickselect
-rubric: Explains the guaranteed good pivot in median of medians and its O(n) bound
+model: Quickselect picks a random pivot, partitions, and recurses into the one side that contains the target rank; its expected time is $O(n)$ but the worst case is $O(n^2)$. Median of medians chooses a pivot guaranteed to be between the 30th and 70th percentile, which gives a worst-case $O(n)$ bound, but with a large constant. In practice quickselect (often with a random or median-of-three pivot) is used, and median of medians is used where a worst-case guarantee matters.
+rubric: States expected $O(n)$ and worst-case $O(n^2)$ for quickselect
+rubric: Explains the guaranteed good pivot in median of medians and its $O(n)$ bound
 rubric: Mentions the practical trade-off (constants)
 diff: 3
 tag: selection
@@ -78,11 +78,11 @@ tag: selection
 
 ```cards
 front: Merge sort recurrence
-back: T(n)=2T(n/2)+n = Theta(n log n).
+back: $T(n)=2T(n/2)+n = \Theta(n \log n)$.
 front: Karatsuba
-back: Three half-size multiplications: Theta(n^{log2 3}) ~ n^1.585.
+back: Three half-size multiplications: $\Theta(n^{\log_{2} 3}) \approx n^{1.585}$.
 front: Counting inversions
-back: Modify merge: each right-half element output counts the remaining left-half elements. O(n log n).
+back: Modify merge: each right-half element output counts the remaining left-half elements. $O(n \log n)$.
 front: Median of medians
-back: Pivot guaranteed to discard >=30%; T(n)<=T(n/5)+T(7n/10)+cn = O(n).
+back: Pivot guaranteed to discard $\ge 30\%$; $T(n)\le T(n/5)+T(7n/10)+cn = O(n)$.
 ```

@@ -21,7 +21,7 @@ opt: Dijkstra
 opt: BFS
 opt*: Bellman–Ford
 opt: Prim
-exp: Bellman-Ford relaxes all edges n-1 times; a further improvement signals a negative cycle.
+exp: Bellman-Ford relaxes all edges $n-1$ times; a further improvement signals a negative cycle.
 diff: 1
 tag: shortest-paths
 ```
@@ -29,11 +29,11 @@ tag: shortest-paths
 ```quiz
 type: match
 q: Match each algorithm to its running time on a graph with $n$ vertices and $m$ edges.
-pair: BFS => O(n+m)
-pair: Dijkstra with binary heap => O((n+m) log n)
-pair: Bellman–Ford => O(nm)
-pair: Floyd–Warshall => O(n^3)
-exp: BFS is linear; Dijkstra adds a log factor for the heap; Bellman-Ford does n-1 passes over m edges; Floyd-Warshall has three nested loops.
+pair: BFS => $O(n+m)$
+pair: Dijkstra with binary heap => $O((n+m) \log n)$
+pair: Bellman–Ford => $O(nm)$
+pair: Floyd–Warshall => $O(n^3)$
+exp: BFS is linear; Dijkstra adds a $\log n$ factor for the heap; Bellman-Ford does $n-1$ passes over $m$ edges; Floyd-Warshall has three nested loops.
 diff: 1
 tag: shortest-paths
 ```
@@ -51,7 +51,7 @@ type: numeric
 q: Network: $s\to a\,(3)$, $s\to b\,(2)$, $a\to b\,(1)$, $a\to t\,(2)$, $b\to t\,(3)$. What is the maximum flow from $s$ to $t$?
 ans: 5
 tol: 0.001
-exp: Cut {s} has capacity 3+2=5, and 5 is achievable (a->t 2, a->b 1, s->b 2, b->t 3), so max flow = min cut = 5.
+exp: Cut $\{s\}$ has capacity $3+2=5$, and 5 is achievable ($a\to t$: 2, $a\to b$: 1, $s\to b$: 2, $b\to t$: 3), so $\text{max flow}=\text{min cut}=5$.
 diff: 2
 tag: max-flow
 ```
@@ -68,10 +68,10 @@ tag: max-flow
 ```quiz
 type: explain
 q: State the max-flow min-cut theorem and explain how to read a minimum cut off a final residual graph.
-model: The value of a maximum s-t flow equals the minimum capacity over all s-t cuts. When Ford-Fulkerson stops, there is no augmenting path, so let S be the set of vertices reachable from s in the residual graph. Every edge from S to the rest is saturated and every edge back into S carries zero flow, so the flow value equals the capacity of the cut (S, V minus S). Since any flow is at most any cut capacity (weak duality), this cut is a minimum cut and the flow is a maximum flow.
+model: The value of a maximum $s$–$t$ flow equals the minimum capacity over all $s$–$t$ cuts. When Ford-Fulkerson stops, there is no augmenting path, so let $S$ be the set of vertices reachable from $s$ in the residual graph. Every edge from $S$ to the rest is saturated and every edge back into $S$ carries zero flow, so the flow value equals the capacity of the cut ($S$, $V$ minus $S$). Since any flow is at most any cut capacity (weak duality), this cut is a minimum cut and the flow is a maximum flow.
 rubric: States max flow = min cut
-rubric: Defines S as the vertices reachable from s in the residual graph
-rubric: Explains edges leaving S are saturated and incoming edges carry zero flow, giving equality
+rubric: Defines $S$ as the vertices reachable from $s$ in the residual graph
+rubric: Explains edges leaving $S$ are saturated and incoming edges carry zero flow, giving equality
 diff: 3
 tag: max-flow
 ```
@@ -106,13 +106,13 @@ tag: matching
 
 ```cards
 front: Bellman–Ford
-back: O(nm); allows negative edges; detects negative cycles. DP over number of edges.
+back: $O(nm)$; allows negative edges; detects negative cycles. DP over number of edges.
 front: Max-flow min-cut
-back: Maximum flow value = minimum cut capacity. Min cut = vertices reachable from s in the final residual graph.
+back: Maximum flow value = minimum cut capacity. Min cut = vertices reachable from $s$ in the final residual graph.
 front: Bipartite matching via flow
-back: Source -> L -> R -> sink, capacity 1 each; integral max flow = max matching.
+back: Source $\to L\to R\to$ sink, capacity 1 each; integral max flow = max matching.
 front: Hall's theorem
-back: Left side can be matched iff |N(S)| >= |S| for all S subset of L.
+back: Left side can be matched iff $|N(S)| \ge |S|$ for all $S$ subset of $L$.
 front: König's theorem
 back: Bipartite graphs: max matching size = min vertex cover size.
 ```

@@ -40,9 +40,9 @@ tag: interval-scheduling
 ```quiz
 type: explain
 q: Sketch the exchange argument for the earliest-finish-time rule.
-model: Take an optimal solution that agrees with greedy on the first k-1 choices. Greedy's k-th interval g_k finishes no later than the optimum's k-th interval o_k, because greedy picks the compatible interval with the earliest finish. Replace o_k by g_k. The new solution is still feasible, since g_k ends no later than o_k did and so does not clash with o_{k+1}, and it has the same size. It agrees with greedy on k choices. Repeating gives an optimal solution equal to greedy's.
+model: Take an optimal solution that agrees with greedy on the first $k-1$ choices. Greedy's $k$-th interval $g_k$ finishes no later than the optimum's $k$-th interval $o_k$, because greedy picks the compatible interval with the earliest finish. Replace $o_k$ by $g_k$. The new solution is still feasible, since $g_k$ ends no later than $o_k$ did and so does not clash with $o_{k+1}$, and it has the same size. It agrees with greedy on $k$ choices. Repeating gives an optimal solution equal to greedy's.
 rubric: Starts from an optimal solution agreeing with greedy for a prefix
-rubric: Argues g_k finishes no later than o_k
+rubric: Argues $g_k$ finishes no later than $o_k$
 rubric: Shows the swap keeps feasibility and size, then inducts
 diff: 3
 tag: exchange-argument
@@ -72,14 +72,14 @@ type: fill
 q: Kruskal's algorithm sorts the edges and uses a {{d}} data structure to check whether an edge joins two components. Its running time is $O({{t}})$.
 blank: d | union-find | disjoint set | disjoint-set
 blank: t | m log n | m\log n | E log V | m log m
-exp: Sorting dominates: O(m log n).
+exp: Sorting dominates: $O(m \log n)$.
 diff: 1
 tag: mst
 ```
 
 ```quiz
 type: tf
-q: A greedy algorithm that is optimal for one problem on a graph is optimal for every similar problem on that graph.
+q: If a greedy rule is optimal for one optimisation problem (for example earliest-finish-time for interval scheduling), then the same style of greedy rule is optimal for every other optimisation problem on graphs.
 ans: false
 exp: Greedy correctness is proved problem by problem (exchange or stays-ahead arguments). The same rule can fail for a variant, for example nearest-neighbour for TSP.
 diff: 1
@@ -92,7 +92,7 @@ back: Sort by finish time; take each compatible interval. Optimal by exchange ar
 front: Cut property (MST)
 back: The lightest edge crossing any cut belongs to some MST.
 front: Dijkstra requirement
-back: Non-negative edge weights. O((n+m) log n) with a binary heap.
+back: Non-negative edge weights. $O((n+m) \log n)$ with a binary heap.
 front: Huffman coding
 back: Merge the two least frequent symbols repeatedly; builds an optimal prefix code.
 ```

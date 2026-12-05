@@ -22,7 +22,7 @@ opt: $\|w\|$
 opt: $1/\|w\|$
 opt*: $2/\|w\|$
 opt: $2\|w\|$
-exp: The hyperplanes w.x+b = +1 and -1 are 2/||w|| apart, so maximising the margin means minimising ||w||.
+exp: The hyperplanes $w\cdot x+b=+1$ and $-1$ are $2/\|w\|$ apart, so maximising the margin means minimising $\|w\|$.
 diff: 2
 tag: margin
 ```
@@ -34,7 +34,7 @@ opt: Widens the margin and increases regularisation
 opt*: Penalises margin violations more, giving a narrower margin and a risk of overfitting
 opt: Has no effect
 opt: Removes support vectors
-exp: C is the price of slack. A large C approaches the hard-margin solution.
+exp: $C$ is the price of slack. A large $C$ approaches the hard-margin solution.
 diff: 2
 tag: soft-margin
 ```
@@ -62,7 +62,7 @@ opt: All training points equally
 opt*: The support vectors (points with nonzero dual variable, on or inside the margin)
 opt: Only misclassified points
 opt: The mean of each class
-exp: Points strictly outside the margin have alpha = 0 and can be removed without changing the solution.
+exp: Points strictly outside the margin have $\alpha = 0$ and can be removed without changing the solution.
 diff: 2
 tag: support-vectors
 ```
@@ -70,9 +70,9 @@ tag: support-vectors
 ```quiz
 type: explain
 q: Explain the kernel trick and why it works for the SVM.
-model: The SVM dual and the decision function depend on the data only through inner products between points. If we map points with a feature map phi into a higher-dimensional space, we only need phi(x)^T phi(z), which a kernel function k(x,z) can compute directly without forming phi. So the SVM learns a linear separator in the feature space (a non-linear boundary in the input space) at the cost of evaluating the kernel. The RBF kernel corresponds to an infinite-dimensional feature space. The kernel must be positive semi-definite (Mercer) for the dual to remain a convex problem.
+model: The SVM dual and the decision function depend on the data only through inner products between points. If we map points with a feature map $\phi$ into a higher-dimensional space, we only need $\phi(x)^\top\phi(z)$, which a kernel function $k(x,z)$ can compute directly without forming $\phi$. So the SVM learns a linear separator in the feature space (a non-linear boundary in the input space) at the cost of evaluating the kernel. The RBF kernel corresponds to an infinite-dimensional feature space. The kernel must be positive semi-definite (Mercer) for the dual to remain a convex problem.
 rubric: Says the algorithm uses only inner products
-rubric: Explains replacing the inner product with k(x,z)=phi(x)^T phi(z) without computing phi
+rubric: Explains replacing the inner product with $k(x,z)=\phi(x)^\top\phi(z)$ without computing $\phi$
 rubric: Mentions a standard kernel and the positive semi-definite requirement
 diff: 3
 tag: kernels
@@ -82,20 +82,20 @@ tag: kernels
 type: tf
 q: With an RBF kernel, a hard-margin SVM can perfectly separate any labelled training set whose points are all distinct.
 ans: true
-exp: The RBF Gram matrix of distinct points is positive definite (the feature space is infinite-dimensional), so a separating hyperplane exists in feature space. That flexibility is why gamma and C must be tuned to avoid overfitting.
+exp: The RBF Gram matrix of distinct points is positive definite (the feature space is infinite-dimensional), so a separating hyperplane exists in feature space. That flexibility is why $\gamma$ and $C$ must be tuned to avoid overfitting.
 diff: 3
 tag: kernels
 ```
 
 ```cards
 front: Hard-margin SVM
-back: min 1/2 ||w||^2 s.t. y_i (w^T x_i + b) >= 1; margin 2/||w||.
+back: $\min\ \tfrac12\|w\|^2$ s.t. $y_i(w^\top x_i+b)\ge1$; margin $2/\|w\|$.
 front: Soft margin / hinge loss
-back: min 1/2||w||^2 + C sum xi_i; hinge = max(0, 1 - y f(x)).
+back: $\min\ \tfrac12\|w\|^2+C\sum_i\xi_i$; hinge $=\max(0,\,1-y\,f(x))$.
 front: Support vectors
-back: Points with alpha_i > 0 lying on or inside the margin; w = sum alpha_i y_i x_i.
+back: Points with $\alpha_i>0$ lying on or inside the margin; $w=\sum_i\alpha_i y_i x_i$.
 front: Kernel trick
-back: Replace x^T z with k(x,z) = phi(x)^T phi(z); needs a PSD Gram matrix (Mercer).
+back: Replace $x^\top z$ with $k(x,z)=\phi(x)^\top\phi(z)$; needs a PSD Gram matrix (Mercer).
 front: Common kernels
-back: Polynomial (x^T z + 1)^d; RBF exp(-gamma ||x - z||^2).
+back: Polynomial $(x^\top z+1)^d$; RBF $\exp(-\gamma\|x-z\|^2)$.
 ```

@@ -35,7 +35,7 @@ opt: Reduce $B$ to a known NP-hard problem
 opt*: Reduce a known NP-hard problem to $B$
 opt: Give an exponential algorithm for $B$
 opt: Show that $B$ is in NP
-exp: If a known-hard A reduces to B, a fast algorithm for B would give a fast algorithm for A. Membership in NP is separate and needed only for NP-completeness.
+exp: If a known-hard $A$ reduces to $B$, a fast algorithm for $B$ would give a fast algorithm for $A$. Membership in NP is separate and needed only for NP-completeness.
 diff: 2
 tag: reductions
 ```
@@ -61,8 +61,8 @@ Cook–Levin: SAT is NP-complete (encode the computation tableau of a polynomial
 ```quiz
 type: explain
 q: Show that Independent Set reduces to Vertex Cover in polynomial time and prove the reduction correct in both directions.
-model: Given (G, k), output (G, n-k) where n is the number of vertices. If S is an independent set of size k then no edge has both endpoints in S, so every edge has at least one endpoint in V minus S, which is therefore a vertex cover of size n-k. Conversely, if C is a vertex cover of size n-k, then V minus C has size k and contains no edge (otherwise that edge would be uncovered), so it is an independent set of size k. The map is trivially polynomial.
-rubric: States the map (G, k) to (G, n-k)
+model: Given $(G, k)$, output $(G, n-k)$ where $n$ is the number of vertices. If $S$ is an independent set of size $k$ then no edge has both endpoints in $S$, so every edge has at least one endpoint in $V$ minus $S$, which is therefore a vertex cover of size $n-k$. Conversely, if $C$ is a vertex cover of size $n-k$, then $V$ minus $C$ has size $k$ and contains no edge (otherwise that edge would be uncovered), so it is an independent set of size $k$. The map is trivially polynomial.
+rubric: States the map $(G, k)$ to $(G, n-k)$
 rubric: Proves independent set implies vertex cover (the complement)
 rubric: Proves the converse direction
 diff: 3
@@ -96,9 +96,9 @@ back: Yes-instances have polynomial-size certificates verifiable in polynomial t
 front: NP-complete
 back: In NP and NP-hard (every NP problem reduces to it).
 front: Direction of a reduction
-back: To show B is hard, reduce a known-hard A to B (A <=p B).
-front: IS <=p VC
-back: S independent iff V minus S is a vertex cover; k <-> n-k.
+back: To show $B$ is hard, reduce a known-hard $A$ to $B$ ($A\le_p B$).
+front: IS $\le_p$ VC
+back: $S$ independent iff $V$ minus $S$ is a vertex cover; $k \leftrightarrow n-k$.
 front: Cook-Levin
 back: SAT is NP-complete; encode a machine's computation tableau as a CNF formula.
 ```

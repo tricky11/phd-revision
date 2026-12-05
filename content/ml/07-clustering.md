@@ -11,7 +11,7 @@ summary: "Lloyd's algorithm and its objective, initialisation and choosing k, hi
 
 Objective: partition points into $k$ clusters to minimise the within-cluster sum of squares $\sum_{c}\sum_{x\in C_c}\|x-\mu_c\|^2$. **Lloyd's algorithm** alternates: (1) **assign** each point to its nearest centre, (2) **update** each centre to the mean of its points. Each step cannot increase the objective, and there are finitely many partitions, so it **converges**, but only to a **local** minimum that depends on the initialisation. Use **k-means++** (spread the initial centres) and several restarts. The cost per iteration is $O(nkd)$. k-means assumes roughly spherical, similarly sized clusters and is sensitive to scaling and outliers. Choose $k$ with the elbow method, silhouette score, or a validation criterion.
 
-Example in 1-D: points 1, 2, 9, 10 with initial centres 1 and 10. Assign {1,2} and {9,10}; the new centres are 1.5 and 9.5.
+Example in one dimension: points $1,2,9,10$ with initial centres $1$ and $10$. Assign $\{1,2\}$ and $\{9,10\}$; the new centres are $1.5$ and $9.5$.
 
 ```quiz
 type: numeric
@@ -26,7 +26,7 @@ tag: kmeans
 ```quiz
 type: order
 q: Put the steps of Lloyd's k-means algorithm in order.
-item: Initialise the k centres (for example with k-means++)
+item: Initialise the $k$ centres (for example with k-means++)
 item: Assign each point to its nearest centre
 item: Recompute each centre as the mean of its assigned points
 item: Repeat until assignments stop changing
@@ -77,8 +77,8 @@ tag: hierarchical
 ```quiz
 type: explain
 q: Compare k-means and hierarchical clustering, and say how k-means relates to a Gaussian mixture model.
-model: k-means needs k in advance, runs in about O(nkd) per iteration, converges to a local minimum and favours round clusters of similar size. Agglomerative hierarchical clustering needs no k up front and produces a dendrogram that can be cut at any level, but costs O(n^2) memory so it suits smaller data; the result depends on the linkage (single can chain, complete and Ward are compact). A Gaussian mixture fitted with EM uses soft assignments and per-cluster covariances; k-means is the limiting case with equal spherical covariances and hard assignments.
-rubric: Contrasts need for k, scalability, and cluster-shape assumptions
+model: k-means needs $k$ in advance, runs in about $O(nkd)$ per iteration, converges to a local minimum and favours round clusters of similar size. Agglomerative hierarchical clustering needs no $k$ up front and produces a dendrogram that can be cut at any level, but costs $O(n^2)$ memory so it suits smaller data; the result depends on the linkage (single can chain, complete and Ward are compact). A Gaussian mixture fitted with EM uses soft assignments and per-cluster covariances; k-means is the limiting case with equal spherical covariances and hard assignments.
+rubric: Contrasts need for $k$, scalability, and cluster-shape assumptions
 rubric: Mentions linkage and the dendrogram
 rubric: States k-means as a hard-assignment, spherical-covariance limit of a GMM
 diff: 2
@@ -91,7 +91,7 @@ back: Assign each point to the nearest centre; set centres to cluster means; rep
 front: k-means++
 back: Seeds centres far apart (probability proportional to squared distance); reduces bad local minima.
 front: Linkage types
-back: Single (min), complete (max), average, Ward (variance increase).
+back: Single linkage (minimum distance), complete (maximum distance), average, Ward (variance increase).
 front: k-means vs GMM
 back: k-means = hard assignment, equal spherical covariances limit of a GMM fit by EM.
 ```

@@ -20,7 +20,7 @@ type: numeric
 q: You see 3 heads in 3 tosses. What is the Laplace-smoothed estimate $\frac{k+1}{n+2}$ of $P(\text{heads})$?
 ans: 0.8
 tol: 0.001
-exp: (3 + 1) / (3 + 2) = 0.8, whereas the MLE would be 1.0 (probability zero for tails, which is overconfident).
+exp: $(3 + 1) / (3 + 2) = 0.8$, whereas the MLE would be 1.0 (probability zero for tails, which is overconfident).
 diff: 1
 tag: smoothing
 ```
@@ -32,7 +32,7 @@ opt: Ignores the data
 opt*: Multiplies the likelihood by a prior over the parameters
 opt: Always gives a larger estimate
 opt: Uses a different likelihood
-exp: MAP = argmax likelihood x prior. With a flat prior it equals MLE.
+exp: MAP $=\arg\max_\theta\, p(\text{data}\mid\theta)\,p(\theta)$. With a flat prior it equals MLE.
 diff: 1
 tag: map
 ```
@@ -41,7 +41,7 @@ tag: map
 type: tf
 q: The maximum likelihood estimate of a Gaussian's variance, $\frac1n\sum(x_i-\bar x)^2$, is unbiased.
 ans: false
-exp: It underestimates the variance by a factor (n-1)/n; the unbiased version divides by n-1.
+exp: It underestimates the variance by a factor $(n-1)/n$; the unbiased version divides by $n-1$.
 diff: 2
 tag: mle
 ```
@@ -59,7 +59,7 @@ type: numeric
 q: $P(\text{spam})=0.4$, $P(\text{free}\mid\text{spam})=0.5$, $P(\text{free}\mid\text{ham})=0.05$. Compute $P(\text{spam}\mid\text{free})$ to 2 decimals.
 ans: 0.87
 tol: 0.005
-exp: 0.5*0.4 = 0.2; 0.05*0.6 = 0.03; 0.2 / 0.23 = 0.87.
+exp: $0.5\cdot0.4=0.2$; $0.05\cdot0.6=0.03$; $0.2/0.23=0.87$.
 diff: 2
 tag: bayes
 ```
@@ -79,7 +79,7 @@ tag: naive-bayes
 ```quiz
 type: explain
 q: What is the naive Bayes assumption and why does it help? When does the classifier still work although the assumption is false?
-model: It assumes the features are conditionally independent given the class, so P(x|y) is the product over j of P(x_j|y). This replaces a joint distribution with exponentially many parameters by d one-dimensional distributions, so it needs little data, trains by counting, and is fast. Even when the features are correlated the classifier can still pick the right class, because classification only needs the argmax of the posterior to be right, not the probabilities calibrated. Correlated features do make the probabilities overconfident.
+model: It assumes the features are conditionally independent given the class, so $P(x\mid y)$ is the product over $j$ of $P(x_j\mid y)$. This replaces a joint distribution with exponentially many parameters by $d$ one-dimensional distributions, so it needs little data, trains by counting, and is fast. Even when the features are correlated the classifier can still pick the right class, because classification only needs the argmax of the posterior to be right, not the probabilities calibrated. Correlated features do make the probabilities overconfident.
 rubric: States conditional independence given the class and the product form
 rubric: Explains the reduction in parameters or data needs
 rubric: Notes only the argmax must be correct, so it can work although probabilities are miscalibrated
@@ -94,20 +94,20 @@ opt: Logistic regression
 opt*: Naive Bayes
 opt: Support vector machine
 opt: Perceptron
-exp: Naive Bayes models P(x|y)P(y); the others model the decision boundary or P(y|x) directly.
+exp: Naive Bayes models $P(x\mid y)P(y)$; the others model the decision boundary or $P(y\mid x)$ directly.
 diff: 1
 tag: generative
 ```
 
 ```cards
 front: MLE vs MAP
-back: MLE: argmax likelihood. MAP: argmax likelihood x prior; flat prior gives MLE.
+back: MLE: $\arg\max$ likelihood. MAP: $\arg\max$ likelihood $\times$ prior; flat prior gives MLE.
 front: Bernoulli MLE
-back: k/n. Laplace smoothing: (k+1)/(n+2).
+back: $k/n$. Laplace smoothing: $(k+1)/(n+2)$.
 front: Bayes optimal classifier
-back: argmax_y P(x|y)P(y); minimum possible 0-1 error (Bayes error).
+back: $\arg\max_y P(x\mid y)P(y)$; minimum possible $0$-$1$ error (Bayes error).
 front: Naive Bayes
-back: Features conditionally independent given the class: P(x|y)=prod_j P(x_j|y).
+back: Features conditionally independent given the class: $P(x\mid y)=\prod_j P(x_j\mid y)$.
 front: Generative vs discriminative
-back: Generative models P(x,y) (naive Bayes); discriminative models P(y|x) (logistic regression).
+back: Generative models learn $P(x,y)$ (naive Bayes); discriminative models learn $P(y\mid x)$ (logistic regression).
 ```

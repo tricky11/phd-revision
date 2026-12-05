@@ -18,19 +18,19 @@ type: numeric
 q: Fit $y=wx+b$ by least squares to the points (1,2), (2,3), (3,5). What is the slope $w$?
 ans: 1.5
 tol: 0.001
-exp: Slope = S_xy / S_xx. x mean 2, y mean 10/3. S_xx = 2, S_xy = 3, so slope = 1.5.
+exp: Slope $=S_{xy}/S_{xx}$. $x$ mean 2, $y$ mean $\tfrac{10}{3}$. $S_{xx}=2$, $S_{xy}=3$, so slope $=1.5$.
 diff: 2
 tag: ols
 ```
 
 ```quiz
 type: mcq
-q: The least-squares residual vector $y-X\hat w$ is
+q: For least squares with design matrix $X$, targets $y$ and fitted weights $\hat w$, the residual vector $y-X\hat w$ is
 opt: Parallel to $y$
 opt*: Orthogonal to every column of $X$
 opt: Zero
 opt: Orthogonal to $y$
-exp: The normal equations X^T(y - Xw) = 0 say exactly this: the fit is the projection of y onto the column space.
+exp: The normal equations $X^\top(y-Xw)=0$ say exactly this: the fit is the projection of $y$ onto the column space.
 diff: 2
 tag: ols
 ```
@@ -39,7 +39,7 @@ tag: ols
 type: tf
 q: Minimising squared error is the maximum likelihood estimate when the noise is Gaussian.
 ans: true
-exp: The negative log-likelihood is a constant plus the sum of squared residuals divided by 2 sigma squared.
+exp: The negative log-likelihood is a constant plus the sum of squared residuals divided by $2\sigma^2$.
 diff: 1
 tag: mle
 ```
@@ -58,7 +58,7 @@ whose minimiser is the ridge estimate with $\lambda=\sigma^2/\tau^2$. A tight pr
 type: fill
 q: MAP estimation with a Gaussian prior $w\sim N(0,\tau^2I)$ and Gaussian noise of variance $\sigma^2$ gives ridge regression with $\lambda={{l}}$.
 blank: l | sigma^2/tau^2 | \sigma^2/\tau^2 | σ²/τ² | sigma²/tau²
-exp: Compare the two quadratic penalties: 1/(2 sigma^2) and 1/(2 tau^2); the ratio is sigma^2/tau^2.
+exp: Compare the two quadratic penalties: $1/(2\sigma^2)$ and $1/(2\tau^2)$; the ratio is $\sigma^2/\tau^2$.
 diff: 2
 tag: ridge
 ```
@@ -78,10 +78,10 @@ tag: lasso
 ```quiz
 type: explain
 q: Show that ridge regression is MAP estimation with a Gaussian prior and give the relationship between $\lambda$, $\sigma^2$ and $\tau^2$.
-model: With Gaussian noise of variance sigma^2 the negative log-likelihood is ||y - Xw||^2/(2 sigma^2) plus a constant. With a prior w ~ N(0, tau^2 I) the negative log-prior is ||w||^2/(2 tau^2) plus a constant. The negative log-posterior is the sum, and multiplying through by 2 sigma^2 gives ||y - Xw||^2 + (sigma^2/tau^2) ||w||^2, which is the ridge objective with lambda = sigma^2/tau^2. So MAP with that prior equals ridge, and MLE (no prior) is ordinary least squares.
+model: With Gaussian noise of variance $\sigma^2$ the negative log-likelihood is $\|y-Xw\|^2/(2\sigma^2)$ plus a constant. With a prior $w\sim N(0,\tau^2 I)$ the negative log-prior is $\|w\|^2/(2\tau^2)$ plus a constant. The negative log-posterior is the sum, and multiplying through by $2\sigma^2$ gives $\|y-Xw\|^2+(\sigma^2/\tau^2)\|w\|^2$, which is the ridge objective with $\lambda = \sigma^2/\tau^2$. So MAP with that prior equals ridge, and MLE (no prior) is ordinary least squares.
 rubric: Writes the negative log-likelihood and negative log-prior
 rubric: Combines them and rescales to the ridge form
-rubric: States lambda = sigma^2/tau^2 and notes MLE is the flat-prior case
+rubric: States $\lambda=\sigma^2/\tau^2$ and notes MLE is the flat-prior case
 diff: 2
 tag: ridge
 ```
@@ -100,11 +100,11 @@ tag: ridge
 
 ```cards
 front: Normal equations
-back: X^T X w = X^T y; w = (X^T X)^{-1} X^T y.
+back: $X^\top Xw=X^\top y$; $w=(X^\top X)^{-1}X^\top y$.
 front: OLS as MLE
-back: Gaussian noise: -log L = ||y-Xw||^2/(2 sigma^2) + const.
+back: Gaussian noise: $-\log L=\|y-Xw\|^2/(2\sigma^2)+\text{const}$.
 front: Ridge solution
-back: w = (X^T X + lambda I)^{-1} X^T y; MAP with prior N(0, tau^2 I), lambda = sigma^2/tau^2.
+back: $w=(X^\top X+\lambda I)^{-1}X^\top y$; MAP with prior $N(0,\tau^2 I)$, $\lambda=\sigma^2/\tau^2$.
 front: Lasso vs ridge
 back: L1 gives sparse weights (Laplace prior); L2 shrinks without zeroing (Gaussian prior).
 ```

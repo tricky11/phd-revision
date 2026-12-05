@@ -16,7 +16,7 @@ type: numeric
 q: A node has two classes in proportions 0.5 and 0.5. What is its entropy in bits?
 ans: 1
 tol: 0.001
-exp: -0.5 log2 0.5 - 0.5 log2 0.5 = 1 bit, the maximum for two classes.
+exp: $-0.5\log_2 0.5-0.5\log_2 0.5=1$ bit, the maximum for two classes.
 diff: 1
 tag: entropy
 ```
@@ -26,7 +26,7 @@ type: numeric
 q: A node has class proportions 0.8 and 0.2. What is its Gini impurity?
 ans: 0.32
 tol: 0.001
-exp: 1 - (0.64 + 0.04) = 0.32.
+exp: $1 - (0.64 + 0.04) = 0.32$.
 diff: 1
 tag: gini
 ```
@@ -93,11 +93,11 @@ tag: ensembles
 
 ```cards
 front: Entropy and Gini
-back: H=-sum p log2 p; G=1-sum p^2. Information gain = parent impurity - weighted children impurity.
+back: $H=-\sum_i p_i\log_2 p_i$; $G=1-\sum_i p_i^2$. Information gain = parent impurity $-$ weighted children impurity.
 front: Bagging
 back: Bootstrap + average; reduces variance. Random forest adds random feature subsets.
 front: AdaBoost
-back: Reweight misclassified points; alpha_t = 1/2 ln((1-eps_t)/eps_t); final = sign(sum alpha_t h_t).
+back: Reweight misclassified points; $\alpha_t=\tfrac12\ln\frac{1-\varepsilon_t}{\varepsilon_t}$; final $=\mathrm{sign}\big(\sum_t\alpha_t h_t(x)\big)$.
 front: Gradient boosting
 back: Each tree fits the negative gradient (residuals for squared loss); use shrinkage.
 ```

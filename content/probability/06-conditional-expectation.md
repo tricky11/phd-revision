@@ -22,7 +22,7 @@ type: numeric
 q: Flip a fair coin. Heads: roll one fair die. Tails: roll two fair dice and add them. Find $E[\text{result}]$.
 ans: 5.25
 tol: 0.001
-exp: 0.5 * 3.5 + 0.5 * 7 = 5.25.
+exp: $0.5 \cdot 3.5 + 0.5 \cdot 7 = 5.25$.
 diff: 1
 tag: tower
 ```
@@ -50,17 +50,17 @@ type: numeric
 q: $\Lambda\sim\text{Exp}(1)$ and, given $\Lambda$, $N\sim\text{Poisson}(\Lambda)$. Find $E[N]$.
 ans: 1
 tol: 0.0001
-exp: E[N | Lambda] = Lambda, so E[N] = E[Lambda] = 1/1 = 1.
+exp: $E[N\mid\Lambda]=\Lambda$, so $E[N]=E[\Lambda]=1/1=1$.
 diff: 2
 tag: tower
 ```
 
 ```quiz
 type: numeric
-q: Same setup. Find $\mathrm{Var}(N)$.
+q: $\Lambda\sim\text{Exp}(1)$ and, given $\Lambda$, $N\sim\text{Poisson}(\Lambda)$. Find $\mathrm{Var}(N)$.
 ans: 2
 tol: 0.0001
-exp: E[Var(N|Lambda)] = E[Lambda] = 1 and Var(E[N|Lambda]) = Var(Lambda) = 1, total 2.
+exp: $E[\mathrm{Var}(N\mid\Lambda)]=E[\Lambda]=1$ and $\mathrm{Var}(E[N\mid\Lambda])=\mathrm{Var}(\Lambda)=1$, total 2.
 diff: 3
 tag: total-variance
 ```
@@ -70,7 +70,7 @@ type: numeric
 q: A shop receives $N$ customers with $E[N]=20$, each spending an independent amount with mean 15. Find the expected total.
 ans: 300
 tol: 0.01
-exp: E[S] = E[N] E[X] = 20 * 15 = 300 (Wald's identity).
+exp: $E[S]=E[N]E[X]=20\cdot15=300$ (Wald's identity).
 diff: 1
 tag: random-sum
 ```
@@ -90,21 +90,21 @@ tag: total-variance
 ```quiz
 type: explain
 q: Use conditioning on the first trial to show that a Geometric($p$) random variable has mean $1/p$.
-model: Let X be the number of trials to the first success. With probability p the first trial succeeds and X=1. Otherwise (probability 1-p) one trial is wasted and the process restarts, so X = 1 + X' with X' distributed like X. Hence E[X] = p*1 + (1-p)(1+E[X]). Solving gives p E[X] = 1, so E[X] = 1/p.
+model: Let $X$ be the number of trials to the first success. With probability $p$ the first trial succeeds and $X=1$. Otherwise (probability $1-p$) one trial is wasted and the process restarts, so $X=1+X'$ with $X'$ distributed like $X$. Hence $E[X] = p\cdot 1 + (1-p)(1+E[X])$. Solving gives $p\,E[X]=1$, so $E[X] = 1/p$.
 rubric: Conditions on success or failure of the first trial
 rubric: Uses the restart (memoryless) argument to write the recursion
-rubric: Solves the equation to get 1/p
+rubric: Solves the equation to get $1/p$
 diff: 2
 tag: tower
 ```
 
 ```cards
 front: Law of total expectation
-back: E[X] = E[ E[X|Y] ].
+back: $E[X]=E\big[E[X\mid Y]\big]$.
 front: Law of total variance
-back: Var X = E[Var(X|Y)] + Var(E[X|Y]).
-front: Random sum S = X_1+...+X_N
-back: E[S]=E[N]E[X]; Var S=E[N]Var X + Var(N)(E X)^2.
+back: $\mathrm{Var}(X)=E[\mathrm{Var}(X\mid Y)]+\mathrm{Var}(E[X\mid Y])$.
+front: Random sum $S=X_1+\dots+X_N$
+back: $E[S]=E[N]E[X]$; $\mathrm{Var}(S)=E[N]\mathrm{Var}(X)+\mathrm{Var}(N)(E[X])^2$.
 front: Mixed Poisson with random rate Lambda
-back: E[N]=E[Lambda]; Var N=E[Lambda]+Var(Lambda), so variance exceeds the mean.
+back: $E[N]=E[\Lambda]$; $\mathrm{Var}(N)=E[\Lambda]+\mathrm{Var}(\Lambda)$, so the variance exceeds the mean.
 ```

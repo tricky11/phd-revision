@@ -35,7 +35,7 @@ type: numeric
 q: $P(A)=0.5$, $P(B)=0.4$ and $P(A\cap B)=0.2$. Find $P(A\cup B)$.
 ans: 0.7
 tol: 0.001
-exp: Inclusion-exclusion: 0.5 + 0.4 - 0.2 = 0.7.
+exp: Inclusion-exclusion: $0.5 + 0.4 - 0.2 = 0.7$.
 diff: 1
 tag: axioms
 ```
@@ -64,7 +64,7 @@ type: numeric
 q: Prevalence 1%, sensitivity 99%, false-positive rate 5%. Compute $P(\text{sick}\mid +)$ (give 3 decimals).
 ans: 0.167
 tol: 0.003
-exp: 0.0099 / (0.0099 + 0.0495) = 1/6 = 0.1667.
+exp: $0.0099 / (0.0099 + 0.0495) = 1/6 = 0.1667$.
 diff: 2
 tag: bayes
 ```
@@ -72,11 +72,11 @@ tag: bayes
 ```quiz
 type: mcq
 q: A family has two children. Given that at least one is a boy, the probability that both are boys is:
-opt: 1/2
-opt*: 1/3
-opt: 1/4
-opt: 2/3
-exp: Equally likely outcomes BB, BG, GB remain once GG is removed, so 1/3. If you are told the OLDER child is a boy, only BB and BG remain and the answer is 1/2. Different conditioning events carry different information.
+opt: $\tfrac{1}{2}$
+opt*: $\tfrac{1}{3}$
+opt: $\tfrac{1}{4}$
+opt: $\tfrac{2}{3}$
+exp: Equally likely outcomes BB, BG, GB remain once GG is removed, so $\tfrac{1}{3}$. If you are told the OLDER child is a boy, only BB and BG remain and the answer is $\tfrac{1}{2}$. Different conditioning events carry different information.
 diff: 2
 tag: conditioning
 ```
@@ -84,7 +84,7 @@ tag: conditioning
 ```quiz
 type: explain
 q: Why do "at least one is a boy" and "the older one is a boy" give different answers? Answer in two or three sentences.
-model: The first event rules out only GG and leaves BB, BG, GB, so BB has probability 1/3. The second event pins down a specific child, ruling out GB as well, leaving BB and BG, so the probability is 1/2. Conditioning removes outcomes inconsistent with the information, and the two statements remove different sets of outcomes.
+model: The first event rules out only GG and leaves BB, BG, GB, so BB has probability $\tfrac{1}{3}$. The second event pins down a specific child, ruling out GB as well, leaving BB and BG, so the probability is $\tfrac{1}{2}$. Conditioning removes outcomes inconsistent with the information, and the two statements remove different sets of outcomes.
 rubric: Lists the remaining sample space in each case
 rubric: Says the information in the two statements is different
 diff: 2
@@ -103,30 +103,30 @@ Example of pairwise-but-not-mutual: toss two fair coins; let $A$ = first is head
 type: tf
 q: Two events with positive probability that are disjoint can still be independent.
 ans: false
-exp: If A and B are disjoint then P(A and B)=0, which differs from P(A)P(B) > 0, so they are dependent (knowing one occurred tells you the other did not).
+exp: If $A$ and $B$ are disjoint then $P(A\cap B)=0$, which differs from $P(A)P(B)>0$, so they are dependent (knowing one occurred tells you the other did not).
 diff: 1
 tag: independence
 ```
 
 ```quiz
 type: mcq
-q: In the two-coin example (A = first heads, B = second heads, C = both agree), which statement is correct?
-opt: A, B, C are mutually independent
-opt*: A, B, C are pairwise independent but not mutually independent
+q: Toss two fair coins independently. Let $A$ = the first coin is heads, $B$ = the second coin is heads, and $C$ = the two coins show the same face. Which statement is correct?
+opt: $A$, $B$, $C$ are mutually independent
+opt*: $A$, $B$, $C$ are pairwise independent but not mutually independent
 opt: No two of them are independent
-opt: Only A and B are independent
-exp: Every pair has probability 1/4 = (1/2)(1/2), but P(A and B and C) = 1/4, not 1/8.
+opt: Only $A$ and $B$ are independent
+exp: Every pair has probability $1/4=(1/2)(1/2)$, but $P(A\cap B\cap C)=\tfrac14$, not $\tfrac18$.
 diff: 3
 tag: independence
 ```
 
 ```cards
 front: Three axioms of probability
-back: Non-negativity; P(Omega)=1; countable additivity for disjoint events.
+back: Non-negativity; $P(\Omega)=1$; countable additivity for disjoint events.
 front: Bayes' rule
-back: P(B|A) = P(A|B)P(B) / P(A), with P(A) from total probability over a partition.
-front: Independence of A and B
-back: P(A and B) = P(A)P(B), equivalently P(A|B)=P(A). Not the same as disjoint.
+back: $P(B\mid A)=P(A\mid B)P(B)/P(A)$, with $P(A)$ from total probability over a partition.
+front: Independence of $A$ and $B$
+back: $P(A\cap B)=P(A)P(B)$, equivalently $P(A\mid B)=P(A)$. Not the same as disjoint.
 front: Pairwise vs mutual independence
 back: Mutual needs every sub-collection to factorise; pairwise only needs pairs.
 ```

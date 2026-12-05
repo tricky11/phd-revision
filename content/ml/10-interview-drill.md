@@ -25,7 +25,7 @@ tag: generalization
 ```quiz
 type: explain
 q: Logistic regression versus linear regression for a binary target: why not use least squares?
-model: Linear regression predicts an unbounded real value and its squared-error loss assumes Gaussian noise, which does not match a 0/1 label; its predictions can fall outside [0,1] and the fit is sensitive to outliers far from the boundary. Logistic regression models the probability through a sigmoid and maximises the Bernoulli likelihood (minimises cross-entropy), giving calibrated probabilities and a convex loss with a linear decision boundary in the feature space.
+model: Linear regression predicts an unbounded real value and its squared-error loss assumes Gaussian noise, which does not match a $\{0,1\}$ label; its predictions can fall outside [0,1] and the fit is sensitive to outliers far from the boundary. Logistic regression models the probability through a sigmoid and maximises the Bernoulli likelihood (minimises cross-entropy), giving calibrated probabilities and a convex loss with a linear decision boundary in the feature space.
 rubric: Notes predictions outside [0,1] and the mismatch of the Gaussian noise assumption
 rubric: Describes the sigmoid with the Bernoulli likelihood
 rubric: Mentions convexity or the linear log-odds
@@ -36,8 +36,8 @@ tag: logistic
 ```quiz
 type: explain
 q: Explain the difference between generative and discriminative models with an example of each, and when you might prefer each.
-model: A generative model learns the joint distribution P(x,y) = P(x|y)P(y) and classifies with Bayes' rule (naive Bayes, Gaussian discriminant analysis). A discriminative model learns P(y|x) or the boundary directly (logistic regression, SVM, neural networks). Generative models can work with little data and can handle missing features or generate samples, but make stronger assumptions; discriminative models usually have lower asymptotic error when there is plenty of data because they spend capacity only on the decision problem.
-rubric: Defines both in terms of P(x,y) and P(y|x)
+model: A generative model learns the joint distribution $P(x,y)=P(x\mid y)P(y)$ and classifies with Bayes' rule (naive Bayes, Gaussian discriminant analysis). A discriminative model learns $P(y\mid x)$ or the boundary directly (logistic regression, SVM, neural networks). Generative models can work with little data and can handle missing features or generate samples, but make stronger assumptions; discriminative models usually have lower asymptotic error when there is plenty of data because they spend capacity only on the decision problem.
+rubric: Defines both in terms of $P(x,y)$ and $P(y\mid x)$
 rubric: Gives an example of each
 rubric: States a trade-off (assumptions and data size)
 diff: 2
@@ -47,7 +47,7 @@ tag: generative
 ```quiz
 type: explain
 q: Explain what a kernel is and why the kernel trick lets an SVM learn non-linear boundaries cheaply.
-model: A kernel k(x,z) computes the inner product phi(x)^T phi(z) in some feature space. Because the SVM's training problem and prediction rule depend on the data only through inner products, we can swap in the kernel and implicitly learn a linear separator in the feature space, which is a non-linear boundary in the input space, without ever computing phi (which may be infinite-dimensional, as for the RBF kernel). The kernel matrix must be positive semi-definite, and the cost grows with the number of training points rather than the feature dimension.
+model: A kernel $k(x,z)$ computes the inner product $\phi(x)^\top\phi(z)$ in some feature space. Because the SVM's training problem and prediction rule depend on the data only through inner products, we can swap in the kernel and implicitly learn a linear separator in the feature space, which is a non-linear boundary in the input space, without ever computing $\phi$ (which may be infinite-dimensional, as for the RBF kernel). The kernel matrix must be positive semi-definite, and the cost grows with the number of training points rather than the feature dimension.
 rubric: Defines the kernel as an inner product in feature space
 rubric: Explains that only inner products are needed
 rubric: Notes the PSD condition or the cost trade-off
@@ -69,8 +69,8 @@ tag: metrics
 ```quiz
 type: explain
 q: Why is PCA computed through the SVD in practice, and what are its limitations?
-model: The principal directions are the right singular vectors of the centred data matrix and the eigenvalues of the covariance are the squared singular values divided by n. Computing the SVD directly is numerically stable and avoids explicitly forming X^T X, which squares the condition number. Limitations: it is linear, so it cannot capture curved structure; it is unsupervised, so high-variance directions need not be predictive; it is sensitive to feature scale and outliers.
-rubric: Links V and sigma_i^2/n to the covariance eigen-decomposition
+model: The principal directions are the right singular vectors of the centred data matrix and the eigenvalues of the covariance are the squared singular values divided by $n$. Computing the SVD directly is numerically stable and avoids explicitly forming $X^\top X$, which squares the condition number. Limitations: it is linear, so it cannot capture curved structure; it is unsupervised, so high-variance directions need not be predictive; it is sensitive to feature scale and outliers.
+rubric: Links $V$ and $\sigma_i^2/n$ to the covariance eigen-decomposition
 rubric: Gives the numerical-stability reason
 rubric: Lists limitations (linear, unsupervised, scale and outlier sensitive)
 diff: 3
@@ -105,7 +105,7 @@ back: More data, regularisation (L1/L2, dropout, early stopping), simpler model,
 front: Imbalanced classification metrics
 back: Precision, recall, F1, PR curve; not accuracy.
 front: Generative vs discriminative
-back: P(x,y) versus P(y|x).
+back: $P(x,y)$ versus $P(y\mid x)$.
 front: Why backtests fail live
 back: Look-ahead leakage, multiple testing, non-stationarity, costs, survivorship bias.
 ```

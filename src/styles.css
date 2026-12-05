@@ -628,3 +628,17 @@ textarea.note {
 .page {
   overflow-wrap: anywhere;
 }
+.blanks {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.blankrow {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.blanklabel {
+  min-width: 2.5rem;
+  font-weight: 600;
+}

@@ -18,14 +18,14 @@ opt: $\Theta(n)$
 opt: $\Theta(n\log n)$
 opt*: $\Theta(n^2)$
 opt: $\Theta(\sqrt n)$
-exp: Each resize copies the current contents and there are n/10 resizes, giving a quadratic sum. Geometric growth is what makes the cost linear.
+exp: Each resize copies the current contents and there are $n/10$ resizes, giving a quadratic sum. Geometric growth is what makes the cost linear.
 diff: 2
 tag: amortized
 ```
 
 ## Balanced trees
 
-**AVL**: balance factor of every node in $\{-1,0,1\}$. The minimum node count satisfies $N(h)=N(h-1)+N(h-2)+1$ (Fibonacci-like), so $N(h)\ge\varphi^h$ and height $\le1.44\log_2 n$. *Insertion needs at most one rebalancing (a single or a double rotation); deletion can need $O(\log n)$ rotations along the path to the root.* **Red-black**: height $\le2\log_2(n+1)$; at most 2 rotations on insertion and 3 on deletion; fewer rotations than AVL but a looser balance. **B-tree** of minimum degree $t$: height $O(\log_t n)$, nodes sized to a disk page. **Splay trees**: amortized $O(\log n)$ with no balance info. **Skip lists**: expected $O(\log n)$ by randomisation.
+**AVL**: balance factor of every node in $\{-1,0,1\}$. The minimum node count satisfies $N(h)=N(h-1)+N(h-2)+1$ (Fibonacci-like), so $N(h)\ge\varphi^h$ and height $\le1.44\log_2 n$. *Insertion needs at most one rebalancing (a single or a double rotation); deletion can need $O(\log n)$ rotations along the path to the root.* **Red-black**: height $\le2\log_2(n+1)$; at most 2 rotations on insertion and 3 on deletion; fewer rotations than AVL but a looser balance. **$B$-tree** of minimum degree $t$: height $O(\log_t n)$, nodes sized to a disk page. **Splay trees**: amortized $O(\log n)$ with no balance info. **Skip lists**: expected $O(\log n)$ by randomisation.
 
 ```quiz
 type: mcq
@@ -42,10 +42,10 @@ tag: avl
 ```quiz
 type: explain
 q: Why does an AVL tree on $n$ nodes have height $O(\log n)$?
-model: Let N(h) be the minimum number of nodes in an AVL tree of height h. The root has two subtrees whose heights differ by at most 1, so in the sparsest case their heights are h-1 and h-2, giving N(h) = N(h-1) + N(h-2) + 1. This grows like the Fibonacci numbers, so N(h) is at least phi^h for the golden ratio phi. Hence n >= phi^h, so h <= log_phi n, about 1.44 log_2 n.
-rubric: Sets up N(h) = N(h-1) + N(h-2) + 1 for the sparsest AVL tree
-rubric: Recognises the Fibonacci growth (exponential in h)
-rubric: Inverts to get h = O(log n), constant about 1.44
+model: Let $N(h)$ be the minimum number of nodes in an AVL tree of height $h$. The root has two subtrees whose heights differ by at most 1, so in the sparsest case their heights are $h-1$ and $h-2$, giving $N(h) = N(h-1) + N(h-2) + 1$. This grows like the Fibonacci numbers, so $N(h)$ is at least $\phi^h$ for the golden ratio $\phi$. Hence $n \ge \phi^h$, so $h \le \log_{\phi} n$, about $1.44 \log_{2} n$.
+rubric: Sets up $N(h) = N(h-1) + N(h-2) + 1$ for the sparsest AVL tree
+rubric: Recognises the Fibonacci growth (exponential in $h$)
+rubric: Inverts to get $h = O(\log n)$, constant about 1.44
 diff: 3
 tag: avl
 ```
@@ -61,7 +61,7 @@ opt: $O(m)$
 opt: $O(\log n)$
 opt*: $\Theta(1+\alpha)$
 opt: $\Theta(n)$
-exp: You compute the hash (constant) and then scan a chain whose expected length is alpha.
+exp: You compute the hash (constant) and then scan a chain whose expected length is $\alpha$.
 diff: 2
 tag: hashing
 ```
@@ -89,7 +89,7 @@ opt: $\Theta(n\log n)$
 opt*: $\Theta(n)$
 opt: $\Theta(\log n)$
 opt: $\Theta(n^2)$
-exp: Nodes at height h number about n/2^(h+1) and each sifts at most h levels; the sum converges to O(n).
+exp: Nodes at height $h$ number about $n/2^{h+1}$ and each sifts at most $h$ levels; the sum converges to $O(n)$.
 diff: 2
 tag: heap
 ```
@@ -98,7 +98,7 @@ tag: heap
 type: tf
 q: Any comparison-based sorting algorithm needs $\Omega(n\log n)$ comparisons in the worst case.
 ans: true
-exp: A decision tree with n! leaves has height at least log2(n!) = Theta(n log n). Counting or radix sort escape the bound by not comparing keys.
+exp: A decision tree with $n!$ leaves has height at least $\log_2(n!)$ = $\Theta(n \log n)$. Counting or radix sort escape the bound by not comparing keys.
 diff: 1
 tag: sorting-bound
 ```
@@ -106,9 +106,9 @@ tag: sorting-bound
 ```quiz
 type: explain
 q: Prove the $\Omega(n\log n)$ comparison-sort lower bound and name a sort that beats it and the assumption it uses.
-model: Any comparison sort corresponds to a binary decision tree whose leaves are the possible output orderings; there must be at least n! leaves because every permutation must be reachable. A binary tree with L leaves has height at least log2 L, so the worst case needs at least log2(n!) comparisons, and log2(n!) >= (n/2) log2(n/2) = Omega(n log n). Counting sort and radix sort beat this because they do not compare keys; they assume keys are integers from a bounded range (or fixed-width digits).
-rubric: Uses a decision tree with at least n! leaves
-rubric: Concludes height >= log2(n!) = Omega(n log n) with justification
+model: Any comparison sort corresponds to a binary decision tree whose leaves are the possible output orderings; there must be at least $n!$ leaves because every permutation must be reachable. A binary tree with $L$ leaves has height at least $\log_{2} L$, so the worst case needs at least $\log_2(n!)$ comparisons, and $\log_2(n!)\ge(n/2)\log_2(n/2)=\Omega(n\log n)$. Counting sort and radix sort beat this because they do not compare keys; they assume keys are integers from a bounded range (or fixed-width digits).
+rubric: Uses a decision tree with at least $n!$ leaves
+rubric: Concludes height $\ge\log_2(n!)$ = $\Omega(n \log n)$ with justification
 rubric: Names counting or radix sort and the bounded-integer-key assumption
 diff: 3
 tag: sorting-bound
@@ -116,17 +116,17 @@ tag: sorting-bound
 
 ```cards
 front: Dynamic array with doubling
-back: Amortized O(1) per append; total copies < n. Fixed increments: Theta(n^2) total.
+back: Amortized $O(1)$ per append; total copies $< n$. Fixed increments: $\Theta(n^2)$ total.
 front: AVL rotations
-back: Insert: at most one rebalance. Delete: up to O(log n) rotations. Height <= 1.44 log n.
+back: Insert: at most one rebalance. Delete: up to $O(\log n)$ rotations. Height $\le 1.44 \log n$.
 front: Red-black trees
-back: Height <= 2 log(n+1); <=2 rotations on insert, <=3 on delete.
+back: Height $\le 2 \log(n+1)$; $\le 2$ rotations on insert, $\le 3$ on delete.
 front: Chaining, expected unsuccessful search
-back: Theta(1 + alpha), alpha = n/m.
+back: $\Theta(1 + \alpha)$, $\alpha = n/m$.
 front: Build-heap
-back: O(n) by sifting down from the middle.
+back: $O(n)$ by sifting down from the middle.
 front: Comparison sort lower bound
-back: log2(n!) = Theta(n log n); counting/radix escape with bounded integer keys.
+back: $\log_2(n!)$ = $\Theta(n \log n)$; counting/radix escape with bounded integer keys.
 front: Union-find
-back: Union by rank + path compression: O(alpha(n)) amortized.
+back: Union by rank + path compression: $O(\alpha(n))$ amortized.
 ```

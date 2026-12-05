@@ -22,7 +22,7 @@ type: fill
 q: Expected squared error = {{a}} squared + {{b}} + irreducible noise.
 blank: a | bias
 blank: b | variance
-exp: The decomposition at a fixed input x, averaged over training sets and noise.
+exp: The decomposition at a fixed input $x$, averaged over training sets and noise.
 diff: 1
 tag: bias-variance
 ```
@@ -61,7 +61,7 @@ type: numeric
 q: A classifier gives TP = 40, FP = 10, FN = 20. Compute the precision.
 ans: 0.8
 tol: 0.001
-exp: 40 / (40 + 10) = 0.8. Recall would be 40/60 = 0.667.
+exp: $40/(40+10)=0.8$. Recall would be $40/60=0.667$.
 diff: 1
 tag: metrics
 ```
@@ -82,7 +82,7 @@ tag: validation
 type: explain
 q: State the bias–variance decomposition and explain how model complexity and regularisation move each term.
 model: Expected squared error at a point equals bias squared plus variance plus irreducible noise. Bias is the gap between the average prediction and the true function and is large for models too simple to represent it; variance is how much the prediction changes across training sets and is large for flexible models. Increasing complexity lowers bias and raises variance, so test error is U-shaped. Regularisation (ridge, lasso, early stopping, dropout) deliberately adds a little bias to reduce variance and often lowers the test error.
-rubric: States error = bias^2 + variance + noise
+rubric: States error $=\mathrm{bias}^2+\mathrm{variance}+\text{noise}$
 rubric: Explains the direction of change with complexity
 rubric: Says regularisation trades some bias for lower variance
 diff: 2
@@ -91,11 +91,11 @@ tag: bias-variance
 
 ```cards
 front: Bias-variance decomposition
-back: E[(y - f_hat)^2] = bias^2 + variance + irreducible noise.
+back: $E[(y-\hat f(x))^2]=\mathrm{bias}^2+\mathrm{variance}+\text{irreducible noise}$.
 front: Overfitting signature
 back: Low training error, high validation error (high variance).
 front: k-fold cross-validation
-back: Train on k-1 folds, validate on the rest, average; tune hyperparameters on it, final score on a held-out test set.
+back: Train on $k-1$ folds, validate on the rest, average; tune hyperparameters on it, final score on a held-out test set.
 front: Precision and recall
 back: Precision = TP/(TP+FP); recall = TP/(TP+FN).
 front: Time-series validation

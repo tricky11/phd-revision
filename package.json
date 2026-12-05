@@ -8,7 +8,8 @@
     "dev": "npm run content && vite",
     "build": "npm run content && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "npm run content && vitest run",
+    "check:math": "tsx scripts/check-math.ts",
+    "test": "npm run content && npm run check:math && vitest run",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "e2e": "playwright test"

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Explain, Fill, Match, Mcq, Q, Tf } from '../../types'
 import { Rich } from '../Rich'
+import { fillMarkup } from '../../lib/fill'
 import {
   grade,
   matchRights,
@@ -386,28 +387,29 @@ function FillInput({
   graded: Grade | null
 }) {
   const values = (resp as { values: Record<string, string> }).values
-  const parts = q.prompt.split(/(\{\{\w+\}\})/)
   return (
     <div className="fill">
-      {parts.map((p, i) => {
-        const m = /^\{\{(\w+)\}\}$/.exec(p)
-        if (!m) return p.trim() ? <Rich key={i} md={p} inline /> : <span key={i}> </span>
-        const id = m[1]
-        const bad = graded?.detail && !graded.detail[id]
-        return (
-          <input
-            key={i}
-            type="text"
-            className={'blank' + (graded ? (bad ? ' wrong' : ' right') : '')}
-            aria-label={`Blank ${id}`}
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            value={values[id] ?? ''}
-            onChange={(e) => setResp({ type: 'fill', values: { ...values, [id]: e.target.value } })}
-          />
-        )
-      })}
+      <Rich md={fillMarkup(q.prompt)} />
+      <div className="blanks">
+        {Object.keys(q.blanks).map((id) => {
+          const bad = graded?.detail && !graded.detail[id]
+          return (
+            <label key={id} className="blankrow">
+              <span className="blanklabel">({id})</span>
+              <input
+                type="text"
+                className={'blank' + (graded ? (bad ? ' wrong' : ' right') : '')}
+                aria-label={`Blank ${id}`}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                value={values[id] ?? ''}
+                onChange={(e) => setResp({ type: 'fill', values: { ...values, [id]: e.target.value } })}
+              />
+            </label>
+          )
+        })}
+      </div>
     </div>
   )
 }

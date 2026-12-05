@@ -27,7 +27,7 @@ opt: $A\Sigma$
 opt: $\Sigma A^\top A$
 opt*: $A\Sigma A^\top$
 opt: $A^\top\Sigma A$
-exp: Cov(AX) = E[A(X-mu)(X-mu)^T A^T] = A Sigma A^T.
+exp: $\mathrm{Cov}(AX)=E[A(X-\mu)(X-\mu)^\top A^\top]=A\Sigma A^\top$.
 diff: 2
 tag: linear-map
 ```
@@ -37,17 +37,17 @@ type: numeric
 q: $(X,Y)$ is bivariate normal with unit variances and correlation $\rho=0.6$. Find $\mathrm{Var}(X\mid Y)$.
 ans: 0.64
 tol: 0.001
-exp: sigma_X^2 (1 - rho^2) = 1 - 0.36 = 0.64.
+exp: $\sigma_X^2(1-\rho^2)=1-0.36=0.64$.
 diff: 2
 tag: conditional
 ```
 
 ```quiz
 type: numeric
-q: Same $(X,Y)$ with means 0. Find $E[X\mid Y=2]$.
+q: $(X,Y)$ is bivariate normal with means 0, unit variances and correlation $\rho=0.6$. Find $E[X\mid Y=2]$.
 ans: 1.2
 tol: 0.001
-exp: rho (sigma_X / sigma_Y) y = 0.6 * 1 * 2 = 1.2.
+exp: $\rho(\sigma_X/\sigma_Y)\,y=0.6\cdot1\cdot2=1.2$.
 diff: 2
 tag: conditional
 ```
@@ -62,7 +62,7 @@ Let $X\sim N(0,1)$ and let $S=\pm1$ with equal probability, independent of $X$. 
 type: mcq
 q: $X,Y$ are independent $N(0,1)$. Are $U=X+Y$ and $V=X-Y$ independent?
 opt: No, they are uncorrelated but dependent
-opt: No, because both depend on X and Y
+opt: No, because both depend on $X$ and $Y$
 opt*: Yes: they are jointly Gaussian and $\mathrm{Cov}(U,V)=0$
 opt: Only if $X$ and $Y$ are identical
 exp: Joint Gaussianity comes from being a linear map of a Gaussian vector; zero covariance then gives independence.
@@ -74,7 +74,7 @@ tag: independence
 type: tf
 q: If $X$ and $Y$ each have a normal distribution and are uncorrelated, they are independent.
 ans: false
-exp: Only true if (X,Y) is jointly Gaussian. Counterexample: Y = S X with S an independent random sign.
+exp: Only true if $(X,Y)$ is jointly Gaussian. Counterexample: $Y=SX$ with $S$ an independent random sign.
 diff: 3
 tag: independence
 ```
@@ -82,9 +82,9 @@ tag: independence
 ```quiz
 type: explain
 q: Give an example of two normal random variables that are uncorrelated but not independent, and explain why it does not contradict the theorem that uncorrelated jointly Gaussian variables are independent.
-model: Take X~N(0,1) and S=+1 or -1 with probability 1/2 each, independent of X, and set Y=SX. Then Y~N(0,1), and Cov(X,Y)=E[S]E[X^2]=0, but |Y|=|X|, so they are dependent. The theorem requires the pair (X,Y) to be jointly Gaussian; here X+Y is 0 with probability 1/2, so the pair is not jointly Gaussian, even though each marginal is normal.
-rubric: Constructs Y=SX (or an equivalent valid example)
-rubric: Shows Cov=0 and dependence
+model: Take $X\sim N(0,1)$ and $S=+1$ or $-1$ with probability $\tfrac{1}{2}$ each, independent of $X$, and set $Y=SX$. Then $Y\sim N(0,1)$, and $\mathrm{Cov}(X,Y)=E[S]\,E[X^2]=0$, but $|Y|=|X|$, so they are dependent. The theorem requires the pair $(X,Y)$ to be jointly Gaussian; here $X+Y$ is 0 with probability $\tfrac{1}{2}$, so the pair is not jointly Gaussian, even though each marginal is normal.
+rubric: Constructs $Y=SX$ (or an equivalent valid example)
+rubric: Shows $\mathrm{Cov}=0$ and dependence
 rubric: States the theorem needs joint Gaussianity and the example is not jointly Gaussian
 diff: 3
 tag: independence
@@ -101,20 +101,20 @@ opt: $X=\mu+\Sigma Z$
 opt*: $X=\mu+LZ$ with $\Sigma=LL^\top$
 opt: $X=\mu+\Sigma^{-1}Z$
 opt: $X=\mu+Z^\top Z$
-exp: Cov(LZ) = L I L^T = Sigma. A Cholesky factor is the usual choice.
+exp: $\mathrm{Cov}(LZ)=L\,I\,L^\top=\Sigma$. A Cholesky factor is the usual choice.
 diff: 2
 tag: sampling
 ```
 
 ```cards
 front: Multivariate Gaussian definition
-back: Every linear combination a^T X is normal. Parameters: mean vector mu, covariance Sigma (PSD).
+back: Every linear combination $a^\top X$ is normal. Parameters: mean vector $\mu$, covariance $\Sigma$ (PSD).
 front: Affine map of a Gaussian
-back: AX+b ~ N(A mu + b, A Sigma A^T).
+back: $AX+b\sim N(A\mu+b,\ A\Sigma A^\top)$.
 front: Conditional Gaussian (bivariate)
-back: E[X|Y=y]=mu_X+rho(sigma_X/sigma_Y)(y-mu_Y); Var(X|Y)=sigma_X^2(1-rho^2).
+back: $E[X\mid Y=y]=\mu_X+\rho(\sigma_X/\sigma_Y)(y-\mu_Y)$; $\mathrm{Var}(X\mid Y)=\sigma_X^2(1-\rho^2)$.
 front: Uncorrelated vs independent for Gaussians
 back: Equivalent only if jointly Gaussian. Marginally normal and uncorrelated is not enough.
 front: Sampling correlated Gaussians
-back: X = mu + L Z with Sigma = L L^T (Cholesky) and Z ~ N(0, I).
+back: $X=\mu+LZ$ with $\Sigma=LL^\top$ (Cholesky) and $Z\sim N(0,I)$.
 ```

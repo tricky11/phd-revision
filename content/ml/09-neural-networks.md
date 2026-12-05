@@ -56,7 +56,7 @@ tag: backprop
 
 ```quiz
 type: mcq
-q: With sigmoid output and cross-entropy loss, the output-layer error $\delta^{(2)}=\partial\mathcal L/\partial z^{(2)}$ equals
+q: A network has one sigmoid output unit, $\hat y=\sigma(z^{(2)})$, where $z^{(2)}$ is its pre-activation, and is trained on label $y\in\{0,1\}$ with the cross-entropy loss $\mathcal L$. The output-layer error $\delta^{(2)}=\partial\mathcal L/\partial z^{(2)}$ equals
 opt: $y-\hat y$ squared
 opt*: $\hat y-y$
 opt: $\hat y(1-\hat y)$
@@ -89,7 +89,7 @@ type: numeric
 q: What is the maximum value of the sigmoid derivative $\sigma'(z)=\sigma(z)(1-\sigma(z))$?
 ans: 0.25
 tol: 0.0001
-exp: The maximum is at z=0 where sigma=1/2, giving 1/4. Stacking many sigmoid layers therefore shrinks gradients geometrically.
+exp: The maximum is at $z=0$ where $\sigma=1/2$, giving $\tfrac14$. Stacking many sigmoid layers therefore shrinks gradients geometrically.
 diff: 1
 tag: vanishing
 ```
@@ -120,11 +120,11 @@ tag: deep-learning
 
 ```cards
 front: Why non-linear activations
-back: Otherwise stacked layers collapse to one linear map. ReLU = max(0,z).
+back: Otherwise stacked layers collapse to one linear map. ReLU: $\max(0,z)$.
 front: Backprop equations (2 layers)
-back: delta2 = y_hat - y; delta1 = (W2^T delta2) * phi'(z1); dW_l = delta_l a_{l-1}^T.
+back: $\delta^{(2)}=\hat y-y$; $\delta^{(1)}=(W_2^\top\delta^{(2)})\odot\phi'(z^{(1)})$; $\partial\mathcal L/\partial W_\ell=\delta^{(\ell)}a^{(\ell-1)\top}$.
 front: Vanishing gradients
-back: Products of small derivatives (sigmoid' <= 1/4). Fix: ReLU, good initialisation, residual connections, normalisation.
+back: Products of small derivatives (sigmoid derivative $\le 1/4$). Fix: ReLU, good initialisation, residual connections, normalisation.
 front: Dropout and weight decay
 back: Dropout randomly zeroes units (implicit ensemble); weight decay adds an L2 penalty.
 front: CNN, RNN, Transformer in one line

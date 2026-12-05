@@ -19,7 +19,7 @@ q: Which property does every CDF $F_X$ have?
 opt: It is continuous
 opt*: It is non-decreasing and right-continuous
 opt: It is differentiable
-opt: It is bounded above by 1/2
+opt: It is bounded above by $\tfrac{1}{2}$
 exp: A discrete variable has a staircase CDF, so continuity and differentiability fail in general.
 diff: 1
 tag: cdf
@@ -49,17 +49,17 @@ type: numeric
 q: $X\in\{0,1,2\}$ with probabilities $0.2,\,0.5,\,0.3$. Find $E[X]$.
 ans: 1.1
 tol: 0.001
-exp: 0*0.2 + 1*0.5 + 2*0.3 = 1.1.
+exp: $0\cdot 0.2 + 1\cdot 0.5 + 2\cdot 0.3 = 1.1$.
 diff: 1
 tag: expectation
 ```
 
 ```quiz
 type: numeric
-q: For the same $X$ (values 0, 1, 2 with probabilities 0.2, 0.5, 0.3) find $\mathrm{Var}(X)$.
+q: $X\in\{0,1,2\}$ with probabilities $0.2,\,0.5,\,0.3$. Find $\mathrm{Var}(X)$.
 ans: 0.49
 tol: 0.001
-exp: E[X^2] = 0.5 + 4*0.3 = 1.7, so Var = 1.7 - 1.1^2 = 0.49.
+exp: $E[X^2]=0.5+4\cdot0.3=1.7$, so $\mathrm{Var}(X)=1.7-1.1^2=0.49$.
 diff: 2
 tag: variance
 ```
@@ -78,7 +78,7 @@ type: numeric
 q: A random permutation of 10 items is drawn. What is the expected number of items that stay in their original position?
 ans: 1
 tol: 0.0001
-exp: Each position is a fixed point with probability 1/10, so the sum of 10 indicators has mean 10 * (1/10) = 1, whatever the dependence.
+exp: Each position is a fixed point with probability $\tfrac{1}{10}$, so the sum of 10 indicators has mean $10 \cdot (1/10) = 1$, whatever the dependence.
 diff: 2
 tag: indicator
 ```
@@ -97,11 +97,11 @@ tag: variance
 
 ```cards
 front: PMF and CDF definitions
-back: p(x)=P(X=x); F(x)=P(X<=x). P(a<X<=b)=F(b)-F(a).
+back: $p(x)=P(X=x)$; $F(x)=P(X\le x)$. $P(a<X\le b)=F(b)-F(a)$.
 front: Linearity of expectation
-back: E[aX+bY]=aE[X]+bE[Y] always, independence not needed.
+back: $E[aX+bY]=aE[X]+bE[Y]$ always, independence not needed.
 front: Variance formulas
-back: Var X = E[X^2]-(E X)^2; Var(aX+b)=a^2 Var X; Var(X+Y)=Var X+Var Y+2Cov(X,Y).
+back: $\mathrm{Var}(X)=E[X^2]-(E[X])^2$; $\mathrm{Var}(aX+b)=a^2\mathrm{Var}(X)$; $\mathrm{Var}(X+Y)=\mathrm{Var}(X)+\mathrm{Var}(Y)+2\,\mathrm{Cov}(X,Y)$.
 front: Indicator trick
 back: Write a count as a sum of indicators; expectation is the sum of the probabilities.
 ```
