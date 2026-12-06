@@ -36,10 +36,35 @@ tag: activations
 
 Training minimises a loss $\mathcal L$ with (stochastic) gradient descent. **Backpropagation** is the chain rule organised efficiently: a **forward pass** stores each layer's pre-activations $z^{(l)}$ and activations $a^{(l)}$; a **backward pass** propagates the error signal $\delta^{(l)}=\partial\mathcal L/\partial z^{(l)}$ from the output backwards, reusing earlier results, so the whole gradient costs about two forward passes.
 
-For a network $a^{(1)}=\phi(W^{(1)}x)$, $\hat y=\sigma(W^{(2)}a^{(1)})$ with cross-entropy loss:
-$$\delta^{(2)}=\hat y-y,\qquad \delta^{(1)}=\big(W^{(2)\top}\delta^{(2)}\big)\odot\phi'(z^{(1)}),$$
-$$\frac{\partial\mathcal L}{\partial W^{(l)}}=\delta^{(l)}a^{(l-1)\top}.$$
-Each layer's $\delta$ is the next layer's $\delta$ multiplied back by the weights and the local derivative.
+**Notation.** Superscripts in parentheses label layers ($W^{(2)}$ is the weight matrix of layer 2), not powers. For layer $l$:
+- the pre-activation is $z^{(l)}=W^{(l)}a^{(l-1)}$ (biases omitted for brevity);
+- the activation is $a^{(l)}=\phi(z^{(l)})$, with $a^{(0)}=x$ the input;
+- $\odot$ is elementwise multiplication.
+
+**A two-layer example.** Take the network
+
+$$
+z^{(1)}=W^{(1)}x,\quad a^{(1)}=\phi(z^{(1)}),\quad z^{(2)}=W^{(2)}a^{(1)},\quad \hat y=\sigma(z^{(2)}),
+$$
+
+with a sigmoid output and cross-entropy loss $\mathcal L$. The error signals are
+
+$$
+\delta^{(2)}=\hat y-y,\qquad \delta^{(1)}=\big(W^{(2)\top}\delta^{(2)}\big)\odot\phi'(z^{(1)}),
+$$
+
+and the weight gradients are
+
+$$
+\frac{\partial\mathcal L}{\partial W^{(l)}}=\delta^{(l)}\,a^{(l-1)\top}.
+$$
+
+**Where each piece comes from.**
+- **Output layer.** The sigmoid's derivative $\hat y(1-\hat y)$ cancels against the derivative of the cross-entropy, leaving just $\hat y-y$.
+- **Hidden layer.** $z^{(2)}$ depends on $a^{(1)}$ through $W^{(2)}$, so by the chain rule the error flows back through $W^{(2)\top}$, then through the activation, which multiplies by $\phi'(z^{(1)})$.
+- **Weights.** $z^{(l)}_j=\sum_k W^{(l)}_{jk}a^{(l-1)}_k$, so $\partial z^{(l)}_j/\partial W^{(l)}_{jk}=a^{(l-1)}_k$. The gradient for the weight from unit $k$ to unit $j$ is therefore $\delta^{(l)}_j\,a^{(l-1)}_k$: the error at its output times the activation at its input. The outer product $\delta^{(l)}a^{(l-1)\top}$ collects these for all $j,k$.
+
+So each layer's $\delta$ is the next layer's $\delta$ multiplied back by the transposed weights and the local derivative.
 
 ```quiz
 type: order
@@ -122,7 +147,7 @@ tag: deep-learning
 front: Why non-linear activations
 back: Otherwise stacked layers collapse to one linear map. ReLU: $\max(0,z)$.
 front: Backprop equations (2 layers)
-back: $\delta^{(2)}=\hat y-y$; $\delta^{(1)}=(W_2^\top\delta^{(2)})\odot\phi'(z^{(1)})$; $\partial\mathcal L/\partial W_\ell=\delta^{(\ell)}a^{(\ell-1)\top}$.
+back: $\delta^{(2)}=\hat y-y$; $\delta^{(1)}=\big(W^{(2)\top}\delta^{(2)}\big)\odot\phi'(z^{(1)})$; $\partial\mathcal L/\partial W^{(l)}=\delta^{(l)}a^{(l-1)\top}$.
 front: Vanishing gradients
 back: Products of small derivatives (sigmoid derivative $\le 1/4$). Fix: ReLU, good initialisation, residual connections, normalisation.
 front: Dropout and weight decay

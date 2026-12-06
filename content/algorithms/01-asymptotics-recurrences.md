@@ -9,7 +9,12 @@ summary: "Big-O, Theta, Omega, the Master theorem including the n log n case you
 
 ## Asymptotic notation
 
-$f=O(g)$ if $f\le c\,g$ eventually for some constant $c$ (upper bound); $f=\Omega(g)$ is the lower bound; $f=\Theta(g)$ means both. A useful ladder, slowest growth first: $1,\ \log n,\ \sqrt n,\ n,\ n\log n,\ n^2,\ n^3,\ 2^n,\ n!$. Polynomial factors dominate logs: $n^{0.01}\gg\log^{100}n$.
+Asymptotic notation compares growth rates while ignoring constant factors and small inputs:
+- $f(n)=O(g(n))$ if there are constants $c>0$ and $n_0$ with $f(n)\le c\,g(n)$ for all $n\ge n_0$. This is an upper bound: $f$ grows no faster than $g$.
+- $f(n)=\Omega(g(n))$ if $f(n)\ge c\,g(n)$ for all $n\ge n_0$, for some constant $c>0$. This is a lower bound.
+- $f(n)=\Theta(g(n))$ if both hold: the same growth rate.
+
+For example, $3n^2+10n=\Theta(n^2)$, and $n=O(n^2)$ but $n\neq\Omega(n^2)$. A useful ladder, slowest growth first: $1,\ \log n,\ \sqrt n,\ n,\ n\log n,\ n^2,\ n^3,\ 2^n,\ n!$. Polynomial factors dominate logs: $n^{0.01}\gg\log^{100}n$.
 
 ```quiz
 type: mcq
@@ -25,7 +30,16 @@ tag: asymptotics
 
 ## The Master theorem
 
-For $T(n)=aT(n/b)+f(n)$ with $a\ge1,b>1$, compare $f(n)$ to $n^{\log_b a}$:
+**What the recurrence says.** $T(n)=aT(n/b)+f(n)$ describes an algorithm that splits a problem of size $n$ into $a$ subproblems of size $n/b$, solves them recursively, and spends $f(n)$ on dividing and combining.
+
+**Where $n^{\log_b a}$ comes from.** Draw the recursion tree.
+- Level $j$ has $a^j$ nodes, each of size $n/b^j$.
+- The tree has depth $\log_b n$, so there are $a^{\log_b n}=n^{\log_b a}$ leaves. Swap the base and exponent: both equal $e^{\ln a\,\ln n/\ln b}$.
+- So $n^{\log_b a}$ is the total cost of the leaves, and $f(n)$ is the cost at the root.
+
+The Master theorem asks which end of the tree dominates.
+
+For $T(n)=aT(n/b)+f(n)$ with $a\ge1$ and $b>1$, compare $f(n)$ to $n^{\log_b a}$:
 
 1. If $f(n)=O(n^{\log_b a-\varepsilon})$ for some $\varepsilon>0$: $T(n)=\Theta(n^{\log_b a})$ (the leaves dominate).
 2. If $f(n)=\Theta(n^{\log_b a}\log^k n)$ with $k\ge0$: $T(n)=\Theta(n^{\log_b a}\log^{k+1}n)$ (every level costs about the same).

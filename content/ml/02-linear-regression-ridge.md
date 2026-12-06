@@ -9,9 +9,38 @@ summary: "Least squares from the Gaussian likelihood, the normal equations, and 
 
 ## Least squares and maximum likelihood
 
-Model: $y=w^\top x+\varepsilon$ with $\varepsilon\sim N(0,\sigma^2)$. Stack the data into $X\in\mathbb R^{n\times d}$ and $y\in\mathbb R^n$. The likelihood is $\prod_i N(y_i;w^\top x_i,\sigma^2)$, so
-$$-\log L(w)=\frac1{2\sigma^2}\|y-Xw\|^2+\text{const}.$$
-**Maximum likelihood = least squares.** Setting the gradient $-2X^\top(y-Xw)$ to zero gives the **normal equations** $X^\top Xw=X^\top y$, hence $\hat w=(X^\top X)^{-1}X^\top y$ when $X^\top X$ is invertible. Geometrically $X\hat w$ is the orthogonal projection of $y$ onto the column space of $X$, so the residual is orthogonal to every column.
+**Model.** Each example has a feature vector $x_i\in\mathbb R^d$ and a target $y_i\in\mathbb R$:
+
+$$
+y_i=w^\top x_i+\varepsilon_i,\qquad \varepsilon_i\sim N(0,\sigma^2)\ \text{independent}.
+$$
+
+(Include a constant feature 1 in $x_i$ if you want an intercept.)
+
+**Matrix notation.** Stack the examples:
+- $X\in\mathbb R^{n\times d}$ is the *design matrix*, whose $i$-th row is $x_i^\top$;
+- $y\in\mathbb R^n$ is the vector of targets;
+- $\|v\|^2=\sum_j v_j^2$ is the squared Euclidean norm.
+
+Then the predictions are $Xw$, and $y-Xw$ is the vector of residuals.
+
+**Likelihood.** Writing $N(y_i;\,m,\sigma^2)$ for the normal density with mean $m$ and variance $\sigma^2$ evaluated at $y_i$, the likelihood is $L(w)=\prod_{i=1}^n N(y_i;\,w^\top x_i,\sigma^2)$. Each factor is $\frac{1}{\sigma\sqrt{2\pi}}\exp\!\big(-(y_i-w^\top x_i)^2/(2\sigma^2)\big)$, so taking minus the log turns the product into a sum:
+
+$$
+-\log L(w)=\frac1{2\sigma^2}\sum_{i=1}^n(y_i-w^\top x_i)^2+\text{const}=\frac1{2\sigma^2}\|y-Xw\|^2+\text{const}.
+$$
+
+**Maximum likelihood = least squares.**
+
+**Solving.** The gradient of $\|y-Xw\|^2$ is $-2X^\top(y-Xw)$. Setting it to zero gives the **normal equations** $X^\top Xw=X^\top y$, hence
+
+$$
+\hat w=(X^\top X)^{-1}X^\top y\quad\text{when }X^\top X\text{ is invertible.}
+$$
+
+**Geometry.** $X\hat w$ is the orthogonal projection of $y$ onto the column space of $X$ (the closest point you can reach with a linear combination of the features). So the residual $y-X\hat w$ is orthogonal to every column; that is exactly what $X^\top(y-X\hat w)=0$ says.
+
+For one feature plus an intercept, the slope is $\hat w=S_{xy}/S_{xx}$ with $S_{xy}=\sum_i(x_i-\bar x)(y_i-\bar y)$ and $S_{xx}=\sum_i(x_i-\bar x)^2$: the sample covariance over the sample variance.
 
 ```quiz
 type: numeric
@@ -46,13 +75,27 @@ tag: mle
 
 ## Ridge regression is MAP
 
-**Ridge**: $\min_w\|y-Xw\|^2+\lambda\|w\|^2$, solution $\hat w=(X^\top X+\lambda I)^{-1}X^\top y$. The matrix $X^\top X+\lambda I$ is always invertible and well-conditioned, and the solution shrinks weights towards zero.
+**Ridge** adds a penalty on the size of the weights:
 
-**Derivation as MAP.** Put a prior $w\sim N(0,\tau^2I)$. Then
-$$-\log p(w\mid\text{data})=\frac{1}{2\sigma^2}\|y-Xw\|^2+\frac1{2\tau^2}\|w\|^2+\text{const},$$
-whose minimiser is the ridge estimate with $\lambda=\sigma^2/\tau^2$. A tight prior (small $\tau$) means strong regularisation. MLE is the special case of a flat prior.
+$$
+\min_w\ \|y-Xw\|^2+\lambda\|w\|^2,\qquad \hat w_{\text{ridge}}=(X^\top X+\lambda I)^{-1}X^\top y,\quad\lambda>0.
+$$
 
-**Lasso** uses $\lambda\|w\|_1$ (a Laplace prior). Its corners give **sparse** solutions with exact zeros, which does feature selection; ridge shrinks but rarely zeroes.
+- The matrix $X^\top X+\lambda I$ is always invertible and better conditioned than $X^\top X$. This helps when features are nearly collinear or $d>n$.
+- The solution shrinks the weights towards zero.
+- $\lambda$ sets the trade-off: $\lambda=0$ is ordinary least squares, and $\lambda\to\infty$ forces $w\to0$.
+
+**Derivation as MAP.** Maximum a posteriori (MAP) estimation picks the $w$ with the highest posterior density, $p(w\mid\text{data})\propto p(\text{data}\mid w)\,p(w)$. Put a Gaussian prior $w\sim N(0,\tau^2I)$, which says "weights are probably small". Its log-density is $-\|w\|^2/(2\tau^2)$ plus a constant. Adding the negative log-likelihood from above:
+
+$$
+-\log p(w\mid\text{data})=\frac{1}{2\sigma^2}\|y-Xw\|^2+\frac1{2\tau^2}\|w\|^2+\text{const}.
+$$
+
+Multiply by $2\sigma^2$ (which does not move the minimiser): this is the ridge objective with $\lambda=\sigma^2/\tau^2$.
+- A tight prior (small $\tau$) or noisy data (large $\sigma$) means strong regularisation.
+- MLE is the special case of a flat prior ($\tau\to\infty$).
+
+**Lasso** uses the penalty $\lambda\|w\|_1$, where $\|w\|_1=\sum_j\lvert w_j\rvert$; this corresponds to a Laplace prior. The $L_1$ ball has corners on the coordinate axes, and the optimum often lands on a corner. That gives **sparse** solutions with some weights exactly zero, which does feature selection. Ridge shrinks weights but rarely sets them to zero. Lasso has no closed form and is solved by coordinate descent.
 
 ```quiz
 type: fill
@@ -100,11 +143,11 @@ tag: ridge
 
 ```cards
 front: Normal equations
-back: $X^\top Xw=X^\top y$; $w=(X^\top X)^{-1}X^\top y$.
+back: $X^\top X\hat w=X^\top y$; $\hat w=(X^\top X)^{-1}X^\top y$.
 front: OLS as MLE
 back: Gaussian noise: $-\log L=\|y-Xw\|^2/(2\sigma^2)+\text{const}$.
 front: Ridge solution
-back: $w=(X^\top X+\lambda I)^{-1}X^\top y$; MAP with prior $N(0,\tau^2 I)$, $\lambda=\sigma^2/\tau^2$.
+back: $\hat w=(X^\top X+\lambda I)^{-1}X^\top y$; MAP with prior $N(0,\tau^2 I)$, $\lambda=\sigma^2/\tau^2$.
 front: Lasso vs ridge
-back: L1 gives sparse weights (Laplace prior); L2 shrinks without zeroing (Gaussian prior).
+back: $L_1$ penalty $\lambda\|w\|_1$ gives sparse weights (Laplace prior); $L_2$ penalty $\lambda\|w\|^2$ shrinks without zeroing (Gaussian prior).
 ```

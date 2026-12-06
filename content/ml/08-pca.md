@@ -9,11 +9,29 @@ summary: "Derive the first principal component as the top eigenvector of the cov
 
 ## Derivation
 
-Centre the data so each column of $X\in\mathbb R^{n\times d}$ has mean zero. The sample covariance is $S=\frac1nX^\top X$. The projection of a point onto a unit vector $w$ is $w^\top x$, and the variance of the projected data is $w^\top Sw$.
+**Goal.** Data in $d$ dimensions often vary mostly along a few directions. PCA finds those directions so we can describe each point with $k\ll d$ numbers while losing as little as possible.
 
-**First principal component**: maximise $w^\top Sw$ subject to $\|w\|=1$. The Lagrangian $w^\top Sw-\lambda(w^\top w-1)$ has gradient zero when $Sw=\lambda w$. So $w$ is an eigenvector of $S$ and the variance is $w^\top Sw=\lambda$; choose the eigenvector with the **largest eigenvalue**. The next components are the next eigenvectors (orthogonal because $S$ is symmetric). Keeping the top $k$ components gives the best rank-$k$ linear approximation, i.e. it minimises the squared reconstruction error, which equals the sum of the discarded eigenvalues.
+**Setup.** Centre the data so each column of $X\in\mathbb R^{n\times d}$ has mean zero; row $i$ is the point $x_i^\top$. The sample covariance matrix is $S=\frac1nX^\top X$, a $d\times d$ symmetric matrix with $S_{jl}$ the covariance of features $j$ and $l$. (Some texts divide by $n-1$; it does not change the directions.)
 
-**Variance explained** by the first $k$ components is $\sum_{i\le k}\lambda_i/\sum_i\lambda_i$.
+**Variance along a direction.** For a unit vector $w$, each point's coordinate along $w$ is $w^\top x_i$. These have mean zero, so their variance is
+
+$$
+\frac1n\sum_{i=1}^n(w^\top x_i)^2=\frac1n\,w^\top X^\top Xw=w^\top Sw.
+$$
+
+**First principal component.** Maximise $w^\top Sw$ subject to $\|w\|=1$. The constraint matters, because without it we could make the variance as large as we like by scaling $w$.
+- Form the Lagrangian $w^\top Sw-\lambda(w^\top w-1)$.
+- Its gradient is $2Sw-2\lambda w$, which is zero when $Sw=\lambda w$. So $w$ must be an **eigenvector** of $S$.
+- For such a $w$, the variance is $w^\top Sw=\lambda\,w^\top w=\lambda$, the eigenvalue.
+- To maximise the variance, choose the eigenvector with the **largest eigenvalue**.
+
+**Further components.** The next components are the next eigenvectors, in decreasing order of eigenvalue $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_d\ge0$. They are mutually orthogonal because $S$ is symmetric.
+
+**Reconstruction.** Keeping the top $k$ components gives the best rank-$k$ linear approximation of the data: it minimises the squared reconstruction error, and that error equals $n$ times the sum of the discarded eigenvalues, $n\sum_{i=k+1}^d\lambda_i$.
+
+**Variance explained** by the first $k$ components is $\sum_{i=1}^k\lambda_i\big/\sum_{i=1}^d\lambda_i$.
+
+*Example:* $S=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ has eigenvalues 3 and 1, with eigenvectors $\tfrac{1}{\sqrt2}(1,1)$ and $\tfrac1{\sqrt2}(1,-1)$. The two features move together, so the first component is their normalised sum and explains $3/4$ of the variance.
 
 ```quiz
 type: fill
@@ -48,7 +66,11 @@ tag: pca
 
 ## PCA via the SVD, practical points
 
-If $X=U\Sigma V^\top$ is the SVD of the centred data, then $X^\top X=V\Sigma^2V^\top$: the **principal directions are the columns of $V$** and the eigenvalues of $S$ are $\sigma_i^2/n$. The principal-component scores are $XV=U\Sigma$. Computing via the SVD is numerically stable and avoids forming $X^\top X$.
+Write the SVD of the centred data as $X=U\Sigma V^\top$:
+- $U$ ($n\times d$) and $V$ ($d\times d$) have orthonormal columns.
+- $\Sigma=\mathrm{diag}(\sigma_1,\dots,\sigma_d)$ holds the singular values. In this section $\Sigma$ means the singular-value matrix, not a covariance.
+
+Then $X^\top X=V\Sigma U^\top U\Sigma V^\top=V\Sigma^2V^\top$, which is an eigen-decomposition. So the **principal directions are the columns of $V$**, and the eigenvalues of $S$ are $\lambda_i=\sigma_i^2/n$. The principal-component scores are $XV=U\Sigma$. Computing via the SVD is numerically stable and avoids forming $X^\top X$.
 
 Practical points: always **centre**; **scale** features if they have different units (otherwise large-variance features dominate); PCA is linear, unsupervised and finds directions of high variance, which are not necessarily the most predictive. In finance the first three components of the yield curve are famously *level, slope and curvature*, and PCA of a return covariance matrix gives a market factor and a few sector factors.
 
@@ -91,7 +113,7 @@ back: Maximise $w^\top Sw$ subject to $\|w\|=1$: $Sw=\lambda w$; pick the larges
 front: PCA via SVD
 back: Centred $X=U\Sigma V^\top$: principal directions = columns of $V$; eigenvalues $\sigma_i^2/n$; scores = $U\Sigma$.
 front: Variance explained
-back: $\sum_{i\le k}\lambda_i\big/\sum_i\lambda_i$.
+back: $\sum_{i=1}^k\lambda_i\big/\sum_{i=1}^d\lambda_i$, with eigenvalues sorted $\lambda_1\ge\dots\ge\lambda_d$.
 front: PCA caveats
 back: Centre, scale features, linear and unsupervised; high variance is not high predictive value.
 ```

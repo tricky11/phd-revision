@@ -9,11 +9,31 @@ summary: "Joint, marginal and conditional distributions; independence of random 
 
 ## Joint, marginal, conditional
 
-The **joint PMF** $p_{X,Y}(x,y)=P(X=x,Y=y)$ (or joint PDF $f_{X,Y}$ with double integrals for probabilities). **Marginals** come from summing or integrating out the other variable: $p_X(x)=\sum_y p_{X,Y}(x,y)$. The **conditional** distribution is $p_{X\mid Y}(x\mid y)=p_{X,Y}(x,y)/p_Y(y)$.
+When two random variables are studied together, the **joint distribution** describes them as a pair.
 
-$X$ and $Y$ are **independent** iff $p_{X,Y}(x,y)=p_X(x)p_Y(y)$ for all $(x,y)$ (for densities, the joint density factorises into a function of $x$ times a function of $y$ and the support is a product set). Equivalent: $p_{X\mid Y}(x\mid y)=p_X(x)$.
+**The three objects.**
+- **Joint PMF:** $p_{X,Y}(x,y)=P(X=x,\,Y=y)$. In the continuous case there is a joint PDF $f_{X,Y}(x,y)$, and probabilities are double integrals: $P\big((X,Y)\in A\big)=\iint_A f_{X,Y}(x,y)\,dx\,dy$.
+- **Marginals:** the distribution of one variable alone. Get it by summing or integrating out the other variable:
 
-Example: $p(0,0)=0.3,\ p(0,1)=0.2,\ p(1,0)=0.1,\ p(1,1)=0.4$.
+  $$
+  p_X(x)=\sum_y p_{X,Y}(x,y),\qquad f_X(x)=\int f_{X,Y}(x,y)\,dy.
+  $$
+
+- **Conditional distribution:** the distribution of $X$ once you know $Y=y$. Take the row or column of the joint table for that $y$ and rescale it to sum to 1:
+
+  $$
+  p_{X\mid Y}(x\mid y)=\frac{p_{X,Y}(x,y)}{p_Y(y)}.
+  $$
+
+**Independence.** $X$ and $Y$ are **independent** iff $p_{X,Y}(x,y)=p_X(x)\,p_Y(y)$ for all $(x,y)$. Equivalently, $p_{X\mid Y}(x\mid y)=p_X(x)$: learning $Y$ does not change the distribution of $X$. For densities, the joint density must factorise into a function of $x$ times a function of $y$, **and** the region where it is positive must be a rectangle (a product set). For example, a density that is positive only on the triangle $0<x<y<1$ is never independent.
+
+**Example.** The joint PMF below has the marginals in the margins, which is where the name comes from:
+
+| | $Y=0$ | $Y=1$ | $p_X(x)$ |
+| --- | --- | --- | --- |
+| $X=0$ | 0.3 | 0.2 | 0.5 |
+| $X=1$ | 0.1 | 0.4 | 0.5 |
+| $p_Y(y)$ | 0.4 | 0.6 | 1 |
 
 ```quiz
 type: numeric
@@ -46,9 +66,21 @@ tag: independence
 
 ## Covariance, correlation, and the big warning
 
-$\mathrm{Cov}(X,Y)=E[XY]-E[X]E[Y]$ and $\rho=\mathrm{Cov}/(\sigma_X\sigma_Y)\in[-1,1]$. Independent $\Rightarrow$ uncorrelated. **The converse is false.** Take $X\sim N(0,1)$ and $Y=X^2$: $\mathrm{Cov}(X,Y)=E[X^3]-0=0$ but $Y$ is a function of $X$. Correlation only measures linear dependence.
+**Covariance** is $\mathrm{Cov}(X,Y)=E\big[(X-E[X])(Y-E[Y])\big]=E[XY]-E[X]\,E[Y]$.
+- It is positive when large values of $X$ tend to come with large values of $Y$, and negative when they come with small values.
+- Its size depends on the units, so we normalise it to get the **correlation**
 
-For the PMF above, $E[XY]=P(X=1,Y=1)=0.4$, so $\mathrm{Cov}=0.4-0.5\cdot0.6=0.1$.
+  $$
+  \rho_{X,Y}=\frac{\mathrm{Cov}(X,Y)}{\sigma_X\,\sigma_Y}\in[-1,1].
+  $$
+
+- $\rho=\pm1$ exactly when $Y=aX+b$ for some constants with $a\neq0$.
+
+Rules: covariance is bilinear, $\mathrm{Cov}(aX+b,\,cY+d)=ac\,\mathrm{Cov}(X,Y)$, and $\mathrm{Cov}(X,X)=\mathrm{Var}(X)$.
+
+Independent $\Rightarrow$ uncorrelated. **The converse is false.** Take $X\sim N(0,1)$ and $Y=X^2$. Then $\mathrm{Cov}(X,Y)=E[X^3]-E[X]\,E[X^2]=0-0=0$, but $Y$ is a function of $X$. Correlation only measures *linear* dependence. Here the relationship is a parabola, symmetric about $x=0$, so the linear trends on the left and right cancel.
+
+For the PMF above, $E[XY]=P(X=1,Y=1)=0.4$, $E[X]=0.5$ and $E[Y]=0.6$, so $\mathrm{Cov}(X,Y)=0.4-0.5\cdot0.6=0.1$.
 
 ```quiz
 type: numeric
@@ -97,9 +129,9 @@ tag: variance
 
 ```cards
 front: Marginal and conditional from a joint PMF
-back: $p_X(x)=\sum_y p(x,y)$; $p(x\mid y)=p(x,y)/p_Y(y)$.
+back: $p_X(x)=\sum_y p_{X,Y}(x,y)$; $p_{X\mid Y}(x\mid y)=p_{X,Y}(x,y)/p_Y(y)$.
 front: Independence of random variables
-back: Joint PMF/PDF factorises: $p(x,y)=p_X(x)\,p_Y(y)$ for all $x,y$.
+back: Joint PMF/PDF factorises: $p_{X,Y}(x,y)=p_X(x)\,p_Y(y)$ for all $x,y$.
 front: Covariance and correlation
 back: $\mathrm{Cov}(X,Y)=E[XY]-E[X]E[Y]$; $\rho=\mathrm{Cov}(X,Y)/(\sigma_X\sigma_Y)\in[-1,1]$.
 front: Uncorrelated but dependent example

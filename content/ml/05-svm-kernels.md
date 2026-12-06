@@ -9,11 +9,33 @@ summary: "Maximum margin, hinge loss, support vectors, the dual, and the kernel 
 
 ## Maximum-margin classification
 
-For labels $y_i\in\{\pm1\}$ and a linear classifier $\mathrm{sign}(w^\top x+b)$, the **margin** of a separating hyperplane is the distance to the closest point. Scaling so the closest points satisfy $y_i(w^\top x_i+b)=1$, the margin is $1/\|w\|$ on each side (total width $2/\|w\|$). **Hard-margin SVM**:
-$$\min_{w,b}\ \tfrac12\|w\|^2\quad\text{s.t.}\quad y_i(w^\top x_i+b)\ge1.$$
-Maximising the margin means minimising $\|w\|$, and a large margin gives better generalisation (it is a form of regularisation).
+**Setting.** Labels are $y_i\in\{-1,+1\}$ and the classifier is $\mathrm{sign}\big(f(x)\big)$ with $f(x)=w^\top x+b$. The decision boundary is the hyperplane $w^\top x+b=0$.
 
-**Soft margin** allows violations with slack $\xi_i\ge0$: $\min\tfrac12\|w\|^2+C\sum_i\xi_i$ s.t. $y_i(w^\top x_i+b)\ge1-\xi_i$. Equivalently it minimises the **hinge loss** $\max(0,1-y_if(x_i))$ plus $\|w\|^2$ regularisation. Large $C$ penalises errors heavily (low bias, high variance); small $C$ gives a wider margin and more regularisation.
+**The idea.** If the data can be separated, many hyperplanes do it. The SVM picks the one that stays as far as possible from the closest training points. This is the most robust choice: small perturbations of the points will not flip their predicted labels.
+
+**Computing the margin.**
+1. The distance from a point $x_i$ to the hyperplane is $\lvert w^\top x_i+b\rvert/\|w\|$.
+2. Rescaling $w$ and $b$ by the same constant does not move the hyperplane, so we may choose the scale where the closest points satisfy $y_i(w^\top x_i+b)=1$.
+3. Their distance is then $1/\|w\|$, and the gap between the two parallel hyperplanes $w^\top x+b=\pm1$ is $2/\|w\|$.
+
+So maximising the margin is the same as minimising $\|w\|$. This gives the **hard-margin SVM**:
+
+$$
+\min_{w,b}\ \tfrac12\|w\|^2\quad\text{subject to}\quad y_i(w^\top x_i+b)\ge1\ \text{ for all } i.
+$$
+
+It is a convex quadratic programme. A large margin acts as regularisation and generalises better.
+
+**Soft margin.** Real data are rarely separable, so we allow violations. A slack variable $\xi_i\ge0$ measures how far point $i$ falls inside the margin or on the wrong side:
+
+$$
+\min_{w,b,\xi}\ \tfrac12\|w\|^2+C\sum_{i=1}^n\xi_i\quad\text{subject to}\quad y_i(w^\top x_i+b)\ge1-\xi_i,\ \ \xi_i\ge0.
+$$
+
+At the optimum $\xi_i=\max\big(0,\,1-y_if(x_i)\big)$, which is the **hinge loss**. So the soft-margin SVM is hinge loss plus an $L_2$ penalty on $w$.
+- The quantity $y_if(x_i)$ is positive when the prediction is correct, and at least 1 when the point is correct with room to spare.
+- **Large $C$** makes violations expensive: a narrow margin, low bias and high variance.
+- **Small $C$** gives a wider margin and more regularisation.
 
 ```quiz
 type: mcq
@@ -22,7 +44,7 @@ opt: $\|w\|$
 opt: $1/\|w\|$
 opt*: $2/\|w\|$
 opt: $2\|w\|$
-exp: The hyperplanes $w\cdot x+b=+1$ and $-1$ are $2/\|w\|$ apart, so maximising the margin means minimising $\|w\|$.
+exp: The hyperplanes $w^\top x+b=+1$ and $w^\top x+b=-1$ are $2/\|w\|$ apart, so maximising the margin means minimising $\|w\|$.
 diff: 2
 tag: margin
 ```
@@ -51,9 +73,25 @@ tag: hinge
 
 ## Dual form, support vectors and the kernel trick
 
-The dual is: maximise $\sum_i\alpha_i-\frac12\sum_{i,j}\alpha_i\alpha_jy_iy_j\,x_i^\top x_j$ subject to $0\le\alpha_i\le C$ and $\sum_i\alpha_iy_i=0$. The solution is $w=\sum_i\alpha_iy_ix_i$, and **only points with $\alpha_i>0$ matter**: the **support vectors**, lying on or inside the margin. The prediction $\mathrm{sign}\big(\sum_i\alpha_iy_i\,x_i^\top x+b\big)$ depends on the data only through inner products.
+**The dual.** Attach a Lagrange multiplier $\alpha_i\ge0$ to each constraint $y_i(w^\top x_i+b)\ge1-\xi_i$. Eliminating $w$, $b$ and $\xi$ gives an equivalent problem in the $\alpha_i$ alone:
 
-**Kernel trick**: replace $x_i^\top x_j$ with $k(x_i,x_j)=\varphi(x_i)^\top\varphi(x_j)$ and you get a linear classifier in a (possibly infinite-dimensional) feature space without computing $\varphi$. Examples: polynomial $(x^\top z+1)^d$; RBF $\exp(-\gamma\|x-z\|^2)$. A valid (Mercer) kernel has a positive semi-definite Gram matrix.
+$$
+\max_{\alpha}\ \sum_{i=1}^n\alpha_i-\frac12\sum_{i=1}^n\sum_{j=1}^n\alpha_i\alpha_j\,y_iy_j\,x_i^\top x_j\quad\text{subject to}\quad 0\le\alpha_i\le C,\ \ \sum_{i=1}^n\alpha_iy_i=0.
+$$
+
+**Reading the solution.**
+- The weights are a weighted sum of training points: $w=\sum_i\alpha_iy_ix_i$.
+- $\alpha_i$ is how hard point $i$ pushes on the boundary. Points comfortably on the right side have $\alpha_i=0$ and do not matter at all.
+- The points with $\alpha_i>0$ are the **support vectors**, lying on or inside the margin.
+- The prediction is $\mathrm{sign}\big(\sum_i\alpha_iy_i\,x_i^\top x+b\big)$.
+
+Both training and prediction touch the data **only through inner products** $x_i^\top x_j$.
+
+**Kernel trick.** Map each point through a feature map $\phi$ into a richer space, for example all degree-2 products of the coordinates. A linear separator there is a curved boundary in the original space. Because only inner products are needed, we can replace $x_i^\top x_j$ by a **kernel** $k(x_i,x_j)=\phi(x_i)^\top\phi(x_j)$ that computes that inner product directly, without ever forming $\phi(x)$.
+- **Polynomial kernel** $k(x,z)=(x^\top z+1)^p$: all monomials up to degree $p$.
+- **RBF (Gaussian) kernel** $k(x,z)=\exp(-\gamma\|x-z\|^2)$: an infinite-dimensional feature space. It acts like a similarity that decays with distance, and a larger $\gamma$ gives more local, wigglier boundaries.
+
+A function is a valid (Mercer) kernel iff every Gram matrix $K_{ij}=k(x_i,x_j)$ it produces is positive semi-definite. That keeps the dual a convex problem.
 
 ```quiz
 type: mcq
@@ -91,11 +129,11 @@ tag: kernels
 front: Hard-margin SVM
 back: $\min\ \tfrac12\|w\|^2$ s.t. $y_i(w^\top x_i+b)\ge1$; margin $2/\|w\|$.
 front: Soft margin / hinge loss
-back: $\min\ \tfrac12\|w\|^2+C\sum_i\xi_i$; hinge $=\max(0,\,1-y\,f(x))$.
+back: $\min\ \tfrac12\|w\|^2+C\sum_i\xi_i$; hinge loss $\max\big(0,\,1-y\,f(x)\big)$.
 front: Support vectors
 back: Points with $\alpha_i>0$ lying on or inside the margin; $w=\sum_i\alpha_i y_i x_i$.
 front: Kernel trick
 back: Replace $x^\top z$ with $k(x,z)=\phi(x)^\top\phi(z)$; needs a PSD Gram matrix (Mercer).
 front: Common kernels
-back: Polynomial $(x^\top z+1)^d$; RBF $\exp(-\gamma\|x-z\|^2)$.
+back: Polynomial $(x^\top z+1)^p$; RBF $\exp(-\gamma\|x-z\|^2)$.
 ```

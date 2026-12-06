@@ -9,7 +9,23 @@ summary: "Lloyd's algorithm and its objective, initialisation and choosing k, hi
 
 ## k-means
 
-Objective: partition points into $k$ clusters to minimise the within-cluster sum of squares $\sum_{c}\sum_{x\in C_c}\|x-\mu_c\|^2$. **Lloyd's algorithm** alternates: (1) **assign** each point to its nearest centre, (2) **update** each centre to the mean of its points. Each step cannot increase the objective, and there are finitely many partitions, so it **converges**, but only to a **local** minimum that depends on the initialisation. Use **k-means++** (spread the initial centres) and several restarts. The cost per iteration is $O(nkd)$. k-means assumes roughly spherical, similarly sized clusters and is sensitive to scaling and outliers. Choose $k$ with the elbow method, silhouette score, or a validation criterion.
+**Goal.** Group $n$ unlabelled points $x_1,\dots,x_n\in\mathbb R^d$ into $k$ clusters $C_1,\dots,C_k$, each with a centre $\mu_c$, so that points are close to their own centre. Formally, minimise the within-cluster sum of squares
+
+$$
+J=\sum_{c=1}^k\ \sum_{x_i\in C_c}\|x_i-\mu_c\|^2.
+$$
+
+**Lloyd's algorithm** alternates two easy steps, each solving half of the problem exactly:
+1. **Assign:** with the centres fixed, put each point in the cluster of its nearest centre. This is the best possible assignment for those centres.
+2. **Update:** with the clusters fixed, move each centre to the mean of its points. The mean is the point minimising the sum of squared distances to a set.
+
+**Convergence.** Neither step can increase $J$, and there are only finitely many ways to partition the points, so the algorithm stops. But it stops at a **local** minimum that depends on where it started. Finding the global minimum is NP-hard.
+
+**Practice.**
+- *k-means++* initialisation picks each new centre with probability proportional to its squared distance from the nearest centre already chosen. This spreads the centres out. Combine it with several restarts and keep the lowest $J$.
+- Each iteration costs $O(nkd)$.
+- k-means assumes roughly spherical clusters of similar size, and it is sensitive to feature scaling and outliers.
+- Choose $k$ with the elbow of $J$ plotted against $k$, the silhouette score, or a validation criterion.
 
 Example in one dimension: points $1,2,9,10$ with initial centres $1$ and $10$. Assign $\{1,2\}$ and $\{9,10\}$; the new centres are $1.5$ and $9.5$.
 
@@ -60,7 +76,20 @@ tag: kmeans
 
 **Agglomerative** clustering starts with each point alone and repeatedly merges the two closest clusters; the result is a **dendrogram** that you cut at a chosen height. Cluster distance is defined by the **linkage**: *single* (min pairwise distance, can chain), *complete* (max pairwise distance, compact clusters), *average*, or *Ward* (minimise the increase in within-cluster variance). Cost is $O(n^2)$ memory and about $O(n^2\log n)$ time, so it suits small data sets, and you do not need to fix $k$ in advance.
 
-**Gaussian mixture models** fit $p(x)=\sum_c\pi_c N(x;\mu_c,\Sigma_c)$ with the **EM algorithm**: E-step computes soft assignments (responsibilities), M-step re-estimates parameters. k-means is the limit of a GMM with equal spherical covariances and hard assignments.
+**Gaussian mixture models** (GMMs) model the data as coming from $k$ Gaussian clusters:
+
+$$
+p(x)=\sum_{c=1}^k\pi_c\,N(x;\mu_c,\Sigma_c).
+$$
+
+- $\pi_c$ is the fraction of points in cluster $c$ (the mixing weight).
+- $\mu_c$ and $\Sigma_c$ are the cluster's mean and covariance.
+
+They are fitted with the **EM algorithm**, which mirrors Lloyd's two steps:
+- **E-step:** compute each point's *responsibilities* $r_{ic}=P(\text{cluster } c\mid x_i)$ with Bayes' rule. These are soft assignments: a point between two clusters can be half in each.
+- **M-step:** re-estimate $\pi_c$, $\mu_c$ and $\Sigma_c$ as responsibility-weighted fractions, means and covariances.
+
+Each EM iteration cannot decrease the likelihood. k-means is the limit of a GMM with equal spherical covariances $\Sigma_c=\sigma^2I$ as $\sigma\to0$, where every responsibility becomes 0 or 1: a hard assignment.
 
 ```quiz
 type: mcq

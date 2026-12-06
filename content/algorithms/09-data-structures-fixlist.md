@@ -42,7 +42,7 @@ tag: avl
 ```quiz
 type: explain
 q: Why does an AVL tree on $n$ nodes have height $O(\log n)$?
-model: Let $N(h)$ be the minimum number of nodes in an AVL tree of height $h$. The root has two subtrees whose heights differ by at most 1, so in the sparsest case their heights are $h-1$ and $h-2$, giving $N(h) = N(h-1) + N(h-2) + 1$. This grows like the Fibonacci numbers, so $N(h)$ is at least $\phi^h$ for the golden ratio $\phi$. Hence $n \ge \phi^h$, so $h \le \log_{\phi} n$, about $1.44 \log_{2} n$.
+model: Let $N(h)$ be the minimum number of nodes in an AVL tree of height $h$. The root has two subtrees whose heights differ by at most 1, so in the sparsest case their heights are $h-1$ and $h-2$, giving $N(h) = N(h-1) + N(h-2) + 1$. This grows like the Fibonacci numbers, so $N(h)$ is at least $\varphi^h$ for the golden ratio $\varphi=(1+\sqrt5)/2$. Hence $n \ge \varphi^h$, so $h \le \log_{\varphi} n$, about $1.44 \log_{2} n$.
 rubric: Sets up $N(h) = N(h-1) + N(h-2) + 1$ for the sparsest AVL tree
 rubric: Recognises the Fibonacci growth (exponential in $h$)
 rubric: Inverts to get $h = O(\log n)$, constant about 1.44

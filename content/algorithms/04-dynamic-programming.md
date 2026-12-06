@@ -11,11 +11,33 @@ summary: "The recipe, then weighted interval scheduling, LCS, knapsack (and why 
 
 DP applies when a problem has **optimal substructure** and **overlapping subproblems**. Recipe: (1) define the subproblem (the state) precisely, (2) write the recurrence, (3) give the base cases, (4) choose an evaluation order (or memoise), (5) read the answer, (6) count states $\times$ work per state.
 
-**Weighted interval scheduling.** Sort by finish time, let $p(j)$ be the last interval finishing before interval $j$ starts. $\mathrm{OPT}(j)=\max\{v_j+\mathrm{OPT}(p(j)),\ \mathrm{OPT}(j-1)\}$. Time $O(n\log n)$.
+The two conditions mean:
+- **Optimal substructure:** an optimal solution is built from optimal solutions of smaller subproblems.
+- **Overlapping subproblems:** a plain recursion would solve the same subproblems many times, so we store each answer once in a table.
 
-**Longest common subsequence.** $L[i][j]=L[i-1][j-1]+1$ if $x_i=y_j$, else $\max(L[i-1][j],L[i][j-1])$. Time and space $O(mn)$. For $x=$ ABCBDAB and $y=$ BDCABA the LCS length is 4 (for example BCBA).
+**Weighted interval scheduling.** Interval $j$ has value $v_j$. Sort the intervals by finish time and let $p(j)$ be the last interval that finishes before interval $j$ starts, with $p(j)=0$ if there is none. Let $\mathrm{OPT}(j)$ be the best total value using only intervals $1,\dots,j$. Either the optimum uses interval $j$, in which case the rest must come from intervals $1,\dots,p(j)$, or it does not:
 
-**Edit distance.** $D[i][j]=\min\{D[i-1][j]+1,\ D[i][j-1]+1,\ D[i-1][j-1]+[x_i\ne y_j]\}$.
+$$
+\mathrm{OPT}(j)=\max\big\{v_j+\mathrm{OPT}(p(j)),\ \mathrm{OPT}(j-1)\big\},\qquad \mathrm{OPT}(0)=0.
+$$
+
+Sorting and computing every $p(j)$ by binary search cost $O(n\log n)$; the table itself is $O(n)$.
+
+**Longest common subsequence.** For strings $x=x_1\dots x_m$ and $y=y_1\dots y_n$, let $L[i][j]$ be the length of the LCS of the prefixes $x_1\dots x_i$ and $y_1\dots y_j$:
+
+$$
+L[i][j]=\begin{cases}L[i-1][j-1]+1 & \text{if } x_i=y_j,\\ \max\big(L[i-1][j],\ L[i][j-1]\big) & \text{otherwise,}\end{cases}\qquad L[i][0]=L[0][j]=0.
+$$
+
+If the last characters match, use them. Otherwise one of them is not in the LCS, so drop it. Time and space are $O(mn)$. For $x=\texttt{ABCBDAB}$ and $y=\texttt{BDCABA}$ the LCS length is 4, for example $\texttt{BCBA}$.
+
+**Edit distance.** $D[i][j]$ is the minimum number of insertions, deletions and substitutions needed to turn $x_1\dots x_i$ into $y_1\dots y_j$:
+
+$$
+D[i][j]=\min\big\{D[i-1][j]+1,\ D[i][j-1]+1,\ D[i-1][j-1]+[x_i\ne y_j]\big\}.
+$$
+
+The three options are: delete $x_i$; insert $y_j$; or match or substitute. Here $[x_i\ne y_j]$ is 1 if the characters differ and 0 otherwise. The base cases are $D[i][0]=i$ and $D[0][j]=j$.
 
 ```quiz
 type: numeric
@@ -51,9 +73,16 @@ tag: dp-recipe
 
 ## Knapsack and pseudo-polynomial time
 
-0/1 knapsack: items with weight $w_i$ and value $v_i$, capacity $W$. $K[i][c]=\max\{K[i-1][c],\ v_i+K[i-1][c-w_i]\}$ (second option only if $w_i\le c$). Time and space $O(nW)$.
 
-This is **pseudo-polynomial**: polynomial in the *numeric value* $W$, but $W$ occupies only $\log W$ bits of input, so the running time is exponential in the input size. That is why the algorithm does not show $P=NP$: knapsack is (weakly) NP-complete. It also has an **FPTAS** (scale and round the values) giving a $(1-\varepsilon)$-approximation in time polynomial in $n$ and $1/\varepsilon$.
+In the 0-1 knapsack problem, each item can be taken at most once. Item $i$ has integer weight $w_i$ and value $v_i$, and the capacity is $W$. Let $K[i][c]$ be the best value using items $1,\dots,i$ with capacity $c$. Either skip item $i$, or take it (only if $w_i\le c$) and fill the remaining capacity optimally:
+
+$$
+K[i][c]=\max\big\{K[i-1][c],\ v_i+K[i-1][c-w_i]\big\},\qquad K[0][c]=0.
+$$
+
+The table has $(n+1)(W+1)$ entries at $O(1)$ each, so time and space are $O(nW)$.
+
+This is **pseudo-polynomial**: polynomial in the *numeric value* $W$, but $W$ occupies only $\log W$ bits of input, so the running time is exponential in the input size. That is why the algorithm does not show $\mathrm{P}=\mathrm{NP}$: knapsack is (weakly) NP-complete. It also has an **FPTAS** (scale and round the values) giving a $(1-\varepsilon)$-approximation in time polynomial in $n$ and $1/\varepsilon$.
 
 Example: items $(w,v)$: $(1,1),(3,4),(4,5),(5,7)$, $W=7$. Best is items 2 and 3: weight 7, value 9.
 
@@ -81,11 +110,11 @@ tag: knapsack
 
 ```quiz
 type: explain
-q: Knapsack has an $O(nW)$ algorithm. Why does this not prove $P=NP$? Is knapsack NP-hard? What does an FPTAS give you?
-model: $W$ is given in binary, so the input length is about $n$ plus $\log W$ bits; $nW$ is exponential in $\log W$, so $O(nW)$ is pseudo-polynomial, not polynomial. Knapsack (decision version) is NP-complete, though only weakly: it is hard only when the numbers are large. An FPTAS rounds the values to a coarser scale and runs the DP on the rounded values, returning a solution within a factor $(1-\epsilon)$ of optimal in time polynomial in $n$ and $1/\epsilon$.
+q: Knapsack has an $O(nW)$ algorithm. Why does this not prove $\mathrm{P}=\mathrm{NP}$? Is knapsack NP-hard? What does an FPTAS give you?
+model: $W$ is given in binary, so the input length is about $n$ plus $\log W$ bits; $nW$ is exponential in $\log W$, so $O(nW)$ is pseudo-polynomial, not polynomial. Knapsack (decision version) is NP-complete, though only weakly: it is hard only when the numbers are large. An FPTAS rounds the values to a coarser scale and runs the DP on the rounded values, returning a solution within a factor $(1-\varepsilon)$ of optimal in time polynomial in $n$ and $1/\varepsilon$.
 rubric: Explains that $W$ takes $\log W$ bits so $nW$ is exponential in input size
 rubric: States knapsack is NP-complete (weakly)
-rubric: Describes the FPTAS: a $(1-\epsilon)$ approximation in $\mathrm{poly}(n,1/\epsilon)$
+rubric: Describes the FPTAS: a $(1-\varepsilon)$ approximation in $\mathrm{poly}(n,1/\varepsilon)$
 diff: 3
 tag: knapsack
 ```

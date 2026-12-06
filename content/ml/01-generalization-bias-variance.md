@@ -9,13 +9,41 @@ summary: "Empirical risk minimisation, the bias–variance decomposition you cou
 
 ## The setup
 
-Supervised learning: data $(x_i,y_i)$ drawn from an unknown distribution, a hypothesis class $\mathcal H$ and a loss $\ell$. **Empirical risk minimisation** picks $\hat f=\arg\min_{f\in\mathcal H}\frac1n\sum_i\ell(f(x_i),y_i)$. What we care about is the **generalisation (test) error** on fresh data. Training error is an optimistic estimate of it, because $\hat f$ was fitted to those points. **Overfitting** is low training error with high test error.
+**The ingredients of supervised learning.**
+- Data: training pairs $(x_1,y_1),\dots,(x_n,y_n)$, drawn independently from an unknown distribution $\mathcal D$. Here $x_i$ is a feature vector and $y_i$ its label.
+- A **hypothesis class** $\mathcal H$: the set of functions we allow, for example all linear functions.
+- A **loss** $\ell(\hat y,y)$ measuring how bad a prediction $\hat y$ is when the truth is $y$, for example the squared error $(\hat y-y)^2$.
+
+**What we want.** The **risk**, or test error, $R(f)=E_{(x,y)\sim\mathcal D}\big[\ell(f(x),y)\big]$: the average loss on fresh data. We cannot compute it, because $\mathcal D$ is unknown.
+
+**What we can do.** **Empirical risk minimisation** (ERM) minimises the training average instead:
+
+$$
+\hat f=\arg\min_{f\in\mathcal H}\ \frac1n\sum_{i=1}^n\ell\big(f(x_i),y_i\big).
+$$
+
+Training error is an *optimistic* estimate of the risk, because $\hat f$ was chosen to fit exactly those points. **Overfitting** means low training error with high test error: the model has memorised noise in the sample rather than learned the pattern.
 
 ## Bias–variance decomposition
 
-Suppose $y=f(x)+\varepsilon$ with noise $E[\varepsilon]=0$, $\mathrm{Var}(\varepsilon)=\sigma^2$, and $\hat f$ is learned from a random training set. At a fixed $x$ (squared loss):
-$$E\big[(y-\hat f(x))^2\big]=\underbrace{\big(E[\hat f(x)]-f(x)\big)^2}_{\text{bias}^2}+\underbrace{\mathrm{Var}\big(\hat f(x)\big)}_{\text{variance}}+\underbrace{\sigma^2}_{\text{irreducible noise}}.$$
-Bias is the systematic error from a too-simple model; variance is sensitivity to the particular training sample. **More complexity: lower bias, higher variance.** The test error is U-shaped in complexity. Regularisation, more data and averaging reduce variance; richer features reduce bias.
+**The setting.**
+- The truth is $y=f(x)+\varepsilon$, where $f$ is the true function and $\varepsilon$ is noise with $E[\varepsilon]=0$ and $\mathrm{Var}(\varepsilon)=\sigma^2$.
+- We learn $\hat f$ from a training set that is itself random. A different sample would give a different $\hat f$, so $\hat f(x)$ is a random variable.
+
+**The thought experiment.** Imagine repeating the whole experiment many times: draw a new training set, refit, and predict at the same point $x$. The expectations below average over those repetitions and over the noise in the new $y$. With squared loss,
+
+$$
+E\big[(y-\hat f(x))^2\big]=\underbrace{\big(E[\hat f(x)]-f(x)\big)^2}_{\text{bias}^2}+\underbrace{\mathrm{Var}\big(\hat f(x)\big)}_{\text{variance}}+\underbrace{\sigma^2}_{\text{irreducible noise}}.
+$$
+
+**What each term means.**
+- **Bias** is how far the *average* prediction is from the truth. It is systematic error, from a model too simple to represent $f$: a straight line fitted to a curve misses in the same way every time.
+- **Variance** is how much the prediction jumps around from one training sample to another. It measures sensitivity to the particular sample; a very flexible model chases the noise in each sample.
+- **Noise** $\sigma^2$ is randomness in $y$ itself. No model can remove it.
+
+*Picture:* throwing darts. Bias is how far the centre of your cluster is from the bullseye; variance is how spread the cluster is.
+
+**Why the cross terms vanish.** Write $y-\hat f=(f-E\hat f)+(E\hat f-\hat f)+\varepsilon$ and square. The new noise $\varepsilon$ is independent of the training set and has mean zero, and $E\big[E\hat f-\hat f\big]=0$, so every cross term has expectation zero. **More complexity: lower bias, higher variance.** The test error is U-shaped in complexity. Regularisation, more data and averaging reduce variance; richer features reduce bias.
 
 ```quiz
 type: fill
@@ -52,7 +80,17 @@ tag: generalization
 
 **Hold-out and $k$-fold cross-validation**: split into $k$ folds, train on $k-1$, validate on the rest, average. Choose hyperparameters by validation score, then report the final number on an untouched **test set** (or the bias from selection leaks into your estimate).
 
-**Metrics** for binary classification: precision $=\frac{TP}{TP+FP}$, recall $=\frac{TP}{TP+FN}$, $F_1$ their harmonic mean, ROC-AUC for threshold-free ranking quality. With imbalanced classes (fraud, defaults) accuracy is misleading.
+**Metrics** for binary classification are built from the counts of true positives $\mathrm{TP}$, false positives $\mathrm{FP}$ and false negatives $\mathrm{FN}$:
+
+| Metric | Formula | Question it answers |
+| --- | --- | --- |
+| Precision | $\dfrac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}}$ | Of the cases I flagged, how many were real? |
+| Recall | $\dfrac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}}$ | Of the real cases, how many did I catch? |
+| $F_1$ | $\dfrac{2\cdot\text{precision}\cdot\text{recall}}{\text{precision}+\text{recall}}$ | A single number that is low if either one is low |
+
+ROC-AUC measures ranking quality across all thresholds. It is the probability that a random positive is scored above a random negative.
+
+With imbalanced classes (fraud, defaults) accuracy is misleading: always predicting the majority class scores well while catching nothing.
 
 **Finance caveat**: with time series use a *forward-chaining* split (train on the past, test on the future). Random k-fold leaks future information, and features computed with future data (look-ahead bias) inflate results.
 
@@ -97,7 +135,7 @@ back: Low training error, high validation error (high variance).
 front: k-fold cross-validation
 back: Train on $k-1$ folds, validate on the rest, average; tune hyperparameters on it, final score on a held-out test set.
 front: Precision and recall
-back: Precision = TP/(TP+FP); recall = TP/(TP+FN).
+back: Precision $=\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$; recall $=\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$.
 front: Time-series validation
 back: Forward chaining; avoid look-ahead leakage.
 ```

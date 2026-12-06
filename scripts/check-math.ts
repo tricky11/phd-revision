@@ -1,6 +1,7 @@
 // Renders every authored string through the app's markdown+KaTeX pipeline and reports math errors
 // and suspicious non-LaTeX notation. Usage: tsx scripts/check-math.ts
 import fs from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -40,6 +41,23 @@ for (const f of fs.readdirSync(dir).filter((f) => f.startsWith('content-'))) {
 let errors = 0
 let warns = 0
 const mathCount = { n: 0 }
+
+// The stylesheet the app imports must come from the same KaTeX version as the renderer: the class
+// names for sub/superscript sizing differ between versions, and a mismatch renders every subscript
+// at full size on the baseline.
+{
+  const css = fs.readFileSync(createRequire(import.meta.url).resolve('katex/dist/katex.min.css'), 'utf-8')
+  const html = renderToStaticMarkup(
+    createElement(ReactMarkdown, { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }, '$x_i$'),
+  )
+  const cls = /class="([a-z-]*sizing reset-size\d+ size\d+)/.exec(html)?.[1]
+  const selector = cls ? '.' + cls.split(' ').join('.') : undefined
+  if (!selector || !css.includes(selector)) {
+    errors++
+    console.log(`ERROR  KaTeX CSS does not match the renderer (${selector ?? 'no sizing class found'}).`)
+    console.log('       Pin "katex" to the version rehype-katex depends on.')
+  }
+}
 for (const { where, s } of strings) {
   const html = renderToStaticMarkup(
     createElement(
@@ -49,6 +67,11 @@ for (const { where, s } of strings) {
     ),
   )
   mathCount.n += (html.match(/class="katex"/g) ?? []).length
+  // remark-math parses a one-line $$...$$ as inline math; display math needs $$ on its own lines.
+  if (where.endsWith(' text') && /^\s*\$\$.+\$\$\s*$/m.test(s)) {
+    errors++
+    console.log(`ERROR  ${where}: one-line $$...$$ renders inline; put each $$ on its own line`)
+  }
   if (html.includes('katex-error')) {
     errors++
     const m = /title="([^"]*)"/.exec(html)

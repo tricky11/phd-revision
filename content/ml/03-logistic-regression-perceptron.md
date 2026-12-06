@@ -10,14 +10,36 @@ summary: "The model, the likelihood, the gradient, and why it is convex but has 
 ## Logistic regression
 
 Binary label $y\in\{0,1\}$. Model the probability with the sigmoid of a linear score:
-$$p(y=1\mid x)=\sigma(w^\top x)=\frac1{1+e^{-w^\top x}}.$$
+
+$$
+p(y=1\mid x)=\sigma(w^\top x)=\frac1{1+e^{-w^\top x}}.
+$$
+
 Useful facts: $\sigma(0)=\tfrac12$, $\sigma(-z)=1-\sigma(z)$, $\sigma'(z)=\sigma(z)(1-\sigma(z))\le\tfrac14$. The **log-odds are linear**: $\log\frac{p}{1-p}=w^\top x$, and the decision boundary $w^\top x=0$ is a hyperplane.
 
-**Likelihood.** With $p_i=\sigma(w^\top x_i)$, $y_i\sim$ Bernoulli($p_i$), so the negative log-likelihood (the cross-entropy loss) is
-$$\mathcal L(w)=-\sum_i\big[y_i\log p_i+(1-y_i)\log(1-p_i)\big].$$
-**Gradient**: $\nabla\mathcal L(w)=X^\top(p-y)$ where $p=\sigma(Xw)$: prediction minus label, times the features. The Hessian is $X^\top SX$ with $S=\mathrm{diag}\big(p_i(1-p_i)\big)\succeq0$, so $\mathcal L$ is **convex**: no local minima. But the gradient equations are non-linear in $w$, so there is **no closed form**; use gradient descent or Newton's method (IRLS).
+**Why this model.** A linear score $w^\top x$ can be any real number, but a probability must lie in $(0,1)$. The sigmoid squashes the score into that range. Equivalently, we model the *log-odds* as linear, and the log-odds can take any real value.
 
-If the classes are linearly separable the likelihood keeps improving as $\|w\|\to\infty$, so add an $L_2$ penalty.
+**Likelihood.** Let $p_i=\sigma(w^\top x_i)$ be the predicted probability for example $i$. Then $y_i\sim\mathrm{Bernoulli}(p_i)$, so $P(y_i\mid x_i)=p_i^{y_i}(1-p_i)^{1-y_i}$. Taking minus the log of the product over examples gives the **cross-entropy loss**:
+
+$$
+\mathcal L(w)=-\sum_{i=1}^n\big[y_i\log p_i+(1-y_i)\log(1-p_i)\big].
+$$
+
+Each term is $-\log p_i$ when $y_i=1$ and $-\log(1-p_i)$ when $y_i=0$. You pay a lot for being confidently wrong.
+
+**Gradient.** Using $\sigma'(z)=\sigma(z)(1-\sigma(z))$, the derivative of one term with respect to $w$ simplifies to $(p_i-y_i)\,x_i$. Summing over the examples:
+
+$$
+\nabla\mathcal L(w)=\sum_{i=1}^n(p_i-y_i)\,x_i=X^\top(p-y),\qquad p=\sigma(Xw)\text{ elementwise}.
+$$
+
+That is prediction minus label, times the features, the same form as least squares.
+
+**Convexity.** The Hessian is $X^\top SX$ with $S=\mathrm{diag}\big(p_1(1-p_1),\dots,p_n(1-p_n)\big)$, which is positive semi-definite (written $\succeq0$). So $\mathcal L$ is **convex**: every local minimum is global.
+
+**No closed form.** Setting the gradient to zero gives equations that are non-linear in $w$, because $w$ sits inside the sigmoid. So we use gradient descent, or Newton's method, which for this problem is called IRLS (iteratively reweighted least squares).
+
+**Separable data.** If the classes are linearly separable, scaling $w$ up always improves the likelihood, so $\|w\|\to\infty$ and the MLE does not exist. Adding an $L_2$ penalty fixes this.
 
 ```quiz
 type: numeric
@@ -73,7 +95,17 @@ tag: logistic
 
 ## The perceptron
 
-Predict $\mathrm{sign}(w^\top x)$. On a mistake ($y_i w^\top x_i\le0$ with $y_i\in\{\pm1\}$) update $w\leftarrow w+y_ix_i$. **Novikoff's theorem**: if the data are linearly separable with margin $\gamma$ and $\|x\|\le R$, the perceptron makes at most $(R/\gamma)^2$ mistakes. It never converges if the data are not separable (XOR is the classic example), and it has no probabilistic output.
+Here labels are $y_i\in\{-1,+1\}$, and the perceptron predicts $\mathrm{sign}(w^\top x)$.
+- **Mistake:** a point is misclassified when $y_i\,w^\top x_i\le0$, meaning the score has the wrong sign.
+- **Update:** on a mistake, set $w\leftarrow w+y_ix_i$. This tilts $w$ towards $x_i$ if it is a positive example and away from it if negative, since $y_i\,w^\top x_i$ grows by $\|x_i\|^2$.
+
+**Novikoff's theorem.** Suppose:
+- every point has norm $\|x_i\|\le R$;
+- there is a unit vector $w^*$ with $y_i\,{w^*}^\top x_i\ge\gamma>0$ for all $i$ (the data are separable with **margin** $\gamma$).
+
+Then the perceptron makes at most $(R/\gamma)^2$ mistakes. The bound does not depend on the dimension or on the number of examples.
+
+The perceptron never converges if the data are not separable (XOR is the classic example), and unlike logistic regression it gives no probabilities.
 
 ```quiz
 type: tf
@@ -102,7 +134,7 @@ back: $P(y=1\mid x)=\sigma(w^\top x)$; log-odds linear in $x$; boundary $w^\top 
 front: Cross-entropy gradient
 back: $X^\top(\sigma(Xw)-y)$. Convex, no closed form.
 front: Sigmoid derivative
-back: $\sigma'=\sigma(1-\sigma)\le 1/4$.
+back: $\sigma'(z)=\sigma(z)\big(1-\sigma(z)\big)\le \tfrac14$.
 front: Perceptron update
-back: On a mistake: $w\leftarrow w+yx$. Converges iff separable; mistakes $\le(R/\gamma)^2$.
+back: On a mistake: $w\leftarrow w+y_ix_i$. Converges iff separable; mistakes $\le(R/\gamma)^2$.
 ```

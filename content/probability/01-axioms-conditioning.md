@@ -52,12 +52,33 @@ tag: axioms
 
 ## Conditional probability, total probability, Bayes
 
-For $P(B)>0$: $P(A\mid B)=\dfrac{P(A\cap B)}{P(B)}$. Conditioning restricts the sample space to $B$ and renormalises. Rearranged, this is the multiplication rule $P(A\cap B)=P(A\mid B)P(B)$.
+For $P(B)>0$: $P(A\mid B)=\dfrac{P(A\cap B)}{P(B)}$. Conditioning restricts the sample space to $B$ and renormalises. We are told $B$ happened, so outcomes outside $B$ are impossible. Of what is left, the fraction where $A$ also happens is $P(A\cap B)/P(B)$. Rearranged, this is the multiplication rule $P(A\cap B)=P(A\mid B)P(B)$.
 
-If $B_1,\dots,B_k$ partition $\Omega$, then the **law of total probability** says $P(A)=\sum_i P(A\mid B_i)P(B_i)$, and **Bayes' rule** says
-$$P(B_j\mid A)=\frac{P(A\mid B_j)P(B_j)}{\sum_i P(A\mid B_i)P(B_i)}.$$
+If $B_1,\dots,B_k$ partition $\Omega$ (they are disjoint and together cover every outcome, like "sick" and "healthy"), then the **law of total probability** says $P(A)=\sum_i P(A\mid B_i)P(B_i)$, and **Bayes' rule** says
 
-Worked example: a disease has prevalence 1%. A test is positive for 99% of the sick and for 5% of the healthy. Then $P(+)=0.99\cdot0.01+0.05\cdot0.99=0.0594$ and $P(\text{sick}\mid +)=0.0099/0.0594\approx 0.167$. A positive test is mostly a false alarm because the prior is small.
+$$
+P(B_j\mid A)=\frac{P(A\mid B_j)P(B_j)}{\sum_i P(A\mid B_i)P(B_i)}.
+$$
+
+**What the pieces mean.**
+- $P(B_j)$ is the **prior**: how plausible the explanation $B_j$ was before seeing the evidence $A$.
+- $P(A\mid B_j)$ is the **likelihood**: how well $B_j$ predicts the evidence.
+- $P(B_j\mid A)$ is the **posterior**.
+- The denominator is $P(A)$, from total probability. It just rescales so the posteriors add to 1.
+
+In words: posterior $\propto$ likelihood $\times$ prior.
+
+Worked example: a disease has prevalence 1%. A test is positive for 99% of the sick and for 5% of the healthy. Then
+
+$$
+P(+)=0.99\cdot0.01+0.05\cdot0.99=0.0594,\qquad P(\text{sick}\mid +)=\frac{0.0099}{0.0594}\approx 0.167.
+$$
+
+**The same calculation with counts**, which is the easiest way to explain it out loud. Out of 10,000 people:
+- 100 are sick, and 99 of them test positive.
+- 9,900 are healthy, and 5% of them, 495, test positive anyway.
+
+Of the $99+495=594$ positives only 99 are sick, about one in six. A positive test is mostly a false alarm because the healthy group is so much larger.
 
 ```quiz
 type: numeric
@@ -97,7 +118,7 @@ Events are **independent** if $P(A\cap B)=P(A)P(B)$, equivalently $P(A\mid B)=P(
 
 Classic traps: disjoint events with positive probabilities are never independent (the intersection is empty, so the product rule fails), and independence is not about causation.
 
-Example of pairwise-but-not-mutual: toss two fair coins; let $A$ = first is heads, $B$ = second is heads, $C$ = both tosses agree. Each pair is independent ($P=1/4$ for each pair), yet $P(A\cap B\cap C)=1/4\ne 1/8$.
+Example of pairwise-but-not-mutual: toss two fair coins; let $A$ = first is heads, $B$ = second is heads, $C$ = both tosses agree. Each event has probability $\tfrac12$ and each pair is independent: $P(A\cap B)=P(A\cap C)=P(B\cap C)=\tfrac14=\tfrac12\cdot\tfrac12$. Yet $A\cap B$ forces $C$, so $P(A\cap B\cap C)=\tfrac14\ne\tfrac18$. Knowing two of the events determines the third.
 
 ```quiz
 type: tf

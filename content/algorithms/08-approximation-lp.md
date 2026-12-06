@@ -13,7 +13,7 @@ An algorithm is an **$\alpha$-approximation** if on every instance it returns a 
 
 **Vertex cover, factor 2.** Compute a maximal matching $M$ (greedily pick edges with no shared endpoint until none left) and output all $2|M|$ endpoints. *Feasible*: if some edge were uncovered, both of its endpoints would be unmatched and the edge could be added to $M$, contradicting maximality. *Ratio*: any cover must contain at least one endpoint of each matching edge, and matching edges are disjoint, so $\mathrm{OPT}\ge|M|$. Hence $\mathrm{ALG}=2|M|\le2\,\mathrm{OPT}$.
 
-Other results: **Set cover** greedy (pick the set covering most uncovered elements) is an $H_n\approx\ln n$ approximation, and that is essentially tight. **Metric TSP**: build an MST, double the edges, shortcut the Euler tour: factor 2 (Christofides improves it to 1.5). General TSP has no constant-factor approximation unless $P=NP$. **Knapsack** has an FPTAS.
+Other results: **Set cover** greedy (pick the set covering most uncovered elements) is an $H_n\approx\ln n$ approximation, and that is essentially tight. **Metric TSP**: build an MST, double the edges, shortcut the Euler tour: factor 2 (Christofides improves it to 1.5). General TSP has no constant-factor approximation unless $\mathrm{P}=\mathrm{NP}$. **Knapsack** has an FPTAS.
 
 ```quiz
 type: explain
@@ -40,7 +40,7 @@ tag: set-cover
 
 ```quiz
 type: tf
-q: For general (non-metric) TSP there is a polynomial-time constant-factor approximation unless $P=NP$.
+q: For general (non-metric) TSP there is a polynomial-time constant-factor approximation unless $\mathrm{P}=\mathrm{NP}$.
 ans: false
 exp: General TSP cannot be approximated within any constant factor unless $\mathrm{P}=\mathrm{NP}$; the 2- and 1.5-factors need the triangle inequality.
 diff: 3
@@ -51,9 +51,39 @@ tag: tsp
 
 An LP: $\min c^\top x$ subject to $Ax\ge b,\ x\ge0$. The feasible set is a polyhedron; an optimum, if it exists, is attained at a vertex. The simplex method walks vertices (exponential worst case, excellent in practice); ellipsoid and interior-point methods solve LPs in polynomial time.
 
-**Duality.** Primal $\min c^\top x$ s.t. $Ax\ge b,\ x\ge0$ has dual $\max b^\top y$ s.t. $A^\top y\le c,\ y\ge0$. *Weak duality*: every dual-feasible value is at most every primal-feasible value. *Strong duality*: if either has a finite optimum, both do and the optima are equal. Max-flow and min-cut are a primal–dual pair.
+**Duality.** The primal problem
 
-**LP relaxation and rounding** for vertex cover: integer program $\min\sum_v x_v$ s.t. $x_u+x_v\ge1$ for each edge, $x_v\in\{0,1\}$. Relax to $0\le x_v\le1$, solve, then take $\{v: x_v\ge\tfrac12\}$. Every edge has an endpoint with $x\ge\frac12$, so it is a cover, and its size is at most $2\sum x_v\le2\,\mathrm{OPT}$. Another 2-approximation.
+$$
+\min_x\ c^\top x\quad\text{s.t.}\quad Ax\ge b,\ x\ge0
+$$
+
+has the dual
+
+$$
+\max_y\ b^\top y\quad\text{s.t.}\quad A^\top y\le c,\ y\ge0.
+$$
+
+**Where the dual comes from.** Each dual variable $y_i\ge0$ multiplies the $i$-th primal constraint. Adding them up gives $y^\top Ax\ge y^\top b$. If $A^\top y\le c$, then for every feasible $x\ge0$,
+
+$$
+c^\top x\ \ge\ y^\top Ax\ \ge\ b^\top y.
+$$
+
+So every feasible $y$ certifies a lower bound $b^\top y$ on the primal minimum, and the dual searches for the best such bound.
+
+- *Weak duality* is exactly this inequality: every dual-feasible value is at most every primal-feasible value.
+- *Strong duality:* if either problem has a finite optimum, both do and the optima are equal.
+
+Max-flow and min-cut are a primal–dual pair. In approximation algorithms, a dual solution is the standard way to prove a lower bound on $\mathrm{OPT}$.
+
+**LP relaxation and rounding** for vertex cover:
+1. **Integer program.** Write $x_v=1$ if vertex $v$ is in the cover and $0$ otherwise. Then the problem is $\min\sum_v x_v$ subject to $x_u+x_v\ge1$ for each edge $\{u,v\}$, with $x_v\in\{0,1\}$. This is still NP-hard.
+2. **Relax.** Allow fractional values $0\le x_v\le1$ and solve the resulting LP in polynomial time. The relaxation has more feasible solutions, so its optimum $\mathrm{LP}^*$ satisfies $\mathrm{LP}^*\le\mathrm{OPT}$.
+3. **Round.** Output $C=\{v: x_v\ge\tfrac12\}$.
+   - *Feasible:* each edge has $x_u+x_v\ge1$, so at least one endpoint has $x\ge\frac12$.
+   - *Cost:* every chosen vertex had $x_v\ge\frac12$, so $\lvert C\rvert\le2\sum_v x_v=2\,\mathrm{LP}^*\le2\,\mathrm{OPT}$.
+
+This is another 2-approximation.
 
 ```quiz
 type: mcq
@@ -96,5 +126,5 @@ back: MST, double edges, shortcut: factor 2; Christofides 1.5. General TSP: no c
 front: LP duality
 back: Weak: dual objective $\le$ primal objective. Strong: equal at the optimum.
 front: LP rounding for VC
-back: Relax $x$ in [0,1], take $x_v \ge 1/2$: a 2-approximation.
+back: Relax $x_v\in\{0,1\}$ to $x_v\in[0,1]$, solve the LP, take every $v$ with $x_v \ge \tfrac12$: a 2-approximation.
 ```

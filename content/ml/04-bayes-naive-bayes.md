@@ -9,11 +9,31 @@ summary: "Maximum likelihood and MAP on simple models, the Bayes-optimal classif
 
 ## MLE and MAP on simple models
 
-**MLE** chooses the parameter maximising the likelihood: $\hat\theta=\arg\max_\theta\prod_ip(x_i\mid\theta)$, equivalently the log-likelihood. **MAP** maximises the posterior $p(\theta\mid x)\propto p(x\mid\theta)p(\theta)$: MLE plus a prior.
+We observe data $x_1,\dots,x_n$, assumed i.i.d. from a model $p(x\mid\theta)$ with an unknown parameter $\theta$.
 
-- Bernoulli: $k$ successes in $n$ trials, $\hat p_{MLE}=k/n$ (set $\frac{d}{dp}[k\log p+(n-k)\log(1-p)]=0$).
-- Gaussian: $\hat\mu=\bar x$, $\hat\sigma^2=\frac1n\sum(x_i-\bar x)^2$ (biased; divide by $n-1$ for unbiased).
-- With a Beta($\alpha,\beta$) prior on $p$, the posterior is Beta($\alpha+k,\beta+n-k$) and the MAP estimate is $\frac{k+\alpha-1}{n+\alpha+\beta-2}$. **Laplace smoothing** (add one) corresponds to the posterior mean under Beta(1,1): $\frac{k+1}{n+2}$.
+**MLE.** The **likelihood** $L(\theta)=\prod_{i=1}^n p(x_i\mid\theta)$ is the probability of the observed data, viewed as a function of $\theta$. Maximum likelihood picks the $\theta$ under which the data are most probable:
+
+$$
+\hat\theta_{\mathrm{MLE}}=\arg\max_\theta\ \sum_{i=1}^n\log p(x_i\mid\theta).
+$$
+
+Taking logs turns the product into a sum and does not move the maximiser.
+
+**MAP.** Treat $\theta$ as random with a **prior** $p(\theta)$ and maximise the **posterior**:
+
+$$
+p(\theta\mid x)\propto p(x\mid\theta)\,p(\theta).
+$$
+
+So $\hat\theta_{\mathrm{MAP}}$ maximises log-likelihood plus log-prior: MLE with an extra penalty term.
+
+**Examples.**
+- **Bernoulli.** $k$ successes in $n$ trials. The log-likelihood is $k\log p+(n-k)\log(1-p)$. Setting its derivative $\frac kp-\frac{n-k}{1-p}$ to zero gives $\hat p_{\mathrm{MLE}}=k/n$, the observed frequency.
+- **Gaussian.** $\hat\mu=\bar x$ and $\hat\sigma^2=\frac1n\sum_{i=1}^n(x_i-\bar x)^2$. The variance estimate is biased low, because $\bar x$ is fitted to the same data; dividing by $n-1$ instead makes it unbiased.
+- **Beta prior.** Put a $\mathrm{Beta}(\alpha,\beta)$ prior on $p$, with density proportional to $p^{\alpha-1}(1-p)^{\beta-1}$. It acts like $\alpha-1$ imaginary successes and $\beta-1$ imaginary failures seen before the data.
+  - The posterior is $\mathrm{Beta}(\alpha+k,\ \beta+n-k)$.
+  - The MAP estimate is $\dfrac{k+\alpha-1}{n+\alpha+\beta-2}$.
+  - **Laplace smoothing** (add one) is the posterior *mean* under the uniform prior $\mathrm{Beta}(1,1)$: $\dfrac{k+1}{n+2}$. It never returns exactly 0 or 1.
 
 ```quiz
 type: numeric
@@ -39,7 +59,7 @@ tag: map
 
 ```quiz
 type: tf
-q: The maximum likelihood estimate of a Gaussian's variance, $\frac1n\sum(x_i-\bar x)^2$, is unbiased.
+q: The maximum likelihood estimate of a Gaussian's variance, $\frac1n\sum_{i=1}^n(x_i-\bar x)^2$, is unbiased.
 ans: false
 exp: It underestimates the variance by a factor $(n-1)/n$; the unbiased version divides by $n-1$.
 diff: 2
@@ -50,9 +70,23 @@ tag: mle
 
 The **Bayes optimal classifier** predicts $\arg\max_yP(y\mid x)=\arg\max_yP(x\mid y)P(y)$. It has the lowest possible error rate (the Bayes error) for 0–1 loss, but needs the true distribution. **Generative** models learn $P(x\mid y)P(y)$ (naive Bayes, LDA); **discriminative** models learn $P(y\mid x)$ directly (logistic regression).
 
-**Naive Bayes** assumes features are conditionally independent given the class: $P(x\mid y)=\prod_jP(x_j\mid y)$. This cuts the parameters from exponential to linear in the number of features, trains by counting (MLE), and works well for text even when the assumption is false, because only the argmax must be right. Add-one smoothing prevents a zero count from vetoing a class.
+**Naive Bayes** assumes the features $x=(x_1,\dots,x_d)$ are conditionally independent given the class:
 
-Worked example: $P(\text{spam})=0.4$, $P(\text{free}\mid\text{spam})=0.5$, $P(\text{free}\mid\text{ham})=0.05$. Then $P(\text{spam}\mid\text{free})=\frac{0.2}{0.2+0.03}\approx0.87$.
+$$
+P(x\mid y)=\prod_{j=1}^d P(x_j\mid y),\qquad\text{so}\qquad \hat y=\arg\max_y\ P(y)\prod_{j=1}^dP(x_j\mid y).
+$$
+
+**Why it helps.** With $d$ binary features, a full table of $P(x\mid y)$ needs $2^d-1$ numbers per class. Naive Bayes needs only $d$: one probability $P(x_j=1\mid y)$ per feature. Each is estimated by counting (that is the MLE), so training is one pass over the data.
+
+**Why it works despite being wrong.** In text, words are clearly not independent. But classification only needs the *largest* posterior to belong to the right class, not the posterior probabilities to be accurate. In practice the probabilities come out overconfident while the argmax is often right.
+
+**Smoothing.** If a word never appeared in spam during training, its MLE $P(\text{word}\mid\text{spam})=0$ would make the whole product zero and veto the class. Add-one (Laplace) smoothing prevents this. In practice, sum log-probabilities instead of multiplying, to avoid numerical underflow.
+
+Worked example: $P(\text{spam})=0.4$, $P(\text{free}\mid\text{spam})=0.5$ and $P(\text{free}\mid\text{ham})=0.05$. Then
+
+$$
+P(\text{spam}\mid\text{free})=\frac{0.5\cdot0.4}{0.5\cdot0.4+0.05\cdot0.6}=\frac{0.2}{0.23}\approx0.87.
+$$
 
 ```quiz
 type: numeric
@@ -103,7 +137,7 @@ tag: generative
 front: MLE vs MAP
 back: MLE: $\arg\max$ likelihood. MAP: $\arg\max$ likelihood $\times$ prior; flat prior gives MLE.
 front: Bernoulli MLE
-back: $k/n$. Laplace smoothing: $(k+1)/(n+2)$.
+back: $\hat p_{\mathrm{MLE}}=k/n$. Laplace smoothing: $(k+1)/(n+2)$.
 front: Bayes optimal classifier
 back: $\arg\max_y P(x\mid y)P(y)$; minimum possible $0$-$1$ error (Bayes error).
 front: Naive Bayes

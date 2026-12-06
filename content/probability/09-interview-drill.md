@@ -9,11 +9,20 @@ summary: "LLN and CLT in one page, then the oral questions an interviewer is lik
 
 ## Limit theorems in one page
 
-Let $X_1,X_2,\dots$ be i.i.d. with mean $\mu$ and finite variance $\sigma^2$, and $\bar X_n$ their sample mean.
+Let $X_1,X_2,\dots$ be i.i.d. with mean $\mu$ and finite variance $\sigma^2$. Write $S_n=\sum_{i=1}^n X_i$ for their sum and $\bar X_n=S_n/n$ for their sample mean. Then $E[\bar X_n]=\mu$ and $\mathrm{Var}(\bar X_n)=\sigma^2/n$.
 
-- **Weak law of large numbers**: $\bar X_n\to\mu$ in probability.
-- **Central limit theorem**: $\dfrac{\sum_{i\le n}X_i-n\mu}{\sigma\sqrt n}\ \Rightarrow\ N(0,1)$. The sample mean has standard error $\sigma/\sqrt n$.
-- **Markov**: $P(X\ge a)\le E[X]/a$ for $X\ge0$. **Chebyshev**: $P(|X-\mu|\ge k\sigma)\le 1/k^2$.
+- **Weak law of large numbers.** $\bar X_n\xrightarrow{\;P\;}\mu$: for every $\varepsilon>0$, $P\big(\lvert\bar X_n-\mu\rvert>\varepsilon\big)\to0$. Averages settle down to the mean. It follows from Chebyshev, because $\mathrm{Var}(\bar X_n)=\sigma^2/n\to0$.
+- **Central limit theorem.** The *shape* of the fluctuations is normal, whatever the distribution of the $X_i$:
+
+  $$
+  \frac{S_n-n\mu}{\sigma\sqrt n}=\frac{\bar X_n-\mu}{\sigma/\sqrt n}\ \xrightarrow{\;d\;}\ N(0,1).
+  $$
+
+  So for large $n$, $\bar X_n$ is approximately $N(\mu,\sigma^2/n)$. Its standard deviation $\sigma/\sqrt n$ is called the **standard error**.
+- **Markov.** $P(X\ge a)\le E[X]/a$ for $X\ge0$ and $a>0$.
+- **Chebyshev.** $P\big(\lvert X-\mu\rvert\ge k\sigma\big)\le 1/k^2$. This is Markov applied to $(X-\mu)^2$. It holds for every distribution with finite variance, which is why it is loose for any particular one.
+
+Here $\xrightarrow{P}$ means convergence in probability and $\xrightarrow{d}$ convergence in distribution (the CDFs converge).
 
 ```quiz
 type: mcq
@@ -55,7 +64,7 @@ tag: bayes
 ```quiz
 type: explain
 q: A test for a rare condition (1 in 1,000 people have it) is 99% accurate: it is positive for 99% of people who have it and negative for 99% of people who do not. You test positive. Why is the chance you have it not 99%?
-model: Because of base rates. $P(\text{condition}\mid +)=P(+\mid\text{condition})P(\text{condition})/P(+)$, and $P(+)$ includes false positives from the large healthy majority. With prevalence 1%, sensitivity 99% and a 5% false-positive rate the posterior is about $\tfrac{1}{6}$. The prior matters as much as the test accuracy.
+model: Because of base rates. $P(\text{condition}\mid +)=P(+\mid\text{condition})P(\text{condition})/P(+)$, and $P(+)$ includes false positives from the large healthy majority. In 100,000 people, 100 have the condition and 99 of them test positive, while 1% of the 99,900 healthy people, 999, also test positive. So $P(\text{condition}\mid +)=99/(99+999)\approx0.09$, about 9%. The prior matters as much as the test accuracy.
 rubric: Names Bayes' rule and the role of the prior
 rubric: Mentions false positives from the healthy group
 rubric: Gives a worked number or the intuition
@@ -87,10 +96,10 @@ tag: exponential
 ```quiz
 type: explain
 q: Explain how you would show that the sample mean of i.i.d. data is a good estimate of the true mean, and how many samples you need for a given accuracy.
-model: The estimator is unbiased with variance $\sigma^2/n$, so by Chebyshev (or the weak law) it concentrates around $\mu$. By the CLT, the error is about $N(0, \sigma^2/n)$, so a 95% interval is mean plus or minus $1.96\,\sigma/\sqrt n$. To get half-width $\epsilon$ you need $n\approx(1.96\,\sigma/\epsilon)^2$. Halving the error needs four times the data.
+model: The estimator is unbiased with variance $\sigma^2/n$, so by Chebyshev (or the weak law) it concentrates around $\mu$. By the CLT, the error $\bar X_n-\mu$ is approximately $N(0, \sigma^2/n)$, so a 95% interval is $\bar X_n\pm1.96\,\sigma/\sqrt n$. To get half-width $\varepsilon$ you need $n\approx(1.96\,\sigma/\varepsilon)^2$. Halving the error needs four times the data.
 rubric: Gives unbiasedness and variance $\sigma^2/n$
 rubric: Uses CLT for the interval
-rubric: Gives $n$ scaling as $1/\epsilon^2$
+rubric: Gives $n$ scaling as $1/\varepsilon^2$
 diff: 3
 tag: clt
 ```
@@ -119,9 +128,9 @@ tag: independence
 
 ```cards
 front: Weak law of large numbers
-back: Sample mean converges in probability to the true mean.
+back: $\bar X_n\xrightarrow{P}\mu$: the sample mean converges in probability to the true mean.
 front: Central limit theorem
-back: $(S_n-n\mu)/(\sigma\sqrt n)$ converges in distribution to $N(0,1)$.
+back: $(S_n-n\mu)/(\sigma\sqrt n)\xrightarrow{d}N(0,1)$, where $S_n=\sum_{i=1}^n X_i$; so $\bar X_n\approx N(\mu,\sigma^2/n)$.
 front: Markov and Chebyshev
 back: $P(X\ge a)\le E[X]/a$ for $X\ge0$; $P(|X-\mu|\ge k\sigma)\le1/k^2$.
 front: Coupon collector

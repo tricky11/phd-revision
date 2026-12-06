@@ -11,7 +11,25 @@ summary: "Las Vegas versus Monte Carlo, randomized quicksort, Karger's min cut, 
 
 A **Las Vegas** algorithm always returns a correct answer and its running time is random (randomized quicksort). A **Monte Carlo** algorithm runs in bounded time but may return a wrong answer with small probability (Karger's min cut); repeating independently drives the error down exponentially.
 
-**Randomized quicksort.** Let $z_1<\dots<z_n$ be the sorted elements. $z_i$ and $z_j$ are compared iff one of them is the first pivot chosen among $z_i,\dots,z_j$, which has probability $\frac{2}{j-i+1}$. So the expected number of comparisons is $\sum_{i<j}\frac{2}{j-i+1}\le 2nH_n\approx2n\ln n\approx1.39\,n\log_2n$. This is the indicator-variable method again.
+**Randomized quicksort.** Let $z_1<z_2<\dots<z_n$ be the elements in sorted order, so $z_i$ is the element of rank $i$.
+
+**When are two elements compared?** Consider the block $z_i,z_{i+1},\dots,z_j$, which has $j-i+1$ elements.
+- As long as no pivot has been chosen from this block, all of it stays together in one subarray.
+- The first pivot chosen from the block decides the matter. If it is $z_i$ or $z_j$, the two are compared (every element is compared with the pivot).
+- If it is any element strictly between them, they are sent to different sides and never compared.
+- Each element of the block is equally likely to be that first pivot, so
+
+  $$
+  P(z_i\text{ and }z_j\text{ are compared})=\frac{2}{j-i+1}.
+  $$
+
+**Counting.** Let $I_{ij}$ indicate that $z_i$ and $z_j$ are compared. By linearity of expectation,
+
+$$
+E[\text{comparisons}]=\sum_{i<j}\frac{2}{j-i+1}\le 2n\,H_n\approx2n\ln n\approx1.39\,n\log_2n,
+$$
+
+where $H_n=1+\tfrac12+\dots+\tfrac1n\approx\ln n$ is the $n$-th harmonic number. This is the indicator-variable method again.
 
 **Karger's contraction**: repeatedly contract a uniformly random edge until two super-vertices remain; the surviving edges form a cut. One run returns a fixed minimum cut with probability at least $\frac{2}{n(n-1)}$; running $\binom n2\ln n$ times independently fails with probability at most $1/n$.
 
@@ -50,7 +68,10 @@ tag: karger
 
 Model: one pass over a huge stream with memory far smaller than the input.
 
-- **Reservoir sampling** (uniform sample of size $k$): keep the first $k$ items; for item $i>k$, with probability $k/i$ replace a random reservoir item. By induction each item of the first $n$ is in the reservoir with probability exactly $k/n$.
+- **Reservoir sampling** (uniform sample of size $k$ from a stream of unknown length): keep the first $k$ items. For item $i>k$, with probability $k/i$ let it replace a uniformly random reservoir item. After $n$ items, each item is in the reservoir with probability exactly $k/n$.
+  - Item $i$ enters with probability $k/i$.
+  - At each later step $j$ it is evicted with probability $\frac kj\cdot\frac1k=\frac1j$.
+  - So it survives with probability $\frac{k}{i}\prod_{j=i+1}^n\frac{j-1}{j}=\frac ki\cdot\frac in=\frac kn$.
 - **Misra–Gries** (heavy hitters): keep $k-1$ counters. On an item with a counter, increment; if free counter exists, start one; otherwise decrement all counters. Any item with frequency $>n/k$ survives, and counts under-estimate by at most $n/k$.
 - **Count-Min sketch**: a $d\times w$ array of counters with $d$ hash functions; on each item increment one counter per row; estimate is the minimum over rows. It never under-estimates, and with $w=\lceil e/\varepsilon\rceil$, $d=\lceil\ln(1/\delta)\rceil$ the over-estimate is at most $\varepsilon n$ with probability $\ge1-\delta$.
 - **Distinct elements**: Flajolet–Martin / HyperLogLog hash items and use the maximum number of leading zeros as a cardinality estimate, using $O(\log\log n)$ bits per register.
@@ -94,7 +115,7 @@ tag: heavy-hitters
 front: Las Vegas vs Monte Carlo
 back: Las Vegas: always correct, random time. Monte Carlo: fixed time, may err with small probability.
 front: Expected comparisons in randomized quicksort
-back: About 2 $n \ln n$; pair $(i,j)$ compared with probability $\frac{2}{j-i+1}$.
+back: About $2n\ln n$; the elements of ranks $i<j$ are compared with probability $\frac{2}{j-i+1}$.
 front: Karger min cut
 back: Contract random edges; success $\ge 2/(n(n-1))$; repeat $\approx n^2 \ln n$ times.
 front: Reservoir sampling

@@ -12,9 +12,11 @@ summary: "Definitions done right (NP is about verification), how to read and wri
 - **P**: decision problems solvable in polynomial time.
 - **NP**: decision problems whose YES-instances have a certificate checkable in polynomial time (equivalently, solvable in polynomial time by a non-deterministic machine). **NP contains P**; it is not "the problems that cannot be solved in polynomial time".
 - **NP-hard**: at least as hard as every problem in NP (every NP problem reduces to it). **NP-complete**: NP-hard and in NP.
-- $\text{NP}\subseteq\text{EXP}$: try all certificates. If any NP-complete problem is in P, then $P=NP$.
+- $\mathrm{NP}\subseteq\mathrm{EXP}$: try all certificates. If any NP-complete problem is in P, then $\mathrm{P}=\mathrm{NP}$.
 
-**Polynomial reduction** $A\le_p B$: a polynomial-time map $f$ with $x\in A\iff f(x)\in B$. If you can solve $B$ quickly you can solve $A$ quickly; so a reduction from a known-hard $A$ to $B$ proves $B$ is hard. **The direction is the classic trap**: to show $B$ is NP-hard, reduce a known NP-hard problem *to* $B$.
+*Example of a certificate:* for "does graph $G$ have a Hamiltonian cycle?", the certificate is the cycle itself. Checking that it visits every vertex once and uses only edges of $G$ takes polynomial time, even though *finding* it may not.
+
+**Polynomial reduction** $A\le_p B$: a polynomial-time map $f$ from instances of $A$ to instances of $B$ such that $x$ is a yes-instance of $A$ iff $f(x)$ is a yes-instance of $B$. Read $A\le_p B$ as "$A$ is no harder than $B$". If you can solve $B$ quickly you can solve $A$ quickly; so a reduction from a known-hard $A$ to $B$ proves $B$ is hard. **The direction is the classic trap**: to show $B$ is NP-hard, reduce a known NP-hard problem *to* $B$.
 
 ```quiz
 type: mcq
@@ -56,12 +58,18 @@ Cook–Levin: SAT is NP-complete (encode the computation tableau of a polynomial
 
 **Independent Set $\le_p$ Vertex Cover**: $S$ is independent in $G$ iff $V\setminus S$ is a vertex cover. So $G$ has an independent set of size $k$ iff it has a vertex cover of size $n-k$.
 
-**3-SAT $\le_p$ Independent Set**: for each clause make a triangle of its three literals; connect each literal to its negation in other clauses. A formula with $m$ clauses is satisfiable iff the graph has an independent set of size $m$ (one literal per clause, never both $x$ and $\neg x$).
+**3-SAT $\le_p$ Independent Set.** A 3-SAT formula is an AND of $m$ clauses, each an OR of three literals (a variable $x$ or its negation $\neg x$). Build a graph:
+- for each clause, a triangle with one vertex per literal;
+- an edge between every literal and every copy of its negation in other clauses.
+
+Then the formula is satisfiable iff the graph has an independent set of size $m$.
+- *Satisfiable $\Rightarrow$ independent set:* pick one true literal in each clause. These $m$ vertices are in different triangles, and none is the negation of another, because they are all true.
+- *Independent set $\Rightarrow$ satisfiable:* an independent set of size $m$ has exactly one vertex per triangle and never contains both $x$ and $\neg x$. Set those literals to true; every clause is then satisfied.
 
 ```quiz
 type: explain
 q: Show that Independent Set reduces to Vertex Cover in polynomial time and prove the reduction correct in both directions.
-model: Given $(G, k)$, output $(G, n-k)$ where $n$ is the number of vertices. If $S$ is an independent set of size $k$ then no edge has both endpoints in $S$, so every edge has at least one endpoint in $V$ minus $S$, which is therefore a vertex cover of size $n-k$. Conversely, if $C$ is a vertex cover of size $n-k$, then $V$ minus $C$ has size $k$ and contains no edge (otherwise that edge would be uncovered), so it is an independent set of size $k$. The map is trivially polynomial.
+model: Given $(G, k)$, output $(G, n-k)$ where $n$ is the number of vertices. If $S$ is an independent set of size $k$ then no edge has both endpoints in $S$, so every edge has at least one endpoint in $V\setminus S$, which is therefore a vertex cover of size $n-k$. Conversely, if $C$ is a vertex cover of size $n-k$, then $V\setminus C$ has size $k$ and contains no edge (otherwise that edge would be uncovered), so it is an independent set of size $k$. The map is trivially polynomial.
 rubric: States the map $(G, k)$ to $(G, n-k)$
 rubric: Proves independent set implies vertex cover (the complement)
 rubric: Proves the converse direction
@@ -83,7 +91,7 @@ tag: reductions
 
 ```quiz
 type: tf
-q: If someone finds a polynomial-time algorithm for any single NP-complete problem, then $P=NP$.
+q: If someone finds a polynomial-time algorithm for any single NP-complete problem, then $\mathrm{P}=\mathrm{NP}$.
 ans: true
 exp: Every NP problem reduces to it in polynomial time, so all of NP would be in P.
 diff: 1
@@ -98,7 +106,7 @@ back: In NP and NP-hard (every NP problem reduces to it).
 front: Direction of a reduction
 back: To show $B$ is hard, reduce a known-hard $A$ to $B$ ($A\le_p B$).
 front: IS $\le_p$ VC
-back: $S$ independent iff $V$ minus $S$ is a vertex cover; $k \leftrightarrow n-k$.
+back: $S$ independent iff $V\setminus S$ is a vertex cover; $k \leftrightarrow n-k$.
 front: Cook-Levin
 back: SAT is NP-complete; encode a machine's computation tableau as a CNF formula.
 ```

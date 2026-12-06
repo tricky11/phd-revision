@@ -47,7 +47,7 @@ tag: heap
 ```quiz
 type: explain
 q: Why can't we simply use dynamic programming to solve TSP in polynomial time? What is the best exact algorithm and its cost?
-model: A DP state must capture which cities have been visited, and the subproblem count grows with the number of subsets of cities. The Held-Karp algorithm defines $C(S, j)$ as the shortest path that starts at city 1, visits exactly the set $S$ and ends at $j$, with a recurrence over the previous city. There are $2^n$ times $n$ states and $O(n)$ work per state, so the time is $O(n^2 2^n)$, exponential, and much better than $n$! but not polynomial. TSP is NP-hard, so a polynomial algorithm would imply $\mathrm{P}=\mathrm{NP}$.
+model: A DP state must capture which cities have been visited, and the subproblem count grows with the number of subsets of cities. The Held-Karp algorithm defines $C(S, j)$ as the shortest path that starts at city 1, visits exactly the set $S$ and ends at $j$, with a recurrence over the previous city. There are $n\cdot2^n$ states and $O(n)$ work per state, so the time is $O(n^2 2^n)$: exponential, and much better than the $n!$ of brute force, but not polynomial. TSP is NP-hard, so a polynomial algorithm would imply $\mathrm{P}=\mathrm{NP}$.
 rubric: Identifies that the state must record the visited subset
 rubric: Names Held-Karp and its $O(n^2 2^n)$ time
 rubric: Links the hardness to NP-completeness
@@ -58,7 +58,7 @@ tag: dp
 ```quiz
 type: explain
 q: Explain the template for proving that a new problem $B$ is NP-complete. Use it for Vertex Cover given that Independent Set is NP-complete.
-model: Step 1: show $B$ is in NP by describing a polynomial-size certificate and a polynomial-time verifier. Step 2: choose a known NP-complete problem A and give a polynomial-time map $f$ such that $x$ is a yes-instance of A if and only if $f(x)$ is a yes-instance of $B$, proving both directions. For Vertex Cover: a certificate is the set of vertices, checkable by testing each edge. Reduce Independent Set to Vertex Cover by mapping $(G, k)$ to $(G, n-k)$, using the fact that $S$ is independent exactly when $V$ minus $S$ is a vertex cover.
+model: Step 1: show $B$ is in NP by describing a polynomial-size certificate and a polynomial-time verifier. Step 2: choose a known NP-complete problem A and give a polynomial-time map $f$ such that $x$ is a yes-instance of A if and only if $f(x)$ is a yes-instance of $B$, proving both directions. For Vertex Cover: a certificate is the set of vertices, checkable by testing each edge. Reduce Independent Set to Vertex Cover by mapping $(G, k)$ to $(G, n-k)$, using the fact that $S$ is independent exactly when $V\setminus S$ is a vertex cover.
 rubric: Shows membership in NP via certificate and verifier
 rubric: Reduces from a known NP-complete problem (right direction) with both directions proved
 rubric: Applies it correctly to Vertex Cover with the $n-k$ complement argument
@@ -92,11 +92,11 @@ tag: matching
 front: Greedy proof templates
 back: Exchange argument; greedy stays ahead; cut property (MST).
 front: Maximum drawdown in $O(n)$
-back: Track the running maximum; drawdown = running max - current; keep the max.
+back: Track the running maximum $M_j=\max_{i\le j}P_i$; the drawdown at $j$ is $M_j-P_j$; keep the largest. One pass, $O(n)$.
 front: $k$-way merge
 back: Min-heap of stream heads: $O(N \log k)$.
 front: Held-Karp TSP
 back: DP over (subset, last city): $O(n^2 2^n)$.
 front: Arbitrage detection
-back: Weights -log(rate); a negative cycle means an arbitrage; use Bellman-Ford.
+back: Edge weights $-\log(\text{rate})$; a negative cycle means an arbitrage; use Bellman–Ford.
 ```

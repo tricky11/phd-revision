@@ -13,7 +13,10 @@ Divide into smaller instances, solve recursively, combine. The running time is a
 
 - **Merge sort**: $2T(n/2)+n=\Theta(n\log n)$.
 - **Counting inversions**: piggy-back on merge sort. While merging two sorted halves, each time an element from the right half is output before the remaining $r$ elements of the left half, add $r$ inversions. $\Theta(n\log n)$.
-- **Karatsuba**: multiply $n$-digit numbers with 3 recursive multiplications of half-size numbers instead of 4: $T(n)=3T(n/2)+n=\Theta(n^{\log_2 3})\approx n^{1.585}$.
+- **Karatsuba**: multiply $n$-digit numbers with 3 recursive multiplications of half-size numbers instead of 4.
+  - Split $x=a\cdot10^{n/2}+b$ and $y=c\cdot10^{n/2}+d$. Then $xy=ac\cdot10^{n}+(ad+bc)\cdot10^{n/2}+bd$.
+  - The middle term needs no new product of its own: $ad+bc=(a+b)(c+d)-ac-bd$.
+  - So three products suffice, $ac$, $bd$ and $(a+b)(c+d)$, giving $T(n)=3T(n/2)+O(n)=\Theta(n^{\log_2 3})\approx n^{1.585}$.
 - **Strassen**: 7 multiplications of half-size matrices: $T(n)=7T(n/2)+n^2=\Theta(n^{\log_2 7})\approx n^{2.81}$.
 - **Closest pair** of points in the plane: split by $x$, recurse, then check a strip, $O(n\log n)$.
 
@@ -51,7 +54,18 @@ tag: strassen
 
 ## Selection in linear time
 
-The $k$-th smallest element can be found in $O(n)$ worst case. **Quickselect** picks a pivot, partitions, and recurses on one side: expected $O(n)$, worst case $O(n^2)$. **Median of medians**: split into groups of 5, take the median of each group's median to get a pivot guaranteed to discard at least 30% of the elements, giving $T(n)\le T(n/5)+T(7n/10)+cn$. Since $\tfrac15+\tfrac7{10}<1$, this solves to $O(n)$.
+The $k$-th smallest element can be found in $O(n)$ worst case. **Quickselect** picks a pivot, partitions, and recurses on one side: expected $O(n)$, worst case $O(n^2)$. **Median of medians** guarantees a good pivot:
+1. Split the input into groups of 5 and find each group's median.
+2. Recursively find the median $m$ of those $n/5$ medians, at cost $T(n/5)$.
+3. Use $m$ as the pivot.
+
+Half of the group medians are at most $m$, and each of those has two more elements of its group below it. So at least $3\cdot\tfrac{n}{10}=\tfrac{3n}{10}$ elements are at most $m$, and symmetrically at least $\tfrac{3n}{10}$ are at least $m$. The side we recurse into therefore has at most $\tfrac{7n}{10}$ elements:
+
+$$
+T(n)\le T(n/5)+T(7n/10)+cn.
+$$
+
+Since $\tfrac15+\tfrac7{10}=\tfrac9{10}<1$, the work per level of the recursion tree shrinks by a factor $\tfrac9{10}$. The total is a geometric series dominated by the top level, so $T(n)=O(n)$.
 
 ```quiz
 type: mcq
