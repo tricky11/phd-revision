@@ -4,30 +4,31 @@ subject: ml
 order: 7
 title: "Clustering: k-means and hierarchical"
 minutes: 25
-summary: "Lloyd's algorithm and its objective, initialisation and choosing k, hierarchical linkage, and the link to Gaussian mixtures."
+summary: "The k-means objective and Lloyd's algorithm, initialisation and the choice of k, hierarchical clustering and linkage, and Gaussian mixture models fitted by EM."
 ---
 
-## k-means
+## 7.1 The k-means problem
 
-**Goal.** Group $n$ unlabelled points $x_1,\dots,x_n\in\mathbb R^d$ into $k$ clusters $C_1,\dots,C_k$, each with a centre $\mu_c$, so that points are close to their own centre. Formally, minimise the within-cluster sum of squares
+**Definition 7.1.** Given unlabelled points $x_1,\dots,x_n\in\mathbb R^d$ and an integer $k$, the *k-means problem* seeks clusters $C_1,\dots,C_k$ with centres $\mu_1,\dots,\mu_k$ that minimise the *within-cluster sum of squares*
 
 $$
 J=\sum_{c=1}^k\ \sum_{x_i\in C_c}\|x_i-\mu_c\|^2.
 $$
 
-**Lloyd's algorithm** alternates two easy steps, each solving half of the problem exactly:
-1. **Assign:** with the centres fixed, put each point in the cluster of its nearest centre. This is the best possible assignment for those centres.
-2. **Update:** with the clusters fixed, move each centre to the mean of its points. The mean is the point minimising the sum of squared distances to a set.
+**Algorithm 7.2 (Lloyd's algorithm).** Starting from initial centres, alternate two steps, each of which solves half of the problem exactly:
+1. *Assignment:* with the centres fixed, assign each point to the cluster of its nearest centre. This is the optimal assignment for those centres.
+2. *Update:* with the clusters fixed, move each centre to the mean of its points. The mean minimises the sum of squared distances to a finite set.
 
-**Convergence.** Neither step can increase $J$, and there are only finitely many ways to partition the points, so the algorithm stops. But it stops at a **local** minimum that depends on where it started. Finding the global minimum is NP-hard.
+**Proposition 7.3 (convergence).** Neither step increases $J$, and the number of partitions of the points is finite, so Lloyd's algorithm terminates. It terminates at a *local* minimum that depends on the initialisation; finding the global minimum is NP-hard.
 
-**Practice.**
-- *k-means++* initialisation picks each new centre with probability proportional to its squared distance from the nearest centre already chosen. This spreads the centres out. Combine it with several restarts and keep the lowest $J$.
-- Each iteration costs $O(nkd)$.
-- k-means assumes roughly spherical clusters of similar size, and it is sensitive to feature scaling and outliers.
-- Choose $k$ with the elbow of $J$ plotted against $k$, the silhouette score, or a validation criterion.
+**Example 7.4.** In one dimension take points $1,2,9,10$ with initial centres $1$ and $10$. The assignment step yields $\{1,2\}$ and $\{9,10\}$, and the update step moves the centres to $1.5$ and $9.5$.
 
-Example in one dimension: points $1,2,9,10$ with initial centres $1$ and $10$. Assign $\{1,2\}$ and $\{9,10\}$; the new centres are $1.5$ and $9.5$.
+## 7.2 k-means in practice
+
+- *Initialisation.* *k-means++* chooses each new centre with probability proportional to its squared distance from the nearest centre already chosen, which spreads the centres out. It is combined with several restarts, keeping the solution with the lowest $J$.
+- *Cost.* Each iteration takes $O(nkd)$ time.
+- *Assumptions.* k-means favours roughly spherical clusters of similar size, and it is sensitive to feature scaling and to outliers.
+- *Choice of $k$.* Common criteria are the "elbow" in the plot of $J$ against $k$, the silhouette score, and validation on a downstream task.
 
 ```quiz
 type: numeric
@@ -72,24 +73,37 @@ diff: 2
 tag: kmeans
 ```
 
-## Hierarchical clustering and mixtures
+## 7.3 Hierarchical clustering
 
-**Agglomerative** clustering starts with each point alone and repeatedly merges the two closest clusters; the result is a **dendrogram** that you cut at a chosen height. Cluster distance is defined by the **linkage**: *single* (min pairwise distance, can chain), *complete* (max pairwise distance, compact clusters), *average*, or *Ward* (minimise the increase in within-cluster variance). Cost is $O(n^2)$ memory and about $O(n^2\log n)$ time, so it suits small data sets, and you do not need to fix $k$ in advance.
+*Agglomerative* clustering begins with every point in its own cluster and repeatedly merges the two closest clusters. The sequence of merges forms a tree, the *dendrogram*, which is cut at a chosen height to obtain clusters. The number of clusters need not be fixed in advance.
 
-**Gaussian mixture models** (GMMs) model the data as coming from $k$ Gaussian clusters:
+**Definition 7.5 (linkage).** The distance between two clusters is defined by a *linkage* rule:
+- *single* linkage: the minimum pairwise distance (prone to long, chained clusters);
+- *complete* linkage: the maximum pairwise distance (compact clusters);
+- *average* linkage: the mean pairwise distance;
+- *Ward* linkage: the increase in within-cluster variance caused by the merge.
+
+The method requires $O(n^2)$ memory and about $O(n^2\log n)$ time, which limits it to moderately sized data sets.
+
+## 7.4 Gaussian mixture models
+
+**Definition 7.6.** A *Gaussian mixture model* (GMM) with $k$ components has density
 
 $$
-p(x)=\sum_{c=1}^k\pi_c\,N(x;\mu_c,\Sigma_c).
+p(x)=\sum_{c=1}^k\pi_c\,N(x;\mu_c,\Sigma_c),
 $$
 
-- $\pi_c$ is the fraction of points in cluster $c$ (the mixing weight).
-- $\mu_c$ and $\Sigma_c$ are the cluster's mean and covariance.
+where
+- $\pi_c$ is the *mixing weight*, the probability that a point comes from component $c$;
+- $\mu_c$ and $\Sigma_c$ are that component's mean and covariance.
 
-They are fitted with the **EM algorithm**, which mirrors Lloyd's two steps:
-- **E-step:** compute each point's *responsibilities* $r_{ic}=P(\text{cluster } c\mid x_i)$ with Bayes' rule. These are soft assignments: a point between two clusters can be half in each.
-- **M-step:** re-estimate $\pi_c$, $\mu_c$ and $\Sigma_c$ as responsibility-weighted fractions, means and covariances.
+**Algorithm 7.7 (EM for GMMs).** The *expectation–maximisation* algorithm alternates two steps, in parallel with Lloyd's algorithm:
+- *E-step:* compute the *responsibilities* $r_{ic}=P(\text{component } c\mid x_i)$ by Bayes' theorem. These are soft assignments; a point between two components may be divided between them.
+- *M-step:* re-estimate $\pi_c$, $\mu_c$ and $\Sigma_c$ as responsibility-weighted fractions, means and covariances.
 
-Each EM iteration cannot decrease the likelihood. k-means is the limit of a GMM with equal spherical covariances $\Sigma_c=\sigma^2I$ as $\sigma\to0$, where every responsibility becomes 0 or 1: a hard assignment.
+No EM iteration decreases the likelihood.
+
+**Relation to k-means.** Take equal spherical covariances $\Sigma_c=\sigma^2I$ and let $\sigma\to0$. Every responsibility then tends to $0$ or $1$, a hard assignment, and EM reduces to Lloyd's algorithm.
 
 ```quiz
 type: mcq

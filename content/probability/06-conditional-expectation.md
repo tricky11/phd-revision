@@ -4,63 +4,76 @@ subject: probability
 order: 6
 title: "Conditional expectation and the law of total expectation"
 minutes: 40
-summary: "What E[X | Y] means and why it is a random variable, the tower property, first-step analysis, the law of total variance, and random sums. This is the tool for questions like 'N is Poisson with a random rate'."
+summary: "Conditional expectation as a number and as a random variable, the tower property, first-step analysis, the law of total variance, random sums (Wald's identity) and mixed Poisson distributions."
 ---
 
-## What problem are we solving?
+## 6.1 Motivation
 
-Many quantities are hard to average directly but easy to average **once you know something else**. Some examples:
+Many expectations are difficult to compute directly but simple once the value of some auxiliary random variable is known. Three examples:
+- The number of heads in a number of coin tosses that is itself determined by a die roll.
+- The total spending of a random number of customers.
+- A Poisson count whose rate parameter is itself random.
 
-- **A number of coin flips decided by a die.** The number of heads is hard to average directly, but easy once you know the die roll.
-- **A shop's daily takings.** These are hard to average when the number of customers is random, but easy for a fixed number of customers.
-- **A count with a random rate.** A Poisson count whose rate is itself random is awkward, but it is an ordinary Poisson once the rate is known.
+Conditional expectation formalises averaging with partial information. The tower property recombines the conditional averages into an unconditional one.
 
-Conditional expectation formalises "average given what you know", and the tower property says how to put the pieces back together.
+## 6.2 Conditional expectation
 
-## Conditional expectation: a number, then a random variable
-
-**$E[X\mid Y=y]$ is a number.** It is the average of $X$ over only those outcomes where $Y=y$, computed with the conditional distribution:
-
-$$
-E[X\mid Y=y]=\sum_x x\,p_{X\mid Y}(x\mid y)\quad\text{(discrete)},\qquad E[X\mid Y=y]=\int x\,f_{X\mid Y}(x\mid y)\,dx\quad\text{(continuous)},
-$$
-
-where $p_{X\mid Y}(x\mid y)=p_{X,Y}(x,y)/p_Y(y)$, and similarly for densities.
-
-**$E[X\mid Y]$ is a random variable.** Compute the number above for every possible $y$. That defines an ordinary function $m(y)=E[X\mid Y=y]$. Now plug in the random $Y$: $E[X\mid Y]=m(Y)$. It is random because $Y$ is random, and it is a function of $Y$ only.
-
-**Example.** Roll a fair die to get $Y\in\{1,\dots,6\}$, then flip $Y$ fair coins and let $X$ be the number of heads.
-- Given $Y=y$, $X\sim\mathrm{Binomial}(y,\tfrac12)$, so $E[X\mid Y=y]=y/2$.
-- Hence $E[X\mid Y]=Y/2$, a random variable taking the values $0.5,1,\dots,3$, each with probability $\tfrac16$.
-
-**Useful properties.**
-- *Linearity:* $E[aX+bZ\mid Y]=a\,E[X\mid Y]+b\,E[Z\mid Y]$.
-- *Taking out what is known:* $E[g(Y)\,X\mid Y]=g(Y)\,E[X\mid Y]$. Once you condition on $Y$, any function of $Y$ acts like a constant.
-- *Independence:* if $X$ and $Y$ are independent, then $E[X\mid Y]=E[X]$. Knowing $Y$ tells you nothing.
-- *Best predictor:* among all functions $h$, the one minimising the mean squared error $E\big[(X-h(Y))^2\big]$ is $h(Y)=E[X\mid Y]$. This is why regression aims to estimate a conditional mean.
-
-## The tower property (law of total expectation)
+**Definition 6.1 (conditional expectation given an event).** For a value $y$ with $p_Y(y)>0$, the *conditional expectation of $X$ given $Y=y$* is the mean of the conditional distribution:
 
 $$
-\boxed{\,E[X]=E\big[E[X\mid Y]\big]\,}
+E[X\mid Y=y]=\sum_x x\,p_{X\mid Y}(x\mid y).
 $$
 
-In the discrete case this reads $E[X]=\sum_y E[X\mid Y=y]\,P(Y=y)$. **The overall average is the weighted average of the group averages, weighted by how likely each group is.** It is the same as computing a school's average mark from each class's average, weighted by class size.
+In the continuous case it is $\int x\,f_{X\mid Y}(x\mid y)\,dx$. It is a real number.
 
-**Proof (discrete case).**
+**Definition 6.2 (conditional expectation given a random variable).** Let $m(y)=E[X\mid Y=y]$. The *conditional expectation of $X$ given $Y$* is the random variable
 
 $$
-\sum_y E[X\mid Y=y]\,p_Y(y)=\sum_y\sum_x x\,\frac{p_{X,Y}(x,y)}{p_Y(y)}\,p_Y(y)=\sum_x x\sum_y p_{X,Y}(x,y)=\sum_x x\,p_X(x)=E[X].
+E[X\mid Y]=m(Y).
 $$
 
-**How to use it.**
-1. Pick a conditioning variable $Y$ that makes the problem easy once known.
-2. Compute $E[X\mid Y=y]$ as a formula in $y$.
-3. Average that formula over the distribution of $Y$.
+It is random because $Y$ is random, and it is a function of $Y$ alone.
 
-**Examples.**
-- *Die then coins:* $E[X]=E[Y/2]=3.5/2=1.75$.
-- *Coin then dice:* flip a fair coin. On heads roll one die; on tails roll two dice and add. Condition on the coin: $E[X]=\tfrac12(3.5)+\tfrac12(7)=5.25$.
+**Example 6.3.** A fair die is rolled, giving $Y\in\{1,\dots,6\}$. Then $Y$ fair coins are tossed, and $X$ is the number of heads.
+- Given $Y=y$, $X\sim\mathrm{Binomial}(y,\tfrac12)$, so $m(y)=y/2$.
+- Therefore $E[X\mid Y]=Y/2$, a random variable taking the values $0.5,1,\dots,3$, each with probability $\tfrac16$.
+
+**Proposition 6.4 (properties).**
+1. *Linearity:* $E[aX+bZ\mid Y]=a\,E[X\mid Y]+b\,E[Z\mid Y]$.
+2. *Taking out what is known:* $E[g(Y)\,X\mid Y]=g(Y)\,E[X\mid Y]$.
+3. *Independence:* if $X$ and $Y$ are independent, then $E[X\mid Y]=E[X]$.
+4. *Optimal prediction:* among all functions $h$, the mean squared error $E\big[(X-h(Y))^2\big]$ is minimised by $h(Y)=E[X\mid Y]$.
+
+Property 4 explains why regression methods estimate conditional means.
+
+## 6.3 The tower property
+
+**Theorem 6.5 (law of total expectation).**
+
+$$
+E[X]=E\big[E[X\mid Y]\big].
+$$
+
+In the discrete case this reads $E[X]=\sum_y E[X\mid Y=y]\,P(Y=y)$. The overall mean is the average of the conditional means, weighted by the probabilities of the conditioning values. The analogy is computing a school's mean mark from the class means, weighted by class sizes.
+
+*Proof (discrete case).*
+
+$$
+\sum_y E[X\mid Y=y]\,p_Y(y)=\sum_y\sum_x x\,\frac{p_{X,Y}(x,y)}{p_Y(y)}\,p_Y(y)=\sum_x x\sum_y p_{X,Y}(x,y)=\sum_x x\,p_X(x)=E[X].\qquad\square
+$$
+
+**Method.**
+1. Choose a conditioning variable $Y$ whose value makes the problem simple.
+2. Compute $E[X\mid Y=y]$ as a function of $y$.
+3. Average this function over the distribution of $Y$.
+
+**Example 6.6.** In Example 6.3, $E[X]=E[Y/2]=3.5/2=1.75$.
+
+**Example 6.7.** A fair coin is tossed. On heads one die is rolled; on tails two dice are rolled and summed. Conditioning on the coin gives
+
+$$
+E[X]=\tfrac12(3.5)+\tfrac12(7)=5.25.
+$$
 
 ```quiz
 type: numeric
@@ -82,74 +95,93 @@ diff: 1
 tag: tower
 ```
 
-## First-step analysis: conditioning to solve recursions
+## 6.4 First-step analysis
 
-When a process **restarts** after a failure, condition on what happens at the first step. The unknown expectation then appears on both sides of an equation, and you solve for it.
+When a process returns to its initial state after certain outcomes, conditioning on the first step produces an equation in which the unknown expectation appears on both sides.
 
-**Geometric mean.** Let $X\sim\mathrm{Geometric}(p)$ be the number of trials up to and including the first success. Condition on the first trial:
+**Proposition 6.8.** If $X\sim\mathrm{Geometric}(p)$, the number of trials up to and including the first success, then $E[X]=1/p$.
+
+*Proof.* Condition on the first trial.
 - With probability $p$ it succeeds, and $X=1$.
-- With probability $1-p$ it fails. One trial is used up and the process starts afresh, so the remaining number of trials has the same distribution as $X$.
+- With probability $1-p$ it fails. One trial has been used, and the remaining number of trials has the same distribution as $X$.
 
 Hence
 
 $$
-E[X]=p\cdot1+(1-p)\big(1+E[X]\big)\quad\Longrightarrow\quad p\,E[X]=1\quad\Longrightarrow\quad E[X]=\frac1p.
+E[X]=p\cdot 1+(1-p)\big(1+E[X]\big),
 $$
 
-**Two heads in a row.** Let $e$ be the expected number of fair-coin tosses until the first $HH$.
-- After a first $T$, you have used 1 toss and are back at the start.
-- After $HT$, you have used 2 tosses and are back at the start.
-- After $HH$, you are done in 2 tosses.
+which gives $p\,E[X]=1$. $\square$
 
-So
+**Example 6.9 (two consecutive heads).** Let $e$ be the expected number of fair-coin tosses until the first occurrence of $HH$. Condition on the first one or two tosses:
+- $T$: one toss used, and the process restarts.
+- $HT$: two tosses used, and the process restarts.
+- $HH$: the process stops after two tosses.
+
+Therefore
 
 $$
 e=\tfrac12(1+e)+\tfrac14(2+e)+\tfrac14\cdot 2,
 $$
 
-which gives $\tfrac14e=\tfrac32$, so $e=6$.
+so $\tfrac14e=\tfrac32$ and $e=6$.
 
-## The law of total variance
+## 6.5 The law of total variance
 
-$$
-\boxed{\,\mathrm{Var}(X)=\underbrace{E\big[\mathrm{Var}(X\mid Y)\big]}_{\text{average spread within groups}}+\underbrace{\mathrm{Var}\big(E[X\mid Y]\big)}_{\text{spread of the group means}}\,}
-$$
+The *conditional variance* $\mathrm{Var}(X\mid Y=y)$ is the variance of the conditional distribution of $X$ given $Y=y$. As in Definition 6.2, $\mathrm{Var}(X\mid Y)$ denotes the corresponding random variable.
 
-Here $\mathrm{Var}(X\mid Y=y)$ is the variance of $X$ computed with the conditional distribution given $Y=y$. Like $E[X\mid Y]$, plugging in the random $Y$ makes $\mathrm{Var}(X\mid Y)$ a random variable.
-
-**What it means.** Split the population into groups by the value of $Y$. The total variability of $X$ has two sources:
-- variability inside each group, averaged over groups;
-- variability caused by the groups having different means.
-
-This is the same decomposition as analysis of variance (ANOVA) in statistics, and it shows that conditioning can only reduce variance on average: $E[\mathrm{Var}(X\mid Y)]\le\mathrm{Var}(X)$.
-
-**Example.** Two equally likely groups have means 160 and 180 and the same within-group variance 25.
-- The within-group term is $E[\mathrm{Var}(X\mid Y)]=25$.
-- The group mean is 160 or 180 with equal probability, so it has variance $10^2=100$.
-- Therefore $\mathrm{Var}(X)=25+100=125$.
-
-## Random sums
-
-Let $S=X_1+X_2+\dots+X_N$, where the $X_i$ are i.i.d. with mean $\mu=E[X_1]$ and variance $\sigma^2=\mathrm{Var}(X_1)$, and the number of terms $N$ is a random non-negative integer independent of the $X_i$. Condition on $N$:
-- Given $N=n$, $S$ is a sum of $n$ i.i.d. terms, so $E[S\mid N]=N\mu$ and $\mathrm{Var}(S\mid N)=N\sigma^2$.
-- The tower property gives $E[S]=E[N\mu]=\mu\,E[N]$. This is **Wald's identity**.
-- Total variance gives $\mathrm{Var}(S)=E[N\sigma^2]+\mathrm{Var}(N\mu)$.
-
-So
+**Theorem 6.10 (law of total variance).**
 
 $$
-\boxed{\,E[S]=\mu\,E[N],\qquad \mathrm{Var}(S)=\sigma^2\,E[N]+\mu^2\,\mathrm{Var}(N).\,}
+\mathrm{Var}(X)=\underbrace{E\big[\mathrm{Var}(X\mid Y)\big]}_{\text{within groups}}+\underbrace{\mathrm{Var}\big(E[X\mid Y]\big)}_{\text{between groups}}.
 $$
 
-The first term of the variance is noise from the individual amounts; the second is noise from not knowing how many there are.
+**Interpretation.** Partition the population according to the value of $Y$. The total variability of $X$ is the average variability within each group plus the variability of the group means. This is the decomposition underlying analysis of variance (ANOVA). In particular, $E[\mathrm{Var}(X\mid Y)]\le\mathrm{Var}(X)$: conditioning reduces variance on average.
 
-## A mixture: Poisson with a random rate
+**Example 6.11.** Two equally likely groups have means $160$ and $180$ and common within-group variance $25$.
+- The within-group term is $25$.
+- The group mean takes the values $160$ and $180$ with probability $\tfrac12$ each, so its variance is $10^2=100$.
 
-A capital $\Lambda$ denotes the random rate, and a lower-case $\lambda$ a particular value of it. Let $\Lambda\sim\mathrm{Exp}(1)$, so $E[\Lambda]=1$ and $\mathrm{Var}(\Lambda)=1$. Given $\Lambda=\lambda$, let $N\sim\mathrm{Poisson}(\lambda)$, so $E[N\mid\Lambda]=\Lambda$ and $\mathrm{Var}(N\mid\Lambda)=\Lambda$.
-- Mean: $E[N]=E\big[E[N\mid\Lambda]\big]=E[\Lambda]=1$.
-- Variance: $\mathrm{Var}(N)=E\big[\mathrm{Var}(N\mid\Lambda)\big]+\mathrm{Var}\big(E[N\mid\Lambda]\big)=E[\Lambda]+\mathrm{Var}(\Lambda)=1+1=2$.
+Hence $\mathrm{Var}(X)=25+100=125$.
 
-A mixed Poisson has variance larger than its mean, which is called **overdispersion**. A plain Poisson has variance equal to its mean, so when count data show variance well above the mean, a random rate is a natural explanation. Insurance claims and default counts behave like this.
+## 6.6 Random sums
+
+Let $S=X_1+\dots+X_N$, where:
+- $X_1,X_2,\dots$ are i.i.d. with mean $\mu$ and variance $\sigma^2$;
+- $N$ is a non-negative integer-valued random variable, independent of the $X_i$.
+
+**Theorem 6.12 (Wald's identity and the random-sum variance).**
+
+$$
+E[S]=\mu\,E[N],\qquad \mathrm{Var}(S)=\sigma^2\,E[N]+\mu^2\,\mathrm{Var}(N).
+$$
+
+*Proof.* Given $N=n$, $S$ is a sum of $n$ i.i.d. terms, so
+
+$$
+E[S\mid N]=N\mu,\qquad\mathrm{Var}(S\mid N)=N\sigma^2.
+$$
+
+- The tower property gives $E[S]=\mu\,E[N]$.
+- The law of total variance gives $\mathrm{Var}(S)=E[N\sigma^2]+\mathrm{Var}(N\mu)$. $\square$
+
+The first variance term is due to variability in the summands; the second is due to variability in their number.
+
+## 6.7 Mixed Poisson distributions
+
+Let $\Lambda$ be a random rate and, conditionally on $\Lambda=\lambda$, let $N\sim\mathrm{Poisson}(\lambda)$. Then $E[N\mid\Lambda]=\Lambda$ and $\mathrm{Var}(N\mid\Lambda)=\Lambda$.
+
+**Proposition 6.13.**
+
+$$
+E[N]=E[\Lambda],\qquad \mathrm{Var}(N)=E[\Lambda]+\mathrm{Var}(\Lambda).
+$$
+
+*Proof.* Apply Theorems 6.5 and 6.10. $\square$
+
+**Example 6.14.** If $\Lambda\sim\mathrm{Exp}(1)$, then $E[\Lambda]=\mathrm{Var}(\Lambda)=1$, so $E[N]=1$ and $\mathrm{Var}(N)=2$.
+
+**Remark.** A mixed Poisson variable has variance exceeding its mean. This is called *overdispersion*. A plain Poisson has equal mean and variance. Count data with variance well above the mean, such as insurance claims or default counts, are therefore often modelled with a random rate.
 
 ```quiz
 type: numeric
@@ -204,7 +236,7 @@ diff: 2
 tag: tower
 ```
 
-## Practice
+## Exercises
 
 ```quiz
 type: numeric

@@ -4,25 +4,46 @@ subject: probability
 order: 9
 title: "Interview drill: limit theorems and oral questions"
 minutes: 35
-summary: "LLN and CLT in one page, then the oral questions an interviewer is likely to ask. Answer out loud before you reveal the model answer."
+summary: "The weak law of large numbers, the central limit theorem, and the Markov and Chebyshev inequalities, followed by oral review questions with model answers."
 ---
 
-## Limit theorems in one page
+## 9.1 Limit theorems
 
-Let $X_1,X_2,\dots$ be i.i.d. with mean $\mu$ and finite variance $\sigma^2$. Write $S_n=\sum_{i=1}^n X_i$ for their sum and $\bar X_n=S_n/n$ for their sample mean. Then $E[\bar X_n]=\mu$ and $\mathrm{Var}(\bar X_n)=\sigma^2/n$.
+Throughout this section:
+- $X_1,X_2,\dots$ are i.i.d. with mean $\mu$ and finite variance $\sigma^2$;
+- $S_n=\sum_{i=1}^n X_i$ is the partial sum, and $\bar X_n=S_n/n$ is the sample mean.
 
-- **Weak law of large numbers.** $\bar X_n\xrightarrow{\;P\;}\mu$: for every $\varepsilon>0$, $P\big(\lvert\bar X_n-\mu\rvert>\varepsilon\big)\to0$. Averages settle down to the mean. It follows from Chebyshev, because $\mathrm{Var}(\bar X_n)=\sigma^2/n\to0$.
-- **Central limit theorem.** The *shape* of the fluctuations is normal, whatever the distribution of the $X_i$:
+Then $E[\bar X_n]=\mu$ and $\mathrm{Var}(\bar X_n)=\sigma^2/n$.
 
-  $$
-  \frac{S_n-n\mu}{\sigma\sqrt n}=\frac{\bar X_n-\mu}{\sigma/\sqrt n}\ \xrightarrow{\;d\;}\ N(0,1).
-  $$
+**Theorem 9.1 (Markov's inequality).** If $X\ge 0$ and $a>0$, then $P(X\ge a)\le E[X]/a$.
 
-  So for large $n$, $\bar X_n$ is approximately $N(\mu,\sigma^2/n)$. Its standard deviation $\sigma/\sqrt n$ is called the **standard error**.
-- **Markov.** $P(X\ge a)\le E[X]/a$ for $X\ge0$ and $a>0$.
-- **Chebyshev.** $P\big(\lvert X-\mu\rvert\ge k\sigma\big)\le 1/k^2$. This is Markov applied to $(X-\mu)^2$. It holds for every distribution with finite variance, which is why it is loose for any particular one.
+**Theorem 9.2 (Chebyshev's inequality).** For $k>0$,
 
-Here $\xrightarrow{P}$ means convergence in probability and $\xrightarrow{d}$ convergence in distribution (the CDFs converge).
+$$
+P\big(\lvert X-\mu\rvert\ge k\sigma\big)\le\frac1{k^2}.
+$$
+
+*Proof.* Apply Markov's inequality to $(X-\mu)^2$ with $a=k^2\sigma^2$. $\square$
+
+Chebyshev's inequality holds for every distribution with finite variance. For any particular distribution it is therefore usually far from tight.
+
+**Theorem 9.3 (weak law of large numbers).** $\bar X_n\xrightarrow{\;P\;}\mu$; that is, for every $\varepsilon>0$,
+
+$$
+P\big(\lvert\bar X_n-\mu\rvert>\varepsilon\big)\to 0\quad\text{as } n\to\infty.
+$$
+
+*Proof.* By Chebyshev's inequality, the probability is at most $\sigma^2/(n\varepsilon^2)$, which tends to $0$. $\square$
+
+**Theorem 9.4 (central limit theorem).** Whatever the distribution of the $X_i$,
+
+$$
+\frac{S_n-n\mu}{\sigma\sqrt n}=\frac{\bar X_n-\mu}{\sigma/\sqrt n}\ \xrightarrow{\;d\;}\ N(0,1).
+$$
+
+Thus for large $n$, $\bar X_n$ is approximately $N(\mu,\sigma^2/n)$. Its standard deviation $\sigma/\sqrt n$ is the *standard error* of the mean.
+
+**Notation.** $\xrightarrow{P}$ denotes convergence in probability. $\xrightarrow{d}$ denotes convergence in distribution, meaning convergence of the CDFs at every point of continuity of the limit.
 
 ```quiz
 type: mcq
@@ -46,9 +67,9 @@ diff: 2
 tag: chebyshev
 ```
 
-## Oral questions
+## 9.2 Oral review questions
 
-Cover the model answer, answer aloud in 60–90 seconds, then check the rubric.
+The questions below are intended for oral practice. Each should be answered aloud in about 60–90 seconds before the model answer is consulted; the rubric lists the points a complete answer covers.
 
 ```quiz
 type: explain

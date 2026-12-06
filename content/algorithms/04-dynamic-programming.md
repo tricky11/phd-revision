@@ -4,40 +4,67 @@ subject: algorithms
 order: 4
 title: "Dynamic programming"
 minutes: 35
-summary: "The recipe, then weighted interval scheduling, LCS, knapsack (and why it is pseudo-polynomial) and edit distance."
+summary: "The method of dynamic programming, followed by weighted interval scheduling, longest common subsequence, edit distance, and the 0-1 knapsack problem with pseudo-polynomial time."
 ---
 
-## The recipe
+## 4.1 The method
 
-DP applies when a problem has **optimal substructure** and **overlapping subproblems**. Recipe: (1) define the subproblem (the state) precisely, (2) write the recurrence, (3) give the base cases, (4) choose an evaluation order (or memoise), (5) read the answer, (6) count states $\times$ work per state.
+*Dynamic programming* (DP) applies to problems with two properties.
 
-The two conditions mean:
-- **Optimal substructure:** an optimal solution is built from optimal solutions of smaller subproblems.
-- **Overlapping subproblems:** a plain recursion would solve the same subproblems many times, so we store each answer once in a table.
+**Definition 4.1.**
+- A problem has *optimal substructure* if an optimal solution is composed of optimal solutions to smaller subproblems.
+- It has *overlapping subproblems* if a plain recursive solution would solve the same subproblems repeatedly. DP stores each subproblem's answer once, in a table.
 
-**Weighted interval scheduling.** Interval $j$ has value $v_j$. Sort the intervals by finish time and let $p(j)$ be the last interval that finishes before interval $j$ starts, with $p(j)=0$ if there is none. Let $\mathrm{OPT}(j)$ be the best total value using only intervals $1,\dots,j$. Either the optimum uses interval $j$, in which case the rest must come from intervals $1,\dots,p(j)$, or it does not:
+**Design procedure.**
+1. Define the subproblem (the *state*) precisely.
+2. Write the recurrence relating a state to smaller states.
+3. Specify the base cases.
+4. Choose an evaluation order in which every state is computed after those it depends on, or use memoisation.
+5. Identify which entry holds the final answer.
+6. Bound the running time by (number of states) $\times$ (work per state).
+
+## 4.2 Weighted interval scheduling
+
+**Problem 4.2.** Interval $j$ has value $v_j$. Select non-overlapping intervals of maximum total value.
+
+**Solution.** Sort the intervals by finish time. Let $p(j)$ be the last interval that finishes before interval $j$ starts, with $p(j)=0$ if there is none. Let $\mathrm{OPT}(j)$ be the best total value using only intervals $1,\dots,j$.
+
+Either an optimal solution uses interval $j$, in which case its remaining intervals come from $1,\dots,p(j)$, or it does not. Hence
 
 $$
 \mathrm{OPT}(j)=\max\big\{v_j+\mathrm{OPT}(p(j)),\ \mathrm{OPT}(j-1)\big\},\qquad \mathrm{OPT}(0)=0.
 $$
 
-Sorting and computing every $p(j)$ by binary search cost $O(n\log n)$; the table itself is $O(n)$.
+Sorting and computing every $p(j)$ by binary search take $O(n\log n)$ time; filling the table takes $O(n)$.
 
-**Longest common subsequence.** For strings $x=x_1\dots x_m$ and $y=y_1\dots y_n$, let $L[i][j]$ be the length of the LCS of the prefixes $x_1\dots x_i$ and $y_1\dots y_j$:
+## 4.3 Longest common subsequence
+
+**Problem 4.3.** Given strings $x=x_1\dots x_m$ and $y=y_1\dots y_n$, find the length of a longest common subsequence (LCS).
+
+**Solution.** Let $L[i][j]$ be the LCS length of the prefixes $x_1\dots x_i$ and $y_1\dots y_j$. Then
 
 $$
 L[i][j]=\begin{cases}L[i-1][j-1]+1 & \text{if } x_i=y_j,\\ \max\big(L[i-1][j],\ L[i][j-1]\big) & \text{otherwise,}\end{cases}\qquad L[i][0]=L[0][j]=0.
 $$
 
-If the last characters match, use them. Otherwise one of them is not in the LCS, so drop it. Time and space are $O(mn)$. For $x=\texttt{ABCBDAB}$ and $y=\texttt{BDCABA}$ the LCS length is 4, for example $\texttt{BCBA}$.
+If the last characters agree, an LCS may use them as its final character. Otherwise at least one of them does not belong to the LCS and may be dropped. Time and space are $O(mn)$.
 
-**Edit distance.** $D[i][j]$ is the minimum number of insertions, deletions and substitutions needed to turn $x_1\dots x_i$ into $y_1\dots y_j$:
+**Example 4.4.** For $x=\texttt{ABCBDAB}$ and $y=\texttt{BDCABA}$ the LCS length is $4$; one LCS is $\texttt{BCBA}$.
+
+## 4.4 Edit distance
+
+**Definition 4.5.** The *edit distance* between two strings is the minimum number of single-character insertions, deletions and substitutions that transform one into the other.
+
+**Solution.** Let $D[i][j]$ be the edit distance from $x_1\dots x_i$ to $y_1\dots y_j$. Then
 
 $$
-D[i][j]=\min\big\{D[i-1][j]+1,\ D[i][j-1]+1,\ D[i-1][j-1]+[x_i\ne y_j]\big\}.
+D[i][j]=\min\big\{D[i-1][j]+1,\ D[i][j-1]+1,\ D[i-1][j-1]+[x_i\ne y_j]\big\},
 $$
 
-The three options are: delete $x_i$; insert $y_j$; or match or substitute. Here $[x_i\ne y_j]$ is 1 if the characters differ and 0 otherwise. The base cases are $D[i][0]=i$ and $D[0][j]=j$.
+with base cases $D[i][0]=i$ and $D[0][j]=j$. Here $[x_i\ne y_j]$ equals $1$ if the characters differ and $0$ otherwise. The three options correspond to:
+- deleting $x_i$;
+- inserting $y_j$;
+- matching $x_i$ with $y_j$, or substituting one for the other.
 
 ```quiz
 type: numeric
@@ -71,20 +98,29 @@ diff: 1
 tag: dp-recipe
 ```
 
-## Knapsack and pseudo-polynomial time
+## 4.5 The 0-1 knapsack problem
 
+**Problem 4.6.** Item $i$ has integer weight $w_i$ and value $v_i$, and the knapsack has capacity $W$. Each item may be taken at most once. Maximise the total value subject to total weight at most $W$.
 
-In the 0-1 knapsack problem, each item can be taken at most once. Item $i$ has integer weight $w_i$ and value $v_i$, and the capacity is $W$. Let $K[i][c]$ be the best value using items $1,\dots,i$ with capacity $c$. Either skip item $i$, or take it (only if $w_i\le c$) and fill the remaining capacity optimally:
+**Solution.** Let $K[i][c]$ be the best value achievable using items $1,\dots,i$ with capacity $c$. Either item $i$ is omitted, or it is taken (possible only if $w_i\le c$) and the remaining capacity is filled optimally:
 
 $$
 K[i][c]=\max\big\{K[i-1][c],\ v_i+K[i-1][c-w_i]\big\},\qquad K[0][c]=0.
 $$
 
-The table has $(n+1)(W+1)$ entries at $O(1)$ each, so time and space are $O(nW)$.
+The table has $(n+1)(W+1)$ entries, each computed in $O(1)$, so time and space are $O(nW)$.
 
-This is **pseudo-polynomial**: polynomial in the *numeric value* $W$, but $W$ occupies only $\log W$ bits of input, so the running time is exponential in the input size. That is why the algorithm does not show $\mathrm{P}=\mathrm{NP}$: knapsack is (weakly) NP-complete. It also has an **FPTAS** (scale and round the values) giving a $(1-\varepsilon)$-approximation in time polynomial in $n$ and $1/\varepsilon$.
+**Example 4.7.** Items $(w,v)$: $(1,1),(3,4),(4,5),(5,7)$, with $W=7$. The optimum takes items 2 and 3, with total weight $7$ and value $9$.
 
-Example: items $(w,v)$: $(1,1),(3,4),(4,5),(5,7)$, $W=7$. Best is items 2 and 3: weight 7, value 9.
+## 4.6 Pseudo-polynomial time
+
+**Definition 4.8.** An algorithm runs in *pseudo-polynomial time* if its running time is polynomial in the numeric values of the input, but not necessarily in the input's length in bits.
+
+The knapsack algorithm is pseudo-polynomial. Its running time $O(nW)$ is polynomial in the value $W$, but $W$ is written with only about $\log W$ bits, so the running time is exponential in the input size.
+
+**Remarks.**
+- The algorithm therefore does not show that $\mathrm{P}=\mathrm{NP}$; knapsack is *weakly* NP-complete.
+- Knapsack admits a *fully polynomial-time approximation scheme* (FPTAS). Scaling and rounding the values gives a $(1-\varepsilon)$-approximation in time polynomial in $n$ and $1/\varepsilon$.
 
 ```quiz
 type: numeric

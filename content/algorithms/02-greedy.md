@@ -4,16 +4,28 @@ subject: algorithms
 order: 2
 title: "Greedy algorithms and the exchange argument"
 minutes: 30
-summary: "Interval scheduling with a full proof, then MST, Dijkstra and Huffman as greedy algorithms."
+summary: "Interval scheduling with a full exchange-argument proof, followed by minimum spanning trees, Dijkstra's algorithm and Huffman coding as greedy algorithms."
 ---
 
-## Interval scheduling
+## 2.1 Interval scheduling
 
-Given intervals $(s_i,f_i)$, choose a maximum set of pairwise non-overlapping ones. The correct greedy rule is **earliest finish time first**: sort by $f_i$, repeatedly take the compatible interval that finishes first. Time $O(n\log n)$.
+**Problem 2.1.** Given $n$ intervals $(s_i,f_i)$ with start times $s_i$ and finish times $f_i$, select a largest set of pairwise non-overlapping intervals.
 
-Wrong rules and why: *earliest start* fails because one very long early interval can block many short ones; *shortest first* fails because a short interval can overlap two long disjoint ones that together are better.
+**Algorithm 2.2 (earliest finish time first).** Sort the intervals by finish time $f_i$. Scan them in that order, selecting each interval that does not overlap the intervals already selected. The running time is $O(n\log n)$.
 
-**Proof by exchange.** Let $g_1,g_2,\dots$ be greedy's choices and $o_1,o_2,\dots$ an optimal solution sorted by finish time, agreeing as long as possible. Suppose they first differ at index $k$. Since $g_k$ finishes no later than $o_k$ and $o_{k-1}=g_{k-1}$, replacing $o_k$ by $g_k$ keeps the solution feasible (it still ends before $o_{k+1}$ starts) and the same size. Repeat to turn the optimum into greedy's solution without losing size, so greedy is optimal.
+**Rules that fail.**
+- *Earliest start time first* fails: one long interval that starts early can exclude many short ones.
+- *Shortest interval first* fails: a short interval can overlap two long, mutually disjoint intervals that together form a larger selection.
+
+**Theorem 2.3.** Algorithm 2.2 returns a maximum set of non-overlapping intervals.
+
+*Proof (exchange argument).* Let $g_1,g_2,\dots$ be the greedy selection and $o_1,o_2,\dots$ an optimal selection, both sorted by finish time, chosen to agree with the greedy selection on as long a prefix as possible. Suppose they first differ at index $k$.
+- Since $o_{k-1}=g_{k-1}$, the interval $o_k$ was compatible with the greedy choices so far, and greedy chose $g_k$ because it finishes first. Hence $g_k$ finishes no later than $o_k$.
+- Replacing $o_k$ by $g_k$ therefore keeps the selection feasible, since $g_k$ still ends before $o_{k+1}$ begins, and does not change its size.
+
+The new optimal selection agrees with the greedy one on a longer prefix, contradicting the choice of $o$. So the optimal selection agrees with greedy throughout, and greedy is optimal. $\square$
+
+The exchange argument is the standard technique for proving greedy algorithms correct: an optimal solution is transformed step by step into the greedy one without loss of quality.
 
 ```quiz
 type: numeric
@@ -48,12 +60,21 @@ diff: 3
 tag: exchange-argument
 ```
 
-## Other greedy classics
+## 2.2 Further greedy algorithms
 
-- **Minimum spanning tree.** *Cut property*: for any cut, the lightest crossing edge is in some MST. Kruskal: sort edges, add an edge if it joins two components (union-find), $O(m\log n)$. Prim: grow one tree using the lightest edge leaving it, $O(m\log n)$ with a heap.
-- **Dijkstra** (non-negative weights): repeatedly finalise the closest unfinalised vertex; $O((n+m)\log n)$ with a binary heap. It fails with negative edges because a finalised distance can later be beaten.
-- **Huffman coding**: repeatedly merge the two least frequent symbols; optimal prefix code, $O(n\log n)$.
-- **Interval partitioning** (fewest rooms): the answer equals the maximum depth of overlap.
+**Minimum spanning trees.**
+
+**Theorem 2.4 (cut property).** For any partition of the vertices into two sets, a lightest edge crossing the partition belongs to some minimum spanning tree.
+
+Both standard MST algorithms are greedy, and each edge they add is justified by the cut property.
+- *Kruskal's algorithm* sorts the edges by weight and adds an edge whenever it joins two different components, tracked with a union–find structure. Time $O(m\log n)$.
+- *Prim's algorithm* grows a single tree, repeatedly adding the lightest edge that leaves it. Time $O(m\log n)$ with a binary heap.
+
+**Dijkstra's algorithm.** For graphs with non-negative edge weights, repeatedly *finalise* the unfinalised vertex with the smallest tentative distance, then relax its outgoing edges. Time $O((n+m)\log n)$ with a binary heap. With negative edge weights the algorithm can fail, because a distance already finalised may later be improved through a negative edge.
+
+**Huffman coding.** Repeatedly merge the two least frequent symbols into a single node whose frequency is their sum. The resulting tree gives an optimal prefix-free code. Time $O(n\log n)$.
+
+**Interval partitioning.** The minimum number of resources ("rooms") needed to schedule all intervals equals the maximum number of intervals that overlap at a single point (the *depth*).
 
 ```quiz
 type: mcq

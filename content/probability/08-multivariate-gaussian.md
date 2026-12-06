@@ -4,81 +4,88 @@ subject: probability
 order: 8
 title: "The multivariate Gaussian"
 minutes: 45
-summary: "What a Gaussian vector is, how to read its density, linear maps, marginals, conditionals (with a derivation), and the one fact you got wrong: for jointly Gaussian variables, uncorrelated means independent."
+summary: "Gaussian random vectors: definition, density and its geometry, affine maps, marginals, the equivalence of uncorrelatedness and independence under joint Gaussianity, conditional distributions with derivation, and sampling via the Cholesky factor."
 ---
 
-## What problem are we solving?
+## 8.1 Random vectors
 
-One normal variable is described by a mean and a variance. Often we have **several related quantities at once**:
-- the returns of several assets;
-- the coordinates of a measurement error;
-- the weights in a Bayesian regression.
+A *random vector* $X=(X_1,\dots,X_d)^\top$ is a column of $d$ random variables. The variable $X_i$ is its $i$-th *component*.
 
-We need a model for the whole vector that captures how the components **move together**. The multivariate Gaussian does this with just a mean vector and a covariance matrix. It is closed under linear maps, marginals and conditioning, so almost every calculation has a closed form. That is why it underlies linear regression, PCA, Kalman filters and portfolio theory.
+**Definition 8.1.**
+- The *mean vector* is $\mu=E[X]\in\mathbb R^d$, with $\mu_i=E[X_i]$.
+- The *covariance matrix* is the $d\times d$ matrix
 
-## Notation
+  $$
+  \Sigma=E\big[(X-\mu)(X-\mu)^\top\big],\qquad \Sigma_{ij}=\mathrm{Cov}(X_i,X_j).
+  $$
 
-A random vector $X=(X_1,\dots,X_d)^\top$ is a column of $d$ random variables. Here $X_i$ is the $i$-th **component**.
+  Its diagonal entries $\Sigma_{ii}=\mathrm{Var}(X_i)$ are the variances.
 
-- The **mean vector** is $\mu=E[X]\in\mathbb R^d$, with $\mu_i=E[X_i]$.
-- The **covariance matrix** is $\Sigma=E\big[(X-\mu)(X-\mu)^\top\big]$, a $d\times d$ matrix with entries $\Sigma_{ij}=\mathrm{Cov}(X_i,X_j)$. The diagonal entries $\Sigma_{ii}=\mathrm{Var}(X_i)$ are the variances.
-- $\Sigma$ is symmetric ($\Sigma_{ij}=\Sigma_{ji}$) and positive semi-definite: $a^\top\Sigma a=\mathrm{Var}(a^\top X)\ge0$ for every vector $a$.
+**Proposition 8.2.** $\Sigma$ is symmetric and positive semi-definite, since for every $a\in\mathbb R^d$
 
-In two dimensions, write the pair as $(X,Y)$ with standard deviations $\sigma_X,\sigma_Y$ and correlation $\rho$:
+$$
+a^\top\Sigma a=\mathrm{Var}(a^\top X)\ge 0.
+$$
+
+**The bivariate case.** For a pair $(X,Y)$ with standard deviations $\sigma_X,\sigma_Y$ and correlation $\rho$,
 
 $$
 \mu=\begin{pmatrix}\mu_X\\ \mu_Y\end{pmatrix},\qquad \Sigma=\begin{pmatrix}\sigma_X^2 & \rho\,\sigma_X\sigma_Y\\ \rho\,\sigma_X\sigma_Y & \sigma_Y^2\end{pmatrix}.
 $$
 
-The off-diagonal entry is the covariance $\mathrm{Cov}(X,Y)=\rho\,\sigma_X\sigma_Y$.
+The multivariate Gaussian is the standard model for a random vector whose components are dependent, such as asset returns, measurement errors or regression coefficients. It is determined by $\mu$ and $\Sigma$, and it is closed under affine maps, marginalisation and conditioning. These properties underlie linear regression, principal component analysis, the Kalman filter and mean–variance portfolio theory.
 
-## Definition and the density
+## 8.2 Definition and density
 
-**Definition.** $X$ is (jointly) Gaussian, written $X\sim N(\mu,\Sigma)$, if **every linear combination** $a^\top X=a_1X_1+\dots+a_dX_d$ has a one-dimensional normal distribution.
+**Definition 8.3.** A random vector $X$ is *(jointly) Gaussian*, written $X\sim N(\mu,\Sigma)$, if every linear combination $a^\top X=\sum_i a_iX_i$ has a univariate normal distribution (a constant counts as a degenerate normal).
 
-**Construction.** Equivalently, $X$ can be built from independent standard normals. Let $Z=(Z_1,\dots,Z_k)^\top$ have independent $N(0,1)$ entries, let $A$ be a $d\times k$ matrix, and set $X=\mu+AZ$. Then $X\sim N(\mu,AA^\top)$. Every Gaussian vector arises this way. "Gaussian vector" really means "a linear function of independent standard normals."
+**Proposition 8.4 (construction).** Let $Z=(Z_1,\dots,Z_k)^\top$ have independent $N(0,1)$ components, let $A\in\mathbb R^{d\times k}$, and let $\mu\in\mathbb R^d$. Then $X=\mu+AZ\sim N(\mu,AA^\top)$. Conversely, every Gaussian vector can be represented in this form.
 
-**The density.** When $\Sigma$ is invertible (positive definite), the density is
+**Theorem 8.5 (density).** If $\Sigma$ is positive definite, $X\sim N(\mu,\Sigma)$ has density
 
 $$
-f(x)=\frac{1}{(2\pi)^{d/2}\,(\det\Sigma)^{1/2}}\exp\!\Big(-\tfrac12\,(x-\mu)^\top\Sigma^{-1}(x-\mu)\Big),\qquad x\in\mathbb R^d.
+f(x)=\frac{1}{(2\pi)^{d/2}(\det\Sigma)^{1/2}}\exp\!\Big(-\tfrac12\,(x-\mu)^\top\Sigma^{-1}(x-\mu)\Big),\qquad x\in\mathbb R^d.
 $$
 
-How to read it:
-- **The exponent.** The quantity $(x-\mu)^\top\Sigma^{-1}(x-\mu)$ is the squared **Mahalanobis distance** from $x$ to the mean. It measures distance in units of standard deviations, taking correlation into account. With $d=1$ it is $(x-\mu)^2/\sigma^2$, and the formula reduces to the familiar normal density.
-- **The constant in front.** This makes the density integrate to 1. The factor $(\det\Sigma)^{1/2}$ plays the role of $\sigma$: a more spread-out distribution has a lower peak.
-- **The shape.** Points with the same Mahalanobis distance have the same density, so the contours are **ellipses** (ellipsoids in higher dimensions) centred at $\mu$.
-  - If $\Sigma$ is diagonal, the ellipses line up with the axes.
-  - Positive correlation tilts them along the line $y=x$; negative correlation tilts them the other way.
-  - In general the axes of the ellipses point along the eigenvectors of $\Sigma$, and their lengths are proportional to the square roots of the eigenvalues.
+**Structure of the density.**
+- *The exponent.* The quadratic form $(x-\mu)^\top\Sigma^{-1}(x-\mu)$ is the squared *Mahalanobis distance* from $x$ to $\mu$: distance measured in standard-deviation units, adjusted for correlation. For $d=1$ it reduces to $(x-\mu)^2/\sigma^2$, recovering the univariate density.
+- *The normalising constant.* $(\det\Sigma)^{1/2}$ generalises $\sigma$: greater dispersion gives a lower peak.
+- *Level sets.* Points at equal Mahalanobis distance have equal density, so the contours are ellipsoids centred at $\mu$. Their principal axes point along the eigenvectors of $\Sigma$, with semi-axis lengths proportional to the square roots of the eigenvalues.
+  - A diagonal $\Sigma$ gives axis-aligned contours.
+  - Positive correlation tilts them towards the line $y=x$; negative correlation tilts them the other way.
 
-## Four facts to know cold
+## 8.3 Fundamental properties
 
-**Fact 1: affine maps stay Gaussian.** For a matrix $A$ and vector $b$,
+**Theorem 8.6 (affine maps).** For $A\in\mathbb R^{m\times d}$ and $b\in\mathbb R^m$,
 
 $$
 AX+b\sim N\big(A\mu+b,\ A\Sigma A^\top\big).
 $$
 
-- *Why:* a linear combination of $AX+b$ is a linear combination of $X$ plus a constant, so it is normal.
-- *Mean:* $E[AX+b]=A\mu+b$.
-- *Covariance:* $\mathrm{Cov}(AX+b)=E\big[A(X-\mu)(X-\mu)^\top A^\top\big]=A\Sigma A^\top$.
-- *Special case:* for a single linear combination $w^\top X$ we get $\mathrm{Var}(w^\top X)=w^\top\Sigma w$. This is the variance of a portfolio with weights $w$.
+*Proof.*
+- Any linear combination of $AX+b$ is a linear combination of $X$ plus a constant, hence normal.
+- The mean is $A\mu+b$.
+- The covariance is $E\big[A(X-\mu)(X-\mu)^\top A^\top\big]=A\Sigma A^\top$. $\square$
 
-**Fact 2: marginals are Gaussian.** Any sub-vector is Gaussian. Its mean and covariance are simply the matching entries of $\mu$ and $\Sigma$. For example, $X_1\sim N(\mu_1,\Sigma_{11})$. This is Fact 1 with $A$ a matrix that selects coordinates.
+In particular, $\mathrm{Var}(w^\top X)=w^\top\Sigma w$; for instance, this is the variance of a portfolio with weight vector $w$.
 
-**Fact 3: uncorrelated $\Leftrightarrow$ independent, for jointly Gaussian variables.**
-- If $\mathrm{Cov}(X_i,X_j)=0$, the covariance matrix is diagonal (block-diagonal for groups of variables), and so is its inverse.
-- Then the exponent splits into a sum, one term per variable, and the density factorises into a product of one-dimensional normal densities. That is independence.
-- In two dimensions with $\rho=0$:
+**Theorem 8.7 (marginals).** Every sub-vector of a Gaussian vector is Gaussian, with mean and covariance given by the corresponding entries of $\mu$ and $\Sigma$. For example, $X_i\sim N(\mu_i,\Sigma_{ii})$.
 
-  $$
-  f(x,y)=\frac{1}{\sqrt{2\pi}\,\sigma_X}e^{-(x-\mu_X)^2/(2\sigma_X^2)}\cdot\frac{1}{\sqrt{2\pi}\,\sigma_Y}e^{-(y-\mu_Y)^2/(2\sigma_Y^2)}.
-  $$
+*Proof.* Apply Theorem 8.6 with $A$ a coordinate-selection matrix. $\square$
 
-For general random variables, zero correlation does **not** imply independence; jointness is essential (see the trap below).
+**Theorem 8.8 (independence).** Let $X$ be jointly Gaussian. Two sub-vectors of $X$ are independent if and only if their cross-covariance is zero. In particular, jointly Gaussian random variables are independent if and only if they are uncorrelated.
 
-**Fact 4: conditionals are Gaussian.** Observing some components updates the distribution of the others, and the result is again Gaussian. The formulas, and where they come from, are in the next section.
+*Proof sketch.*
+- If the cross-covariance vanishes, $\Sigma$ is block-diagonal, and so is $\Sigma^{-1}$.
+- The quadratic form then splits into a sum of two terms, one per block, and the density factorises.
+
+For a bivariate normal with $\rho=0$,
+
+$$
+f(x,y)=\frac{1}{\sqrt{2\pi}\,\sigma_X}e^{-(x-\mu_X)^2/(2\sigma_X^2)}\cdot\frac{1}{\sqrt{2\pi}\,\sigma_Y}e^{-(y-\mu_Y)^2/(2\sigma_Y^2)}.\qquad\square
+$$
+
+The hypothesis of *joint* Gaussianity cannot be dropped; see Section 8.5.
 
 ```quiz
 type: mcq
@@ -92,58 +99,60 @@ diff: 2
 tag: linear-map
 ```
 
-## Conditioning, explained
+## 8.4 Conditional distributions
 
-**The bivariate case first.** Let $(X,Y)$ be bivariate normal. After observing $Y=y$,
+**Theorem 8.9 (bivariate conditional distribution).** If $(X,Y)$ is bivariate normal, then
 
 $$
 X\mid Y=y\ \sim\ N\Big(\mu_X+\rho\,\frac{\sigma_X}{\sigma_Y}\,(y-\mu_Y),\ \ \sigma_X^2\,(1-\rho^2)\Big).
 $$
 
-**What the mean formula says.** Rewrite it in standardised units:
+*Proof.*
+1. Let $\beta=\mathrm{Cov}(X,Y)/\mathrm{Var}(Y)=\rho\,\sigma_X/\sigma_Y$, and define the residual $E=X-\mu_X-\beta(Y-\mu_Y)$.
+2. Then $\mathrm{Cov}(E,Y)=\mathrm{Cov}(X,Y)-\beta\,\mathrm{Var}(Y)=0$.
+3. The pair $(E,Y)$ is an affine image of $(X,Y)$, hence jointly Gaussian (Theorem 8.6). By Theorem 8.8, $E$ is independent of $Y$.
+4. Conditionally on $Y=y$, therefore, $E$ retains its unconditional distribution: normal with mean $0$ and variance $\sigma_X^2-\beta^2\sigma_Y^2=\sigma_X^2(1-\rho^2)$.
+5. Since $X=\mu_X+\beta(y-\mu_Y)+E$ on $\{Y=y\}$, the result follows. $\square$
+
+**Interpretation of the conditional mean.** In standardised units,
 
 $$
 \frac{E[X\mid Y=y]-\mu_X}{\sigma_X}=\rho\cdot\frac{y-\mu_Y}{\sigma_Y}.
 $$
 
-If $Y$ came out $k$ standard deviations above its mean, expect $X$ to be $\rho k$ standard deviations above its mean.
-- Because $\lvert\rho\rvert\le1$, the prediction is pulled towards the mean. This is *regression to the mean*.
-- As a function of $y$, the conditional mean is a straight line, the **regression line** of $X$ on $Y$, with slope $\rho\,\sigma_X/\sigma_Y=\mathrm{Cov}(X,Y)/\mathrm{Var}(Y)$.
+An observation of $Y$ that is $k$ standard deviations above its mean predicts $X$ to be $\rho k$ standard deviations above its mean.
+- Since $\lvert\rho\rvert\le 1$, predictions are shrunk towards the mean (*regression to the mean*).
+- As a function of $y$, the conditional mean is the *regression line* of $X$ on $Y$, with slope $\mathrm{Cov}(X,Y)/\mathrm{Var}(Y)$.
 
-**What the variance formula says.**
-- A fraction $\rho^2$ of the variance of $X$ is explained by $Y$, and the remaining fraction $1-\rho^2$ is left.
-- The conditional variance **does not depend on $y$**: every observation reduces the uncertainty by the same amount. This is special to Gaussians.
+**Interpretation of the conditional variance.**
+- The fraction $\rho^2$ of $\mathrm{Var}(X)$ is explained by $Y$, and the fraction $1-\rho^2$ remains.
+- The conditional variance does not depend on the observed value $y$. This is a special feature of the Gaussian family.
 
-**Derivation.** This short argument also produces the general formula.
-1. Define the prediction error $E=X-\mu_X-\beta(Y-\mu_Y)$ with $\beta=\mathrm{Cov}(X,Y)/\mathrm{Var}(Y)$.
-2. $\mathrm{Cov}(E,Y)=\mathrm{Cov}(X,Y)-\beta\,\mathrm{Var}(Y)=0$.
-3. The pair $(E,Y)$ is a linear map of $(X,Y)$, so it is jointly Gaussian (Fact 1). Zero covariance therefore makes $E$ **independent** of $Y$ (Fact 3).
-4. Hence, given $Y=y$, the error $E$ still has its unconditional distribution: mean 0 and variance $\mathrm{Var}(E)=\sigma_X^2-\beta^2\sigma_Y^2=\sigma_X^2(1-\rho^2)$.
-5. Finally $X=\mu_X+\beta(y-\mu_Y)+E$ gives exactly the formula above.
-
-**The general (block) case.** Split $X$ into two groups of components, $X=\begin{pmatrix}X_1\\ X_2\end{pmatrix}$, where $X_1\in\mathbb R^{k}$ and $X_2\in\mathbb R^{d-k}$. The subscripts 1 and 2 now label **blocks** (groups of components), not single coordinates. Split the mean and covariance to match:
+**Theorem 8.10 (general conditional distribution).** Partition
 
 $$
-\mu=\begin{pmatrix}\mu_1\\ \mu_2\end{pmatrix},\qquad \Sigma=\begin{pmatrix}\Sigma_{11} & \Sigma_{12}\\ \Sigma_{21} & \Sigma_{22}\end{pmatrix}.
+X=\begin{pmatrix}X_1\\ X_2\end{pmatrix},\qquad \mu=\begin{pmatrix}\mu_1\\ \mu_2\end{pmatrix},\qquad \Sigma=\begin{pmatrix}\Sigma_{11} & \Sigma_{12}\\ \Sigma_{21} & \Sigma_{22}\end{pmatrix},
 $$
 
-- $\Sigma_{11}=\mathrm{Cov}(X_1)$ is $k\times k$ and $\Sigma_{22}=\mathrm{Cov}(X_2)$.
-- $\Sigma_{12}=\mathrm{Cov}(X_1,X_2)$ is the cross-covariance, and $\Sigma_{21}=\Sigma_{12}^\top$.
+with $X_1\in\mathbb R^k$ and $X_2\in\mathbb R^{d-k}$. Here the subscripts $1$ and $2$ index *blocks* of components, not single components:
+- $\Sigma_{11}=\mathrm{Cov}(X_1)$ and $\Sigma_{22}=\mathrm{Cov}(X_2)$;
+- $\Sigma_{12}=\mathrm{Cov}(X_1,X_2)=E\big[(X_1-\mu_1)(X_2-\mu_2)^\top\big]$ is the cross-covariance, and $\Sigma_{21}=\Sigma_{12}^\top$.
 
-Then
+If $\Sigma_{22}$ is invertible, then
 
 $$
 X_1\mid X_2=x_2\ \sim\ N\Big(\mu_1+\Sigma_{12}\Sigma_{22}^{-1}(x_2-\mu_2),\ \ \Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}\Big).
 $$
 
-Each part matches the bivariate case:
-- $\Sigma_{12}\Sigma_{22}^{-1}$ is the matrix version of the slope $\beta$.
-- $\Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$ is the variance left after removing what $X_2$ explains.
-- With $d=2$, $\Sigma_{12}\Sigma_{22}^{-1}=\rho\sigma_X\sigma_Y/\sigma_Y^2=\rho\,\sigma_X/\sigma_Y$, and $\Sigma_{11}-\Sigma_{12}^2/\Sigma_{22}=\sigma_X^2(1-\rho^2)$.
+The proof is that of Theorem 8.9 with $\beta$ replaced by the matrix $\Sigma_{12}\Sigma_{22}^{-1}$. The conditional covariance $\Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$ is the *Schur complement* of $\Sigma_{22}$. For $d=2$:
+- $\Sigma_{12}\Sigma_{22}^{-1}=\rho\sigma_X\sigma_Y/\sigma_Y^2=\rho\,\sigma_X/\sigma_Y$;
+- $\Sigma_{11}-\Sigma_{12}^2/\Sigma_{22}=\sigma_X^2(1-\rho^2)$.
 
-**Worked example.** Let $(X,Y)$ have means $0$, $\sigma_X=2$, $\sigma_Y=1$ and $\rho=0.5$, and observe $Y=2$.
-- Conditional mean: $E[X\mid Y=2]=0+0.5\cdot\frac{2}{1}\cdot(2-0)=2$.
-- Conditional variance: $\mathrm{Var}(X\mid Y=2)=4\,(1-0.25)=3$.
+**Example 8.11.** Let $(X,Y)$ have zero means, $\sigma_X=2$, $\sigma_Y=1$ and $\rho=0.5$. Given $Y=2$:
+
+$$
+E[X\mid Y=2]=0.5\cdot\frac21\cdot 2=2,\qquad \mathrm{Var}(X\mid Y=2)=4\,(1-0.25)=3.
+$$
 
 ```quiz
 type: numeric
@@ -165,21 +174,20 @@ diff: 2
 tag: conditional
 ```
 
-## The trap: marginally Gaussian is not jointly Gaussian
+## 8.5 Marginal versus joint Gaussianity
 
-Fact 3 needs the pair to be **jointly** Gaussian. Each variable being normal on its own is not enough.
+**Example 8.12.** Let $X\sim N(0,1)$, and let $S$ be independent of $X$ with $P(S=1)=P(S=-1)=\tfrac12$. Put $Y=SX$.
+- $Y\sim N(0,1)$, by symmetry of the normal distribution.
+- $\mathrm{Cov}(X,Y)=E[S]\,E[X^2]=0$.
+- $\lvert Y\rvert=\lvert X\rvert$, so $X$ and $Y$ are not independent.
 
-**Counterexample.** Let $X\sim N(0,1)$, and let $S=\pm1$ with probability $\tfrac12$ each, independent of $X$. Put $Y=SX$.
-- $Y\sim N(0,1)$, because flipping the sign of a symmetric variable does not change its distribution.
-- $\mathrm{Cov}(X,Y)=E[SX^2]=E[S]\,E[X^2]=0$, so they are uncorrelated, and **both marginals are Gaussian**.
-- Yet $\lvert Y\rvert=\lvert X\rvert$ always, so they are strongly dependent.
+There is no contradiction with Theorem 8.8, because $(X,Y)$ is not jointly Gaussian. For instance, $X+Y=0$ with probability $\tfrac12$, which is impossible for a non-degenerate normal variable. Normal marginals together with zero correlation do not imply independence.
 
-There is no contradiction: the pair $(X,Y)$ is not jointly Gaussian. For instance $X+Y$ equals $0$ with probability $\tfrac12$, which no normal variable does.
-
-**The question you missed.** Take independent $X,Y\sim N(0,1)$ and $(U,V)=(X+Y,\,X-Y)$.
-- This is a linear map of the Gaussian vector $(X,Y)$, so $(U,V)$ is jointly Gaussian by Fact 1.
+**Example 8.13.** Let $X,Y\sim N(0,1)$ be independent, and let $U=X+Y$ and $V=X-Y$.
+- $(U,V)$ is an affine image of the Gaussian vector $(X,Y)$, hence jointly Gaussian.
 - $\mathrm{Cov}(U,V)=\mathrm{Var}(X)-\mathrm{Var}(Y)=0$.
-- By Fact 3, $U$ and $V$ **are independent**, each $N(0,2)$.
+
+By Theorem 8.8, $U$ and $V$ are independent, each $N(0,2)$. Compare Example 7.20, where the same conclusion is reached through the Jacobian.
 
 ```quiz
 type: mcq
@@ -213,26 +221,33 @@ diff: 3
 tag: independence
 ```
 
-## Simulation and finance connections
+## 8.6 Simulation and applications
 
-**Sampling correlated Gaussians.** To simulate $X\sim N(\mu,\Sigma)$, for example correlated asset returns:
-1. Factor $\Sigma=LL^\top$ with $L$ lower triangular. This is the **Cholesky decomposition**.
-2. Draw $Z\sim N(0,I)$, a vector of independent standard normals.
-3. Set $X=\mu+LZ$.
+**Proposition 8.14 (sampling).** Let $\Sigma=LL^\top$ with $L$ lower triangular (the *Cholesky decomposition*), and let $Z\sim N(0,I_d)$. Then
 
-By Fact 1, $\mathrm{Cov}(X)=L\,I\,L^\top=\Sigma$.
+$$
+X=\mu+LZ\sim N(\mu,\Sigma).
+$$
 
-In two dimensions with zero means, the Cholesky factor gives
+*Proof.* By Theorem 8.6, $\mathrm{Cov}(X)=L\,I\,L^\top=\Sigma$. $\square$
+
+**Example 8.15 (two dimensions).** With zero means, the Cholesky construction gives
 
 $$
 X_1=\sigma_1Z_1,\qquad X_2=\sigma_2\big(\rho Z_1+\sqrt{1-\rho^2}\,Z_2\big).
 $$
 
-Check: $\mathrm{Var}(X_2)=\sigma_2^2(\rho^2+1-\rho^2)=\sigma_2^2$ and $\mathrm{Cov}(X_1,X_2)=\sigma_1\sigma_2\rho$. The second variable reuses a fraction $\rho$ of the first variable's noise and adds fresh noise to make up the rest of its variance.
+Indeed, $\mathrm{Var}(X_2)=\sigma_2^2(\rho^2+1-\rho^2)=\sigma_2^2$ and $\mathrm{Cov}(X_1,X_2)=\rho\,\sigma_1\sigma_2$. The second component reuses the fraction $\rho$ of the first component's noise and adds independent noise for the remainder of its variance.
 
-**Principal components.** The eigen-decomposition $\Sigma=Q\Lambda Q^\top$ does the same job with orthogonal directions. Here $Q$ holds the eigenvectors and $\Lambda$ is the diagonal matrix of eigenvalues, not a random rate. In the rotated coordinates $Q^\top(X-\mu)$ the components are independent with variances equal to the eigenvalues. This is PCA.
+**Principal components.** Write the eigendecomposition $\Sigma=Q\Lambda Q^\top$, where $Q$ is orthogonal and $\Lambda$ is the diagonal matrix of eigenvalues. The rotated vector $Q^\top(X-\mu)$ has independent components whose variances are the eigenvalues. This is the population version of principal component analysis.
 
-**Portfolio variance.** With weights $w$, the portfolio return $w^\top X$ has variance $w^\top\Sigma w=\sum_{i,j}w_iw_j\Sigma_{ij}$. Diversification works because the off-diagonal terms can be small or negative.
+**Portfolio variance.** A portfolio with weights $w$ has return $w^\top X$, whose variance is
+
+$$
+w^\top\Sigma w=\sum_{i,j}w_iw_j\Sigma_{ij}.
+$$
+
+Diversification reduces risk to the extent that the off-diagonal covariances are small or negative.
 
 ```quiz
 type: mcq
@@ -246,7 +261,7 @@ diff: 2
 tag: sampling
 ```
 
-## Practice
+## Exercises
 
 ```quiz
 type: numeric

@@ -4,31 +4,59 @@ subject: probability
 order: 3
 title: "Discrete distributions: Bernoulli, Binomial, Geometric, Poisson"
 minutes: 30
-summary: "The four discrete distributions the syllabus names, the story behind each, their means and variances, and when each applies."
+summary: "The Bernoulli, binomial, geometric and Poisson distributions: their generating experiments, PMFs, moments, the Poisson limit theorem and closure under sums."
 ---
 
-## The families
+## 3.1 Summary of the families
 
-Each distribution comes from a **story**. Recognising the story in a question is most of the work.
+Each family below is defined by an experiment that generates it. Identifying the experiment is the usual way to identify the distribution.
 
-| Distribution | Story | PMF $P(X=k)$ | Values $k$ | Mean | Variance |
+| Distribution | Generating experiment | PMF $P(X=k)$ | Support | Mean | Variance |
 | --- | --- | --- | --- | --- | --- |
-| $\mathrm{Bernoulli}(p)$ | One trial, success probability $p$ | $p^k(1-p)^{1-k}$ | $0,1$ | $p$ | $p(1-p)$ |
-| $\mathrm{Binomial}(n,p)$ | Successes in $n$ independent trials | $\binom nk p^k(1-p)^{n-k}$ | $0,\dots,n$ | $np$ | $np(1-p)$ |
-| $\mathrm{Geometric}(p)$ | Trials up to and including the first success | $(1-p)^{k-1}p$ | $1,2,\dots$ | $1/p$ | $(1-p)/p^2$ |
-| $\mathrm{Poisson}(\lambda)$ | Count of rare events at rate $\lambda$ | $e^{-\lambda}\lambda^k/k!$ | $0,1,2,\dots$ | $\lambda$ | $\lambda$ |
+| $\mathrm{Bernoulli}(p)$ | One trial with success probability $p$ | $p^k(1-p)^{1-k}$ | $\{0,1\}$ | $p$ | $p(1-p)$ |
+| $\mathrm{Binomial}(n,p)$ | Number of successes in $n$ independent trials | $\binom nk p^k(1-p)^{n-k}$ | $\{0,\dots,n\}$ | $np$ | $np(1-p)$ |
+| $\mathrm{Geometric}(p)$ | Number of trials up to and including the first success | $(1-p)^{k-1}p$ | $\{1,2,\dots\}$ | $1/p$ | $(1-p)/p^2$ |
+| $\mathrm{Poisson}(\lambda)$ | Count of rare events occurring at rate $\lambda$ | $e^{-\lambda}\lambda^k/k!$ | $\{0,1,2,\dots\}$ | $\lambda$ | $\lambda$ |
 
-**Reading the PMFs.**
-- **Binomial.** $\binom nk$ counts the ways to choose which $k$ of the $n$ trials succeed, and $p^k(1-p)^{n-k}$ is the probability of any one such pattern. It is a sum of $n$ independent Bernoullis, which is why the mean and variance are $n$ times those of a Bernoulli.
-- **Geometric.** To first succeed on trial $k$ you need $k-1$ failures, then a success. It is the only memoryless discrete distribution: having failed so far does not change the distribution of the number of further trials.
-  - *Convention warning:* some books count the failures before the first success instead. That version takes values $0,1,2,\dots$ and has mean $(1-p)/p$. Always say which one you mean.
-- **Poisson.** This models counts of events that are individually rare but have many opportunities: arrivals per minute, defaults per year, typos per page. Its parameter $\lambda$ is both the mean and the variance.
+## 3.2 The binomial distribution
 
-**Poisson limit.** If $n\to\infty$ and $p\to 0$ with $np\to\lambda$, then $\mathrm{Binomial}(n,p)\to\mathrm{Poisson}(\lambda)$. Many trials, each with a small chance, give a Poisson count with the same mean.
+The binomial PMF has two factors:
+- $\binom nk$ is the number of ways to choose which $k$ of the $n$ trials succeed;
+- $p^k(1-p)^{n-k}$ is the probability of any one such pattern.
 
-**Sums of independent variables.**
-- $\mathrm{Poisson}(\lambda_1)+\mathrm{Poisson}(\lambda_2)$ is $\mathrm{Poisson}(\lambda_1+\lambda_2)$.
-- $\mathrm{Binomial}(n_1,p)+\mathrm{Binomial}(n_2,p)$ is $\mathrm{Binomial}(n_1+n_2,p)$, with the same $p$ in both.
+Equivalently, $X=\sum_{i=1}^n B_i$ with $B_i\sim\mathrm{Bernoulli}(p)$ independent. Linearity of expectation and additivity of variance for independent summands give the mean $np$ and variance $np(1-p)$.
+
+## 3.3 The geometric distribution
+
+The event $\{X=k\}$ consists of $k-1$ failures followed by a success, which gives the PMF.
+
+**Proposition 3.1 (memorylessness).** For integers $m,n\ge 0$,
+
+$$
+P(X>m+n\mid X>m)=P(X>n).
+$$
+
+The geometric distribution is the only memoryless distribution on the positive integers.
+
+**Remark (conventions).** Some texts define the geometric distribution as the number of *failures* before the first success. That version is supported on $\{0,1,2,\dots\}$ and has mean $(1-p)/p$. The convention should always be stated.
+
+## 3.4 The Poisson distribution
+
+The Poisson distribution models the number of occurrences of events that are individually rare but have many opportunities to occur: arrivals per unit time, defaults per year, misprints per page. Its single parameter $\lambda$ is both the mean and the variance.
+
+**Theorem 3.2 (Poisson limit theorem).** If $n\to\infty$ and $p=p_n\to0$ with $np_n\to\lambda>0$, then for each fixed $k$,
+
+$$
+\binom nk p_n^k(1-p_n)^{n-k}\ \longrightarrow\ e^{-\lambda}\frac{\lambda^k}{k!}.
+$$
+
+That is, $\mathrm{Binomial}(n,p)\approx\mathrm{Poisson}(np)$ when $n$ is large and $p$ is small.
+
+## 3.5 Sums of independent variables
+
+**Proposition 3.3.** Let $X$ and $Y$ be independent.
+- If $X\sim\mathrm{Poisson}(\lambda_1)$ and $Y\sim\mathrm{Poisson}(\lambda_2)$, then $X+Y\sim\mathrm{Poisson}(\lambda_1+\lambda_2)$.
+- If $X\sim\mathrm{Binomial}(n_1,p)$ and $Y\sim\mathrm{Binomial}(n_2,p)$, with the same $p$, then $X+Y\sim\mathrm{Binomial}(n_1+n_2,p)$.
 
 ```quiz
 type: mcq

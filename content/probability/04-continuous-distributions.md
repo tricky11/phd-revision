@@ -4,24 +4,30 @@ subject: probability
 order: 4
 title: "Continuous random variables: Uniform, Exponential, Normal"
 minutes: 30
-summary: "PDFs and CDFs, the exponential with its memoryless property (and E[X]), and the normal distribution."
+summary: "Probability density functions, the uniform and exponential distributions, the memoryless property, minima of exponentials, and the normal distribution with standardisation."
 ---
 
-## PDF and CDF
+## 4.1 Densities
 
-A continuous random variable has a **PDF** (density) $f_X(x)\ge0$ with $\int_{-\infty}^{\infty}f_X(x)\,dx=1$. Probabilities are areas under it:
+**Definition 4.1.** A random variable $X$ is *continuous* with *probability density function* (PDF) $f_X$ if $f_X\ge 0$, $\int_{-\infty}^{\infty}f_X(x)\,dx=1$, and
 
 $$
-P(a\le X\le b)=\int_a^b f_X(x)\,dx.
+P(a\le X\le b)=\int_a^b f_X(x)\,dx\qquad\text{for all } a\le b.
 $$
 
-**What a density is.** $f_X(x)$ is probability *per unit length* near $x$: for a small $\Delta$, $P(x\le X\le x+\Delta)\approx f_X(x)\,\Delta$. So:
-- A density is not a probability and can exceed 1.
-- Any single point has probability zero: $P(X=x)=0$ for every $x$. This means $<$ and $\le$ give the same answers.
+**Interpretation.** $f_X(x)$ is probability per unit length near $x$: for small $\Delta>0$,
 
-**CDF and density.** The CDF is $F_X(x)=\int_{-\infty}^x f_X(t)\,dt$, and $f_X=F_X'$ wherever the derivative exists.
+$$
+P(x\le X\le x+\Delta)\approx f_X(x)\,\Delta.
+$$
 
-**Expectations** replace sums by integrals: $E[X]=\int x\,f_X(x)\,dx$ and $E[g(X)]=\int g(x)\,f_X(x)\,dx$.
+Consequences:
+- A density is not a probability and may exceed $1$.
+- Every single point has probability zero, $P(X=x)=0$. Strict and non-strict inequalities therefore give the same probabilities.
+
+**Relation to the CDF.** $F_X(x)=\int_{-\infty}^x f_X(t)\,dt$, and $f_X=F_X'$ wherever the derivative exists.
+
+**Expectation.** Sums are replaced by integrals: $E[X]=\int x\,f_X(x)\,dx$ and $E[g(X)]=\int g(x)\,f_X(x)\,dx$.
 
 ```quiz
 type: tf
@@ -32,36 +38,48 @@ diff: 1
 tag: pdf
 ```
 
-## Uniform and Exponential
+## 4.2 The uniform distribution
 
-**$\mathrm{Uniform}(a,b)$**: every point of $[a,b]$ is equally likely, so the density is flat, $1/(b-a)$ on $[a,b]$. The mean is the midpoint $(a+b)/2$ and the variance is $(b-a)^2/12$.
+**Definition 4.2.** $X\sim\mathrm{Uniform}(a,b)$ has constant density $1/(b-a)$ on $[a,b]$ and zero elsewhere. Its mean is the midpoint $(a+b)/2$, and its variance is $(b-a)^2/12$.
 
-**$\mathrm{Exp}(\lambda)$**: the waiting time until the first event when events occur at a constant rate $\lambda$ per unit time, for example arrivals of a Poisson process.
-- Density $\lambda e^{-\lambda x}$ for $x\ge0$.
-- CDF $1-e^{-\lambda x}$.
-- Survival function $P(X>x)=e^{-\lambda x}$.
+## 4.3 The exponential distribution
 
-The mean is
+**Definition 4.3.** $X\sim\mathrm{Exp}(\lambda)$, with *rate* $\lambda>0$, has
+- density $f_X(x)=\lambda e^{-\lambda x}$ for $x\ge 0$;
+- CDF $F_X(x)=1-e^{-\lambda x}$;
+- survival function $P(X>x)=e^{-\lambda x}$.
 
-$$
-E[X]=\int_0^\infty x\,\lambda e^{-\lambda x}\,dx=\int_0^\infty P(X>x)\,dx=\frac1\lambda,
-$$
+It models the waiting time until the first event when events occur at constant rate $\lambda$, for example the first arrival of a Poisson process.
 
-and $\mathrm{Var}(X)=1/\lambda^2$.
+**Proposition 4.4.** $E[X]=1/\lambda$ and $\mathrm{Var}(X)=1/\lambda^2$.
 
-The middle step uses the tail formula $E[X]=\int_0^\infty P(X>x)\,dx$, valid for any $X\ge0$. A higher rate means shorter waits.
-
-*Convention warning:* here $\lambda$ is a **rate**. Some books and software (for example numpy) parameterise by the **scale** $\beta=1/\lambda$, which is the mean.
-
-**Memoryless property**: $P(X>s+t\mid X>s)=\dfrac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=P(X>t)$. The exponential is the only continuous memoryless distribution; the geometric is its discrete analogue.
-
-**Minimum of independent exponentials**: if $X_i\sim\mathrm{Exp}(\lambda_i)$ are independent, then $\min_i X_i\sim\mathrm{Exp}\big(\sum_i\lambda_i\big)$. The minimum exceeds $t$ only if every $X_i$ does, so
+*Proof of the mean.* For a non-negative random variable, $E[X]=\int_0^\infty P(X>x)\,dx$. Hence
 
 $$
-P\big(\min_i X_i>t\big)=\prod_i e^{-\lambda_i t}=e^{-(\sum_i\lambda_i)t}.
+E[X]=\int_0^\infty e^{-\lambda x}\,dx=\frac1\lambda.
 $$
 
-Competing clocks race, and the rates add.
+The variance follows from $E[X^2]=2/\lambda^2$. $\square$
+
+**Remark (conventions).** Some texts and software, numpy among them, parameterise the exponential by the *scale* $\beta=1/\lambda$, which equals the mean.
+
+**Theorem 4.5 (memorylessness).** For $s,t\ge 0$, $P(X>s+t\mid X>s)=P(X>t)$.
+
+*Proof.* The event $\{X>s+t\}$ is contained in $\{X>s\}$, so
+
+$$
+P(X>s+t\mid X>s)=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=P(X>t).\qquad\square
+$$
+
+The exponential is the only continuous memoryless distribution. The geometric distribution is its discrete analogue.
+
+**Proposition 4.6 (minimum of independent exponentials).** If $X_i\sim\mathrm{Exp}(\lambda_i)$, $i=1,\dots,n$, are independent, then $\min_i X_i\sim\mathrm{Exp}\big(\sum_i\lambda_i\big)$.
+
+*Proof.* The minimum exceeds $t$ if and only if every $X_i$ exceeds $t$, so by independence
+
+$$
+P\big(\min_i X_i>t\big)=\prod_i e^{-\lambda_i t}=e^{-(\sum_i\lambda_i)t}.\qquad\square
+$$
 
 ```quiz
 type: numeric
@@ -115,29 +133,31 @@ diff: 2
 tag: exponential
 ```
 
-## The Normal distribution
+## 4.4 The normal distribution
 
-$X\sim N(\mu,\sigma^2)$ has density
+**Definition 4.7.** $X\sim N(\mu,\sigma^2)$ has density
 
 $$
-f_X(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\!\Big(-\frac{(x-\mu)^2}{2\sigma^2}\Big).
+f_X(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\!\Big(-\frac{(x-\mu)^2}{2\sigma^2}\Big),\qquad x\in\mathbb R.
 $$
 
-**Convention:** the second parameter is the **variance** $\sigma^2$, not the standard deviation. So $N(0,4)$ has standard deviation 2.
+The second parameter is the variance $\sigma^2$, not the standard deviation. For example, $N(0,4)$ has standard deviation $2$.
 
-The density is a bell centred at $\mu$. The exponent is minus half the squared number of standard deviations from the mean, so the density drops off very quickly beyond two or three standard deviations.
+The density is symmetric about $\mu$. Its exponent is $-\tfrac12z^2$, where $z=(x-\mu)/\sigma$ is the number of standard deviations from the mean, so the density decays rapidly beyond two or three standard deviations.
 
-**Standardise.** $Z=(X-\mu)/\sigma\sim N(0,1)$, whose CDF is written $\Phi$. Every normal probability reduces to $\Phi$:
+**Standardisation.** If $X\sim N(\mu,\sigma^2)$, then $Z=(X-\mu)/\sigma\sim N(0,1)$, the *standard normal*, whose CDF is denoted $\Phi$. Consequently
 
 $$
 P(X\le x)=\Phi\Big(\frac{x-\mu}{\sigma}\Big).
 $$
 
-For example, if $X\sim N(100,15^2)$ then $P(X\le130)=\Phi(2)\approx0.977$.
+For example, if $X\sim N(100,15^2)$, then $P(X\le 130)=\Phi(2)\approx 0.977$.
 
-About 68%, 95% and 99.7% of the mass lies within 1, 2 and 3 standard deviations of the mean, and $\Phi(1.96)\approx0.975$.
+**Reference values.** Approximately 68%, 95% and 99.7% of the probability lies within $1$, $2$ and $3$ standard deviations of the mean. Also $\Phi(1.96)\approx 0.975$.
 
-Linear maps stay normal: $aX+b\sim N(a\mu+b,\,a^2\sigma^2)$. The sum of independent normals is normal, with the means added and the variances added.
+**Proposition 4.8.**
+- Affine maps preserve normality: $aX+b\sim N(a\mu+b,\ a^2\sigma^2)$ for $a\ne 0$.
+- A sum of independent normal random variables is normal, with mean the sum of the means and variance the sum of the variances.
 
 ```quiz
 type: mcq

@@ -4,19 +4,38 @@ subject: algorithms
 order: 7
 title: "NP-completeness and reductions"
 minutes: 30
-summary: "Definitions done right (NP is about verification), how to read and write a reduction, and the standard chain of NP-complete problems."
+summary: "The classes P and NP defined through verification, polynomial-time reductions and their direction, and the standard chain of NP-complete problems with two reductions proved in full."
 ---
 
-## P, NP, NP-complete
+## 7.1 The classes P and NP
 
-- **P**: decision problems solvable in polynomial time.
-- **NP**: decision problems whose YES-instances have a certificate checkable in polynomial time (equivalently, solvable in polynomial time by a non-deterministic machine). **NP contains P**; it is not "the problems that cannot be solved in polynomial time".
-- **NP-hard**: at least as hard as every problem in NP (every NP problem reduces to it). **NP-complete**: NP-hard and in NP.
-- $\mathrm{NP}\subseteq\mathrm{EXP}$: try all certificates. If any NP-complete problem is in P, then $\mathrm{P}=\mathrm{NP}$.
+**Definition 7.1.**
+- **P** is the class of decision problems solvable in polynomial time.
+- **NP** is the class of decision problems whose yes-instances have a *certificate* that can be checked in polynomial time. Equivalently, NP consists of the problems solvable in polynomial time by a non-deterministic machine.
 
-*Example of a certificate:* for "does graph $G$ have a Hamiltonian cycle?", the certificate is the cycle itself. Checking that it visits every vertex once and uses only edges of $G$ takes polynomial time, even though *finding* it may not.
+**Example 7.2.** For the question "does graph $G$ have a Hamiltonian cycle?", a certificate is the cycle itself. Checking that it visits every vertex exactly once and uses only edges of $G$ takes polynomial time, even though *finding* such a cycle may not.
 
-**Polynomial reduction** $A\le_p B$: a polynomial-time map $f$ from instances of $A$ to instances of $B$ such that $x$ is a yes-instance of $A$ iff $f(x)$ is a yes-instance of $B$. Read $A\le_p B$ as "$A$ is no harder than $B$". If you can solve $B$ quickly you can solve $A$ quickly; so a reduction from a known-hard $A$ to $B$ proves $B$ is hard. **The direction is the classic trap**: to show $B$ is NP-hard, reduce a known NP-hard problem *to* $B$.
+**Remarks.**
+- $\mathrm{P}\subseteq\mathrm{NP}$: a problem solvable in polynomial time needs no certificate. NP is therefore *not* the class of problems that cannot be solved in polynomial time.
+- $\mathrm{NP}\subseteq\mathrm{EXP}$, since all candidate certificates can be enumerated and checked.
+
+## 7.2 Reductions
+
+**Definition 7.3.** A *polynomial-time reduction* $A\le_p B$ is a polynomial-time computable map $f$ from instances of $A$ to instances of $B$ such that
+
+$$
+x\text{ is a yes-instance of }A\iff f(x)\text{ is a yes-instance of }B.
+$$
+
+The notation $A\le_p B$ reads "$A$ is no harder than $B$": a fast algorithm for $B$, composed with $f$, gives a fast algorithm for $A$.
+
+**Definition 7.4.**
+- A problem $B$ is *NP-hard* if $A\le_p B$ for every $A\in\mathrm{NP}$.
+- $B$ is *NP-complete* if it is NP-hard and belongs to NP.
+
+**Proposition 7.5.** If some NP-complete problem lies in P, then $\mathrm{P}=\mathrm{NP}$.
+
+**Direction of a hardness proof.** To prove that $B$ is NP-hard, a problem $A$ already known to be NP-hard is reduced *to* $B$, that is, one shows $A\le_p B$. Reducing $B$ to a hard problem proves nothing about the hardness of $B$; confusing the two directions is the most common error in such proofs.
 
 ```quiz
 type: mcq
@@ -52,19 +71,39 @@ diff: 1
 tag: np
 ```
 
-## The standard chain and two reductions to know
+## 7.3 The standard chain of NP-complete problems
 
-Cook–Levin: SAT is NP-complete (encode the computation tableau of a polynomial-time non-deterministic machine as a CNF formula). Then SAT $\le_p$ 3-SAT $\le_p$ Independent Set $\le_p$ Vertex Cover; also Hamiltonian cycle, TSP, subset sum / knapsack, graph colouring.
+**Theorem 7.6 (Cook–Levin).** SAT is NP-complete.
 
-**Independent Set $\le_p$ Vertex Cover**: $S$ is independent in $G$ iff $V\setminus S$ is a vertex cover. So $G$ has an independent set of size $k$ iff it has a vertex cover of size $n-k$.
+The proof encodes the computation tableau of a polynomial-time non-deterministic machine as a CNF formula that is satisfiable exactly when the machine accepts.
 
-**3-SAT $\le_p$ Independent Set.** A 3-SAT formula is an AND of $m$ clauses, each an OR of three literals (a variable $x$ or its negation $\neg x$). Build a graph:
+From SAT, further problems are shown NP-complete by a chain of reductions:
+
+$$
+\text{SAT}\le_p\text{3-SAT}\le_p\text{Independent Set}\le_p\text{Vertex Cover}.
+$$
+
+Other standard NP-complete problems include Hamiltonian cycle, the decision version of the travelling salesman problem, subset sum and knapsack, and graph colouring.
+
+## 7.4 Two reductions
+
+**Theorem 7.7 (Independent Set $\le_p$ Vertex Cover).** In a graph $G$ with $n$ vertices, a set $S$ is independent if and only if $V\setminus S$ is a vertex cover. Hence $G$ has an independent set of size $k$ if and only if it has a vertex cover of size $n-k$.
+
+*Proof.* $S$ is independent exactly when no edge has both endpoints in $S$, that is, when every edge has at least one endpoint in $V\setminus S$. $\square$
+
+**Definition 7.8.** A *3-SAT formula* is a conjunction of $m$ clauses, each a disjunction of three *literals*; a literal is a variable $x$ or its negation $\neg x$.
+
+**Theorem 7.9 (3-SAT $\le_p$ Independent Set).** Given a 3-SAT formula with $m$ clauses, construct a graph as follows:
 - for each clause, a triangle with one vertex per literal;
-- an edge between every literal and every copy of its negation in other clauses.
+- an edge between every literal vertex and every vertex labelled with its negation in other clauses.
 
-Then the formula is satisfiable iff the graph has an independent set of size $m$.
-- *Satisfiable $\Rightarrow$ independent set:* pick one true literal in each clause. These $m$ vertices are in different triangles, and none is the negation of another, because they are all true.
-- *Independent set $\Rightarrow$ satisfiable:* an independent set of size $m$ has exactly one vertex per triangle and never contains both $x$ and $\neg x$. Set those literals to true; every clause is then satisfied.
+The formula is satisfiable if and only if the graph has an independent set of size $m$.
+
+*Proof.*
+- *Satisfiable $\Rightarrow$ independent set.* Fix a satisfying assignment and choose one true literal in each clause. The $m$ chosen vertices lie in different triangles, and no two are negations of each other because all are true. They form an independent set.
+- *Independent set $\Rightarrow$ satisfiable.* An independent set of size $m$ contains exactly one vertex from each triangle and never contains both $x$ and $\neg x$. Setting each chosen literal true is therefore consistent, and it satisfies every clause. $\square$
+
+The construction has polynomial size, so it is a polynomial-time reduction.
 
 ```quiz
 type: explain

@@ -4,17 +4,29 @@ subject: algorithms
 order: 1
 title: "Asymptotics and solving recurrences"
 minutes: 25
-summary: "Big-O, Theta, Omega, the Master theorem including the n log n case you could not solve, and recursion trees."
+summary: "Asymptotic notation, the Master theorem including the extended case with logarithmic factors, and recursion trees."
 ---
 
-## Asymptotic notation
+## 1.1 Asymptotic notation
 
-Asymptotic notation compares growth rates while ignoring constant factors and small inputs:
-- $f(n)=O(g(n))$ if there are constants $c>0$ and $n_0$ with $f(n)\le c\,g(n)$ for all $n\ge n_0$. This is an upper bound: $f$ grows no faster than $g$.
-- $f(n)=\Omega(g(n))$ if $f(n)\ge c\,g(n)$ for all $n\ge n_0$, for some constant $c>0$. This is a lower bound.
-- $f(n)=\Theta(g(n))$ if both hold: the same growth rate.
+Asymptotic notation compares growth rates of functions, disregarding constant factors and small inputs.
 
-For example, $3n^2+10n=\Theta(n^2)$, and $n=O(n^2)$ but $n\neq\Omega(n^2)$. A useful ladder, slowest growth first: $1,\ \log n,\ \sqrt n,\ n,\ n\log n,\ n^2,\ n^3,\ 2^n,\ n!$. Polynomial factors dominate logs: $n^{0.01}\gg\log^{100}n$.
+**Definition 1.1.** Let $f$ and $g$ be positive functions of $n$.
+- $f(n)=O(g(n))$ if there are constants $c>0$ and $n_0$ such that $f(n)\le c\,g(n)$ for all $n\ge n_0$. This is an asymptotic upper bound: $f$ grows no faster than $g$.
+- $f(n)=\Omega(g(n))$ if there are constants $c>0$ and $n_0$ such that $f(n)\ge c\,g(n)$ for all $n\ge n_0$. This is an asymptotic lower bound.
+- $f(n)=\Theta(g(n))$ if both hold, so that $f$ and $g$ have the same growth rate.
+
+**Examples.**
+- $3n^2+10n=\Theta(n^2)$.
+- $n=O(n^2)$, but $n\neq\Omega(n^2)$.
+
+**Standard hierarchy.** In increasing order of growth:
+
+$$
+1,\ \log n,\ \sqrt n,\ n,\ n\log n,\ n^2,\ n^3,\ 2^n,\ n!.
+$$
+
+Any positive power of $n$ eventually dominates any power of $\log n$; for instance $n^{0.01}$ eventually exceeds $\log^{100}n$.
 
 ```quiz
 type: mcq
@@ -28,26 +40,49 @@ diff: 1
 tag: asymptotics
 ```
 
-## The Master theorem
+## 1.2 Divide-and-conquer recurrences
 
-**What the recurrence says.** $T(n)=aT(n/b)+f(n)$ describes an algorithm that splits a problem of size $n$ into $a$ subproblems of size $n/b$, solves them recursively, and spends $f(n)$ on dividing and combining.
+**Interpretation.** The recurrence
 
-**Where $n^{\log_b a}$ comes from.** Draw the recursion tree.
-- Level $j$ has $a^j$ nodes, each of size $n/b^j$.
-- The tree has depth $\log_b n$, so there are $a^{\log_b n}=n^{\log_b a}$ leaves. Swap the base and exponent: both equal $e^{\ln a\,\ln n/\ln b}$.
-- So $n^{\log_b a}$ is the total cost of the leaves, and $f(n)$ is the cost at the root.
+$$
+T(n)=aT(n/b)+f(n),\qquad a\ge1,\ b>1,
+$$
 
-The Master theorem asks which end of the tree dominates.
+describes an algorithm that divides a problem of size $n$ into $a$ subproblems of size $n/b$, solves them recursively, and spends $f(n)$ on dividing and combining.
 
-For $T(n)=aT(n/b)+f(n)$ with $a\ge1$ and $b>1$, compare $f(n)$ to $n^{\log_b a}$:
+**Lemma 1.2 (recursion-tree structure).** In the recursion tree of this recurrence:
+- level $j$ contains $a^j$ nodes, each for a subproblem of size $n/b^j$;
+- the depth is $\log_b n$;
+- the number of leaves is $a^{\log_b n}=n^{\log_b a}$.
 
-1. If $f(n)=O(n^{\log_b a-\varepsilon})$ for some $\varepsilon>0$: $T(n)=\Theta(n^{\log_b a})$ (the leaves dominate).
-2. If $f(n)=\Theta(n^{\log_b a}\log^k n)$ with $k\ge0$: $T(n)=\Theta(n^{\log_b a}\log^{k+1}n)$ (every level costs about the same).
-3. If $f(n)=\Omega(n^{\log_b a+\varepsilon})$ and $af(n/b)\le cf(n)$ for some $c<1$: $T(n)=\Theta(f(n))$ (the root dominates).
+The last identity holds because both sides equal $e^{\ln a\,\ln n/\ln b}$.
 
-Examples: merge sort $2T(n/2)+n$ gives $\Theta(n\log n)$; binary search $T(n/2)+1$ gives $\Theta(\log n)$; $4T(n/2)+n$ gives $\Theta(n^2)$; $3T(n/2)+n$ gives $\Theta(n^{\log_2 3})$.
+The quantity $n^{\log_b a}$ is thus the total cost of the leaves, and $f(n)$ is the cost at the root. The Master theorem determines which end of the tree dominates.
 
-**The case you missed.** $T(n)=2T(n/2)+n\log n$: here $n^{\log_b a}=n$ and $f=n\log^1 n$, which is case 2 with $k=1$, so $T(n)=\Theta(n\log^2 n)$. The *simple* textbook Master theorem (with only $k=0$) does not cover it, because $n\log n$ is not polynomially larger than $n$; the extended case 2 or a recursion tree does.
+## 1.3 The Master theorem
+
+**Theorem 1.3 (Master theorem).** Let $T(n)=aT(n/b)+f(n)$ with $a\ge1$ and $b>1$, and compare $f(n)$ with $n^{\log_b a}$.
+
+1. If $f(n)=O(n^{\log_b a-\varepsilon})$ for some $\varepsilon>0$, then $T(n)=\Theta(n^{\log_b a})$. The leaves dominate.
+2. If $f(n)=\Theta(n^{\log_b a}\log^k n)$ for some $k\ge0$, then $T(n)=\Theta(n^{\log_b a}\log^{k+1}n)$. Every level contributes about equally.
+3. If $f(n)=\Omega(n^{\log_b a+\varepsilon})$ for some $\varepsilon>0$, and $af(n/b)\le cf(n)$ for some $c<1$ and all large $n$, then $T(n)=\Theta(f(n))$. The root dominates.
+
+**Example 1.4.**
+
+| Recurrence | $n^{\log_b a}$ | Case | Solution |
+| --- | --- | --- | --- |
+| $2T(n/2)+n$ (merge sort) | $n$ | 2, $k=0$ | $\Theta(n\log n)$ |
+| $T(n/2)+1$ (binary search) | $1$ | 2, $k=0$ | $\Theta(\log n)$ |
+| $4T(n/2)+n$ | $n^2$ | 1 | $\Theta(n^2)$ |
+| $3T(n/2)+n$ | $n^{\log_2 3}$ | 1 | $\Theta(n^{\log_2 3})$ |
+
+**Example 1.5 (logarithmic factor).** Consider $T(n)=2T(n/2)+n\log n$. Here $n^{\log_b a}=n$ and $f(n)=n\log^1 n$, so case 2 applies with $k=1$, and
+
+$$
+T(n)=\Theta(n\log^2 n).
+$$
+
+**Remark.** Many textbooks state case 2 only for $k=0$. That restricted form does not cover Example 1.5, because $n\log n$ is larger than $n$ but not *polynomially* larger, so case 3 does not apply either. The extended case 2 above, or a direct recursion-tree argument, resolves it.
 
 ```quiz
 type: mcq
@@ -83,9 +118,16 @@ diff: 2
 tag: master
 ```
 
-## Recursion trees
+## 1.4 Recursion trees
 
-When the Master theorem does not fit, draw the tree and sum the cost per level. For $T(n)=T(n/3)+T(2n/3)+n$ each level costs at most $n$, the shortest root-to-leaf path has length $\log_3 n$ and the longest $\log_{3/2}n$. So $T(n)=\Theta(n\log n)$. (This is also an instance of the Akra–Bazzi theorem.)
+When the Master theorem does not apply, the recursion tree can be summed directly, level by level.
+
+**Example 1.6.** Let $T(n)=T(n/3)+T(2n/3)+n$.
+- The subproblem sizes on each level sum to at most $n$, so each level costs at most $n$.
+- The shortest root-to-leaf path has length $\log_3 n$, and the longest has length $\log_{3/2}n$.
+- Both are $\Theta(\log n)$, so $T(n)=\Theta(n\log n)$.
+
+This recurrence is also covered by the Akra–Bazzi theorem, which generalises the Master theorem to unequal subproblem sizes.
 
 ```quiz
 type: explain

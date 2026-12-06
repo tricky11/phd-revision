@@ -4,26 +4,29 @@ subject: ml
 order: 6
 title: "Decision trees, bagging and boosting"
 minutes: 30
-summary: "Impurity measures and information gain, why trees have high variance, bagging and random forests, AdaBoost and gradient boosting."
+summary: "Impurity measures and information gain, the variance of decision trees, bagging and random forests, AdaBoost and gradient boosting."
 ---
 
-## Decision trees
+## 6.1 Decision trees
 
-A tree recursively splits the feature space with axis-aligned tests such as "is $x_3\le 2.5$?". At each node it chooses the test that makes the children as **pure** as possible, meaning each child is dominated by one class. Each leaf predicts the majority class (or the mean, for regression) of its training points.
+A *decision tree* partitions the feature space recursively by axis-aligned tests such as $x_3\le 2.5$. At each node the test is chosen to make the child nodes as *pure* as possible, that is, each dominated by a single class. A leaf predicts the majority class of its training points, or their mean in regression.
 
-**Impurity measures.** Let $p_k$ be the fraction of the node's points in class $k$.
-- **Entropy:** $H=-\sum_k p_k\log_2p_k$, the average number of bits needed to encode a label. It is 0 for a pure node and $\log_2K$ when all $K$ classes are equally frequent.
-- **Gini:** $G=1-\sum_k p_k^2$, the probability that two points drawn at random from the node have different labels.
+**Definition 6.1 (impurity measures).** Let $p_k$ be the fraction of a node's points that belong to class $k$, out of $K$ classes.
+- *Entropy:* $H=-\sum_k p_k\log_2p_k$, the average number of bits required to encode a label. It is $0$ for a pure node and $\log_2K$ when all classes are equally frequent.
+- *Gini impurity:* $G=1-\sum_k p_k^2$, the probability that two points drawn at random from the node carry different labels.
 
-**Information gain** is the parent impurity minus the weighted average impurity of the children, each child weighted by its share of the points:
+**Definition 6.2.** The *information gain* of a split is the parent impurity minus the weighted average impurity of the children, each child weighted by its share $n_c/n$ of the points:
 
 $$
 \mathrm{IG}=H(\text{parent})-\sum_{c\,\in\,\text{children}}\frac{n_c}{n}\,H(c).
 $$
 
-- *Example:* a parent with 8 positives and 8 negatives has $H=1$. If a split sends 6 positives and 2 negatives left, and 2 positives and 6 negatives right, each child has $H\approx0.811$, so $\mathrm{IG}\approx1-0.811=0.189$ bits.
+**Example 6.3.** A parent node with 8 positives and 8 negatives has $H=1$. A split sends 6 positives and 2 negatives to the left child, and 2 positives and 6 negatives to the right. Each child has $H\approx0.811$, so $\mathrm{IG}\approx1-0.811=0.189$ bits.
 
-**Strengths and weaknesses.** Trees handle mixed feature types, need no feature scaling and are easy to interpret. But a fully grown tree can fit every training point, including the noise: low bias but **high variance**, since a slightly different sample gives a very different tree. So we limit the depth, require a minimum leaf size, or prune.
+**Properties.**
+- Trees accept mixed feature types, require no feature scaling and are readily interpretable.
+- A fully grown tree can fit every training point, noise included. It has low bias but *high variance*: a slightly different sample produces a very different tree.
+- Variance is controlled by limiting depth, requiring a minimum leaf size, or pruning.
 
 ```quiz
 type: numeric
@@ -57,43 +60,50 @@ diff: 1
 tag: trees
 ```
 
-## Bagging, random forests and boosting
+## 6.2 Bagging and random forests
 
-### Bagging and random forests
-
-**Bagging** (bootstrap aggregation):
-1. Draw $B$ **bootstrap samples**, each $n$ points drawn with replacement from the training set.
+**Algorithm 6.4 (bagging, bootstrap aggregation).**
+1. Draw $B$ *bootstrap samples*, each consisting of $n$ points drawn with replacement from the training set.
 2. Fit one model to each sample.
 3. Average the predictions (regression) or take a majority vote (classification).
 
-**Why averaging helps.** Suppose each model's prediction has variance $\sigma^2$ and each pair of models has correlation $\rho$. The average of $B$ of them has variance
+**Proposition 6.5 (variance of an average).** Suppose each model's prediction has variance $\sigma^2$ and each pair of predictions has correlation $\rho$. The average of $B$ predictions has variance
 
 $$
 \rho\,\sigma^2+\frac{1-\rho}{B}\,\sigma^2.
 $$
 
-- The second term disappears as $B$ grows, but the first does not.
-- So bagging helps most when the models are unstable (high variance) **and** not too correlated.
-- The bias is unchanged, since the average model is no simpler than each one.
+**Consequences.**
+- The second term vanishes as $B$ grows; the first does not.
+- Bagging is therefore most effective for unstable (high-variance) models whose predictions are not strongly correlated.
+- The bias is unchanged, since the averaged model is no simpler than its components.
 
-**Random forests** go further: each split considers only a random subset of the features (often about $\sqrt d$). This stops every tree from splitting on the same strong feature, which lowers $\rho$.
+**Random forests.** A *random forest* is bagged trees in which each split considers only a random subset of the features, commonly about $\sqrt d$ of them. This prevents all trees from splitting on the same dominant feature and so lowers $\rho$.
 
-**Out-of-bag estimate.** Each bootstrap sample leaves out about $1/e\approx37\%$ of the points. Predicting each point with the trees that did not see it gives a free validation estimate.
+**Out-of-bag estimation.** Each bootstrap sample omits about $1/e\approx37\%$ of the points. Predicting each point using only the trees that did not see it gives a validation estimate at no extra cost.
 
-### Boosting
+## 6.3 Boosting
 
-**Boosting** builds models *sequentially*: each new model focuses on what the ensemble so far gets wrong. Combining many weak, high-bias learners (such as depth-1 "stumps") this way mainly reduces **bias**.
+*Boosting* builds models sequentially, each new model concentrating on the errors of the current ensemble. Combining many weak, high-bias learners, such as depth-1 trees ("stumps"), in this way chiefly reduces *bias*.
 
-**AdaBoost** keeps a weight on every training point, initially equal. In round $t$:
-1. Fit a weak learner $h_t$ to the weighted data, and let $\varepsilon_t$ be its weighted error rate.
-2. Give it a vote $\alpha_t=\tfrac12\ln\dfrac{1-\varepsilon_t}{\varepsilon_t}$. This is large when $\varepsilon_t$ is small, and zero when $\varepsilon_t=\tfrac12$ (no better than guessing).
-3. Multiply the weights of misclassified points by $e^{\alpha_t}$ and of correct ones by $e^{-\alpha_t}$, then renormalise. The next learner then concentrates on the hard points.
+**Algorithm 6.6 (AdaBoost).** Every training point carries a weight, initially uniform. In round $t$:
+1. Fit a weak learner $h_t$ to the weighted data; let $\varepsilon_t$ be its weighted error rate.
+2. Assign it the vote
+
+   $$
+   \alpha_t=\tfrac12\ln\frac{1-\varepsilon_t}{\varepsilon_t}.
+   $$
+
+   The vote is large when $\varepsilon_t$ is small, and zero when $\varepsilon_t=\tfrac12$ (chance level).
+3. Multiply the weights of misclassified points by $e^{\alpha_t}$ and those of correctly classified points by $e^{-\alpha_t}$, then renormalise. The next learner thus concentrates on the difficult points.
 
 The final classifier is $\mathrm{sign}\big(\sum_t\alpha_th_t(x)\big)$.
 
-**Gradient boosting** views the ensemble $F(x)=\sum_t\eta\,h_t(x)$ as a function being optimised. Each new tree is fitted to the negative gradient of the loss at the current predictions. For squared loss that gradient is just the residuals $y_i-F(x_i)$, so each tree learns to fix the current errors. The learning rate $\eta$ ("shrinkage") takes small steps.
+**Gradient boosting.** The ensemble $F(x)=\sum_t\eta\,h_t(x)$ is regarded as a function being optimised by gradient descent in function space. Each new tree is fitted to the negative gradient of the loss at the current predictions.
+- For squared loss the negative gradient is the residual vector $y_i-F(x_i)$, so each tree is fitted to the current errors.
+- The learning rate $\eta$ (*shrinkage*) keeps each step small.
 
-Boosting can overfit if run too long, especially with noisy labels, so use shrinkage and early stopping on a validation set.
+**Overfitting.** Boosting can overfit when run for too many rounds, particularly with noisy labels. Shrinkage and early stopping on a validation set are the standard remedies.
 
 ```quiz
 type: mcq

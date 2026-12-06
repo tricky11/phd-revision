@@ -4,24 +4,33 @@ subject: probability
 order: 2
 title: "Random variables, PMF, CDF, expectation, variance"
 minutes: 30
-summary: "What a random variable is, how PMF and CDF describe it, and the rules for expectation, variance and covariance."
+summary: "Random variables and their distributions (PMF and CDF), expectation and the law of the unconscious statistician, variance, covariance, and the indicator method."
 ---
 
-## Random variables, PMF and CDF
+## 2.1 Random variables and their distributions
 
-A **random variable** is a function $X:\Omega\to\mathbb{R}$ that attaches a number to each outcome. For example, the number of heads in three tosses maps the outcome $HTH$ to 2. Capital letters ($X$) denote random variables and lower-case letters ($x$) the ordinary numbers they can take.
+**Definition 2.1.** A *random variable* is a function $X:\Omega\to\mathbb{R}$ that assigns a real number to each outcome. For example, the number of heads in three coin tosses maps the outcome $HTH$ to $2$.
 
-There are two ways to describe the distribution of $X$:
+*Notational convention.* Capital letters ($X$, $Y$) denote random variables. Lower-case letters ($x$, $y$) denote the real numbers they may take.
 
-- The **PMF** (discrete case) is $p_X(x)=P(X=x)$, with $p_X(x)\ge 0$ and $\sum_x p_X(x)=1$.
-- The **CDF** is $F_X(x)=P(X\le x)$. It is defined for every random variable, discrete or continuous.
+**Definition 2.2.** If $X$ takes countably many values, it is *discrete*. Its *probability mass function* (PMF) is
 
-Properties of a CDF:
-- It is non-decreasing and right-continuous.
-- $F_X(x)\to0$ as $x\to-\infty$ and $F_X(x)\to1$ as $x\to+\infty$.
-- $P(a<X\le b)=F_X(b)-F_X(a)$.
+$$
+p_X(x)=P(X=x),\qquad\text{with}\quad p_X(x)\ge 0,\quad \sum_x p_X(x)=1.
+$$
 
-For a discrete variable the CDF is a staircase that jumps by $p_X(x)$ at each possible value $x$. For example, for one fair die $F_X(x)$ is 0 below 1, jumps by $\tfrac16$ at each of $1,\dots,6$, and equals 1 from 6 on.
+**Definition 2.3.** The *cumulative distribution function* (CDF) of any random variable, discrete or not, is
+
+$$
+F_X(x)=P(X\le x),\qquad x\in\mathbb R.
+$$
+
+**Proposition 2.4 (properties of a CDF).**
+1. $F_X$ is non-decreasing and right-continuous.
+2. $F_X(x)\to 0$ as $x\to-\infty$, and $F_X(x)\to 1$ as $x\to+\infty$.
+3. $P(a<X\le b)=F_X(b)-F_X(a)$ for $a<b$.
+
+The CDF of a discrete random variable is a step function, with a jump of size $p_X(x)$ at each value $x$. For a fair die, $F_X$ is $0$ below $1$, increases by $\tfrac16$ at each of $1,\dots,6$, and equals $1$ from $6$ onwards.
 
 ```quiz
 type: mcq
@@ -44,43 +53,69 @@ diff: 1
 tag: cdf
 ```
 
-## Expectation and variance
+## 2.2 Expectation
 
-**Expectation** is the probability-weighted average of the values: $E[X]=\sum_x x\,p_X(x)$. Think of it as the long-run average over many independent repetitions, or the balance point of the PMF.
+**Definition 2.5.** The *expectation* (mean) of a discrete random variable is
 
-For a function of $X$, use the *law of the unconscious statistician* (LOTUS):
+$$
+E[X]=\sum_x x\,p_X(x),
+$$
+
+provided the sum converges absolutely.
+
+It is the probability-weighted average of the values of $X$: the centre of mass of the PMF, and the long-run average over independent repetitions (see the law of large numbers, Chapter 9).
+
+**Theorem 2.6 (law of the unconscious statistician, LOTUS).** For a function $g$,
 
 $$
 E[g(X)]=\sum_x g(x)\,p_X(x).
 $$
 
-You do not need to work out the distribution of $g(X)$ first.
+The distribution of $g(X)$ is not required.
 
-**Variance** measures spread: the average squared distance from the mean,
+**Theorem 2.7 (linearity of expectation).** For constants $a$, $b$ and any random variables $X$, $Y$ with finite means,
+
+$$
+E[aX+bY]=a\,E[X]+b\,E[Y].
+$$
+
+No independence assumption is needed.
+
+## 2.3 Variance and covariance
+
+**Definition 2.8.** The *variance* of $X$ is the mean squared deviation from the mean:
 
 $$
 \mathrm{Var}(X)=E\big[(X-E[X])^2\big]=E[X^2]-\big(E[X]\big)^2.
 $$
 
-The second form is usually quicker to compute. The **standard deviation** $\sigma_X=\sqrt{\mathrm{Var}(X)}$ has the same units as $X$.
+The *standard deviation* is $\sigma_X=\sqrt{\mathrm{Var}(X)}$. It has the same units as $X$.
 
-**Covariance** measures how two variables move together:
+**Definition 2.9.** The *covariance* of $X$ and $Y$ is
 
 $$
 \mathrm{Cov}(X,Y)=E\big[(X-E[X])(Y-E[Y])\big]=E[XY]-E[X]\,E[Y].
 $$
 
-It is positive when $X$ and $Y$ tend to be above their means at the same time. Note that $\mathrm{Cov}(X,X)=\mathrm{Var}(X)$.
+It is positive when $X$ and $Y$ tend to lie on the same side of their means. Note that $\mathrm{Cov}(X,X)=\mathrm{Var}(X)$.
 
-Key rules:
+**Proposition 2.10.** For constants $a$, $b$:
+1. $\mathrm{Var}(aX+b)=a^2\,\mathrm{Var}(X)$. A shift does not change the spread, and scaling by $a$ multiplies squared deviations by $a^2$.
+2. $\mathrm{Var}(X+Y)=\mathrm{Var}(X)+\mathrm{Var}(Y)+2\,\mathrm{Cov}(X,Y)$.
 
-- **Linearity**: $E[aX+bY]=aE[X]+bE[Y]$ always, with no independence needed.
-- **Shift and scale**: $\mathrm{Var}(aX+b)=a^2\,\mathrm{Var}(X)$. Shifting moves the distribution without spreading it; scaling by $a$ scales distances by $\lvert a\rvert$ and squared distances by $a^2$.
-- **Sum**: $\mathrm{Var}(X+Y)=\mathrm{Var}(X)+\mathrm{Var}(Y)+2\,\mathrm{Cov}(X,Y)$. Variances add when the variables are uncorrelated, in particular when they are independent.
+In particular, variances add when $X$ and $Y$ are uncorrelated, for instance when they are independent.
 
-**Indicator trick.** To count something, write the count as $X=\sum_i I_i$, where $I_i$ is 1 if the $i$-th thing happens and 0 otherwise. Then $E[I_i]=P(\text{thing } i \text{ happens})$, and linearity gives $E[X]=\sum_i P(\text{thing } i\text{ happens})$, ignoring any dependence between the events.
+## 2.4 The indicator method
 
-Example: for a random permutation of $n$ items, item $i$ stays in place with probability $\frac1n$, so the expected number of fixed points is $n\cdot\frac1n=1$.
+**Definition 2.11.** The *indicator* of an event $A$ is the random variable $I_A$ equal to $1$ on $A$ and $0$ otherwise. Its mean is $E[I_A]=P(A)$.
+
+**Method.** To compute the expected value of a count:
+1. Write the count as a sum of indicators, $X=\sum_i I_{A_i}$.
+2. Apply linearity: $E[X]=\sum_i P(A_i)$.
+
+The events $A_i$ may be dependent; linearity holds regardless.
+
+**Example 2.12 (fixed points of a random permutation).** Let $\pi$ be a uniformly random permutation of $\{1,\dots,n\}$, and let $A_i=\{\pi(i)=i\}$. Then $P(A_i)=\tfrac1n$. The expected number of fixed points is therefore $n\cdot\tfrac1n=1$, for every $n$.
 
 ```quiz
 type: numeric

@@ -4,21 +4,43 @@ subject: algorithms
 order: 3
 title: "Divide and conquer"
 minutes: 25
-summary: "Merge sort, counting inversions, Karatsuba, linear-time selection: divide, solve, combine, and read off the recurrence."
+summary: "The divide-and-conquer pattern and its recurrences: merge sort, counting inversions, Karatsuba multiplication, Strassen's algorithm, closest pair, and linear-time selection."
 ---
 
-## The pattern
+## 3.1 The divide-and-conquer paradigm
 
-Divide into smaller instances, solve recursively, combine. The running time is a recurrence $T(n)=aT(n/b)+f(n)$ where $f(n)$ is the divide plus combine cost. The hard part of a design is making the combine step cheap.
+A *divide-and-conquer* algorithm divides an instance into smaller instances of the same problem, solves them recursively, and combines their solutions. Its running time satisfies a recurrence
 
-- **Merge sort**: $2T(n/2)+n=\Theta(n\log n)$.
-- **Counting inversions**: piggy-back on merge sort. While merging two sorted halves, each time an element from the right half is output before the remaining $r$ elements of the left half, add $r$ inversions. $\Theta(n\log n)$.
-- **Karatsuba**: multiply $n$-digit numbers with 3 recursive multiplications of half-size numbers instead of 4.
-  - Split $x=a\cdot10^{n/2}+b$ and $y=c\cdot10^{n/2}+d$. Then $xy=ac\cdot10^{n}+(ad+bc)\cdot10^{n/2}+bd$.
-  - The middle term needs no new product of its own: $ad+bc=(a+b)(c+d)-ac-bd$.
-  - So three products suffice, $ac$, $bd$ and $(a+b)(c+d)$, giving $T(n)=3T(n/2)+O(n)=\Theta(n^{\log_2 3})\approx n^{1.585}$.
-- **Strassen**: 7 multiplications of half-size matrices: $T(n)=7T(n/2)+n^2=\Theta(n^{\log_2 7})\approx n^{2.81}$.
-- **Closest pair** of points in the plane: split by $x$, recurse, then check a strip, $O(n\log n)$.
+$$
+T(n)=aT(n/b)+f(n),
+$$
+
+where $f(n)$ is the cost of dividing and combining (Section 1.3). The central design problem is usually to make the combine step inexpensive.
+
+## 3.2 Standard examples
+
+**Merge sort.** $T(n)=2T(n/2)+n=\Theta(n\log n)$.
+
+**Counting inversions.** An *inversion* is a pair $i<j$ with $A[i]>A[j]$. The count is obtained as a by-product of merge sort. While two sorted halves are merged, whenever an element of the right half is output ahead of the $r$ elements remaining in the left half, it forms an inversion with each of them, so $r$ is added to the count. The running time is $\Theta(n\log n)$.
+
+**Karatsuba multiplication.** Two $n$-digit numbers can be multiplied with three recursive multiplications of half-length numbers instead of four.
+- Write $x=a\cdot10^{n/2}+b$ and $y=c\cdot10^{n/2}+d$. Then
+
+  $$
+  xy=ac\cdot10^{n}+(ad+bc)\cdot10^{n/2}+bd.
+  $$
+
+- The middle coefficient requires no product of its own, since
+
+  $$
+  ad+bc=(a+b)(c+d)-ac-bd.
+  $$
+
+- Three products therefore suffice: $ac$, $bd$ and $(a+b)(c+d)$. This gives $T(n)=3T(n/2)+O(n)=\Theta(n^{\log_2 3})\approx n^{1.585}$.
+
+**Strassen's algorithm.** Two $n\times n$ matrices are multiplied using seven products of half-size matrices instead of eight: $T(n)=7T(n/2)+O(n^2)=\Theta(n^{\log_2 7})\approx n^{2.81}$.
+
+**Closest pair of points.** Split the points in the plane by $x$-coordinate, recurse on each half, then examine a narrow strip around the dividing line. Only a constant number of neighbours per strip point need checking, so the total time is $O(n\log n)$.
 
 ```quiz
 type: mcq
@@ -52,20 +74,30 @@ diff: 1
 tag: strassen
 ```
 
-## Selection in linear time
+## 3.3 Selection in linear time
 
-The $k$-th smallest element can be found in $O(n)$ worst case. **Quickselect** picks a pivot, partitions, and recurses on one side: expected $O(n)$, worst case $O(n^2)$. **Median of medians** guarantees a good pivot:
-1. Split the input into groups of 5 and find each group's median.
-2. Recursively find the median $m$ of those $n/5$ medians, at cost $T(n/5)$.
-3. Use $m$ as the pivot.
+**Problem 3.1.** Given $n$ elements and an integer $k$, find the $k$-th smallest.
 
-Half of the group medians are at most $m$, and each of those has two more elements of its group below it. So at least $3\cdot\tfrac{n}{10}=\tfrac{3n}{10}$ elements are at most $m$, and symmetrically at least $\tfrac{3n}{10}$ are at least $m$. The side we recurse into therefore has at most $\tfrac{7n}{10}$ elements:
+**Quickselect** chooses a pivot, partitions the input around it, and recurses on the side containing the $k$-th element. With a random pivot the expected time is $O(n)$, but the worst case is $O(n^2)$.
+
+**Algorithm 3.2 (median of medians).** This algorithm guarantees a good pivot.
+1. Divide the input into groups of 5 and find the median of each group.
+2. Recursively find the median $m$ of these $n/5$ medians, at cost $T(n/5)$.
+3. Partition around $m$ and recurse on the appropriate side.
+
+**Lemma 3.3.** At least $\tfrac{3n}{10}$ elements are at most $m$, and at least $\tfrac{3n}{10}$ are at least $m$.
+
+*Proof.* Half of the $n/5$ group medians are at most $m$. Each of these medians has two further elements of its group below it, so at least $3\cdot\tfrac{n}{10}=\tfrac{3n}{10}$ elements are at most $m$. The other bound is symmetric. $\square$
+
+**Theorem 3.4.** Median of medians runs in $O(n)$ time in the worst case.
+
+*Proof.* By Lemma 3.3 the recursive call in step 3 is on at most $\tfrac{7n}{10}$ elements, so
 
 $$
 T(n)\le T(n/5)+T(7n/10)+cn.
 $$
 
-Since $\tfrac15+\tfrac7{10}=\tfrac9{10}<1$, the work per level of the recursion tree shrinks by a factor $\tfrac9{10}$. The total is a geometric series dominated by the top level, so $T(n)=O(n)$.
+Since $\tfrac15+\tfrac7{10}=\tfrac9{10}<1$, the total work on each level of the recursion tree is at most $\tfrac9{10}$ of the work on the level above. The total is a geometric series dominated by its first term, so $T(n)=O(n)$. $\square$
 
 ```quiz
 type: mcq

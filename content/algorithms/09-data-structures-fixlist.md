@@ -4,12 +4,18 @@ subject: algorithms
 order: 9
 title: "Data structures fix-list: amortized cost, trees, hashing, heaps, sorting bounds"
 minutes: 40
-summary: "The data-structure facts you slipped on, plus the rest of the syllabus in one place."
+summary: "Amortized analysis, balanced search trees, hashing, heaps, the comparison-sorting lower bound and union–find."
 ---
 
-## Amortized analysis
+## 9.1 Amortized analysis
 
-Amortized cost is the average cost per operation over a worst-case *sequence*. **Dynamic array**: doubling when full. Copies cost $1+2+4+\dots+n/2<n$, so $n$ appends cost $O(n)$ total, amortized $O(1)$ each. Growing by a constant $c$ instead copies about $n^2/(2c)$ elements in total, so each append costs $\Theta(n)$ amortized. Potential method: $\Phi=2\cdot\text{size}-\text{capacity}$ gives amortized cost 3 per append.
+**Definition 9.1.** The *amortized cost* of an operation is the total cost of a worst-case sequence of operations divided by the number of operations.
+
+**Example 9.2 (dynamic array).** An array that doubles its capacity when full copies $1+2+4+\dots+n/2<n$ elements over $n$ appends. The total cost is $O(n)$, so each append costs $O(1)$ amortized.
+
+**Remark.** If the capacity instead grows by a constant $c$, about $n^2/(2c)$ elements are copied in total, and the amortized cost per append is $\Theta(n)$.
+
+**Potential method.** With the potential $\Phi=2\cdot\text{size}-\text{capacity}$, the amortized cost (actual cost plus change in $\Phi$) of every append is at most $3$.
 
 ```quiz
 type: mcq
@@ -23,9 +29,21 @@ diff: 2
 tag: amortized
 ```
 
-## Balanced trees
+## 9.2 Balanced search trees
 
-**AVL**: balance factor of every node in $\{-1,0,1\}$. The minimum node count satisfies $N(h)=N(h-1)+N(h-2)+1$ (Fibonacci-like), so $N(h)\ge\varphi^h$ and height $\le1.44\log_2 n$. *Insertion needs at most one rebalancing (a single or a double rotation); deletion can need $O(\log n)$ rotations along the path to the root.* **Red-black**: height $\le2\log_2(n+1)$; at most 2 rotations on insertion and 3 on deletion; fewer rotations than AVL but a looser balance. **$B$-tree** of minimum degree $t$: height $O(\log_t n)$, nodes sized to a disk page. **Splay trees**: amortized $O(\log n)$ with no balance info. **Skip lists**: expected $O(\log n)$ by randomisation.
+**AVL trees.** The *balance factor* of every node (height of the left subtree minus height of the right) lies in $\{-1,0,1\}$.
+- The minimum number of nodes $N(h)$ in an AVL tree of height $h$ satisfies $N(h)=N(h-1)+N(h-2)+1$, a Fibonacci-like recurrence. Hence $N(h)\ge\varphi^h$, where $\varphi$ is the golden ratio, and the height is at most about $1.44\log_2 n$.
+- Insertion requires at most one rebalancing, a single or double rotation.
+- Deletion may require $O(\log n)$ rotations along the path to the root.
+
+**Red–black trees.**
+- Height at most $2\log_2(n+1)$.
+- At most $2$ rotations per insertion and $3$ per deletion: fewer rotations than AVL trees, at the price of looser balance.
+
+**Other structures.**
+- A *B-tree* of minimum degree $t$ has height $O(\log_t n)$; its nodes are sized to a disk page.
+- *Splay trees* achieve $O(\log n)$ amortized cost per operation without storing balance information.
+- *Skip lists* achieve $O(\log n)$ expected cost per operation through randomisation.
 
 ```quiz
 type: mcq
@@ -50,9 +68,15 @@ diff: 3
 tag: avl
 ```
 
-## Hashing
+## 9.3 Hashing
 
-With **chaining** and load factor $\alpha=n/m$, under simple uniform hashing the *expected* cost of an unsuccessful search is $\Theta(1+\alpha)$ (not $O(m)$; $m$ is only the worst case if everything lands in one chain). **Open addressing** (linear probing, double hashing) stores keys in the table itself; linear probing suffers **primary clustering** (long runs of occupied cells grow and attract more keys). **Deletion** in open addressing must mark a slot as a tombstone, otherwise it would cut the probe sequence of other keys. Resize (double and rehash) when $\alpha$ gets too high; amortized $O(1)$ again.
+**Chaining.** Let $n$ keys be stored in a table of $m$ slots, with *load factor* $\alpha=n/m$. Under simple uniform hashing, the expected cost of an unsuccessful search is $\Theta(1+\alpha)$. The bound $O(n)$ applies only in the worst case, when all keys fall into one chain.
+
+**Open addressing.** Keys are stored in the table itself, and a collision is resolved by probing a sequence of slots (linear probing, double hashing).
+- Linear probing suffers from *primary clustering*: long runs of occupied slots form, and they attract further keys and grow.
+- A deleted key must be replaced by a *tombstone* marker. Emptying the slot would break the probe sequences of other keys that passed through it.
+
+**Resizing.** When $\alpha$ exceeds a threshold, the table is doubled and all keys are rehashed. By the argument of Example 9.2, the amortized cost per insertion remains $O(1)$.
 
 ```quiz
 type: mcq
@@ -76,11 +100,39 @@ diff: 2
 tag: hashing
 ```
 
-## Heaps and sorting
+## 9.4 Heaps
 
-**Heap**: array-based complete binary tree with the heap property; insert and extract-min $O(\log n)$. **Build-heap** by sifting down from the middle to the root costs $\sum_h \frac{n}{2^{h+1}}\cdot h=O(n)$, because most nodes are near the bottom and sift only a short distance. (Inserting $n$ items one by one is $O(n\log n)$.) **Heapsort**: $O(n\log n)$, in place.
+A binary *heap* is a complete binary tree, stored in an array, in which every node's key is at most its children's keys (for a min-heap). Insert and extract-min take $O(\log n)$ time.
 
-**Comparison-sort lower bound**: a decision tree must have at least $n!$ leaves, so height $\ge\log_2 n!\ge\frac n2\log_2\frac n2=\Omega(n\log n)$. In fact $\log_2 n!=\Theta(n\log n)$, not "more than $n\log n$". It is beaten only by non-comparison sorts: **counting sort** $O(n+k)$, **radix sort** $O(d(n+k))$, assuming bounded integer keys. **Union-find** with union by rank and path compression: $O(\alpha(n))$ amortized per operation.
+**Proposition 9.3 (build-heap).** Building a heap by sifting down each node, from the last internal node back to the root, takes $O(n)$ time.
+
+*Proof.* At most $n/2^{h+1}$ nodes have height $h$, and sifting one of them down costs $O(h)$. The total is
+
+$$
+\sum_{h\ge0}\frac{n}{2^{h+1}}\cdot h=O(n).
+$$
+
+Most nodes lie near the bottom of the tree and move only a short distance. $\square$
+
+By contrast, inserting $n$ items one at a time costs $O(n\log n)$. *Heapsort* builds a heap and repeatedly extracts the minimum, sorting in place in $O(n\log n)$ time.
+
+## 9.5 Sorting lower bound and union–find
+
+**Theorem 9.4.** Every comparison-based sorting algorithm makes $\Omega(n\log n)$ comparisons in the worst case.
+
+*Proof.* The algorithm corresponds to a binary decision tree that must distinguish all $n!$ input orders, so it has at least $n!$ leaves. Its height is therefore at least
+
+$$
+\log_2 n!\ \ge\ \frac n2\log_2\frac n2=\Omega(n\log n). \qquad\square
+$$
+
+In fact $\log_2 n!=\Theta(n\log n)$.
+
+**Non-comparison sorts.** The bound applies only to comparison sorts. For integer keys from a bounded range:
+- *counting sort* takes $O(n+k)$ time for keys in $\{0,\dots,k\}$;
+- *radix sort* takes $O(d(n+k))$ time for $d$-digit keys in base $k$.
+
+**Union–find.** With *union by rank* and *path compression*, a sequence of operations costs $O(\alpha(n))$ amortized per operation, where $\alpha$ is the inverse Ackermann function. For all practical $n$, $\alpha(n)\le4$.
 
 ```quiz
 type: mcq

@@ -4,12 +4,12 @@ subject: ml
 order: 10
 title: "Interview drill: ML concepts out loud"
 minutes: 40
-summary: "The questions an interviewer will use to test understanding rather than recall. Answer out loud first."
+summary: "Conceptual review questions on machine learning that test understanding rather than recall, each with a model answer and a rubric."
 ---
 
-## Concept questions
+## 10.1 Conceptual review questions
 
-Aim for 60–90 seconds each: the claim, the reason, one example or formula.
+The questions below are intended for oral practice. Each should be answered aloud in about 60–90 seconds before the model answer is consulted. A complete answer states the claim, gives the reason, and supports it with one example or formula; the rubric lists the points it should cover.
 
 ```quiz
 type: explain

@@ -4,43 +4,51 @@ subject: ml
 order: 2
 title: "Linear regression, MLE, ridge as MAP, lasso"
 minutes: 30
-summary: "Least squares from the Gaussian likelihood, the normal equations, and why ridge is exactly MAP with a Gaussian prior (you left this blank)."
+summary: "Linear regression as maximum likelihood under Gaussian noise, the normal equations and their geometry, ridge regression as MAP estimation with a Gaussian prior, and the lasso."
 ---
 
-## Least squares and maximum likelihood
+## 2.1 The linear model and least squares
 
-**Model.** Each example has a feature vector $x_i\in\mathbb R^d$ and a target $y_i\in\mathbb R$:
+**Model.** Each example has a feature vector $x_i\in\mathbb R^d$ and a response $y_i\in\mathbb R$, with
 
 $$
 y_i=w^\top x_i+\varepsilon_i,\qquad \varepsilon_i\sim N(0,\sigma^2)\ \text{independent}.
 $$
 
-(Include a constant feature 1 in $x_i$ if you want an intercept.)
+An intercept is included by adding a constant feature equal to $1$.
 
-**Matrix notation.** Stack the examples:
-- $X\in\mathbb R^{n\times d}$ is the *design matrix*, whose $i$-th row is $x_i^\top$;
-- $y\in\mathbb R^n$ is the vector of targets;
+**Matrix notation.**
+- The *design matrix* $X\in\mathbb R^{n\times d}$ has $i$-th row $x_i^\top$.
+- $y\in\mathbb R^n$ is the response vector.
 - $\|v\|^2=\sum_j v_j^2$ is the squared Euclidean norm.
 
-Then the predictions are $Xw$, and $y-Xw$ is the vector of residuals.
+The fitted values are $Xw$, and the residual vector is $y-Xw$.
 
-**Likelihood.** Writing $N(y_i;\,m,\sigma^2)$ for the normal density with mean $m$ and variance $\sigma^2$ evaluated at $y_i$, the likelihood is $L(w)=\prod_{i=1}^n N(y_i;\,w^\top x_i,\sigma^2)$. Each factor is $\frac{1}{\sigma\sqrt{2\pi}}\exp\!\big(-(y_i-w^\top x_i)^2/(2\sigma^2)\big)$, so taking minus the log turns the product into a sum:
+**Proposition 2.1 (least squares is maximum likelihood).** Write $N(y_i;\,m,\sigma^2)$ for the normal density with mean $m$ and variance $\sigma^2$, evaluated at $y_i$. The likelihood is $L(w)=\prod_{i=1}^n N(y_i;\,w^\top x_i,\sigma^2)$, and
 
 $$
 -\log L(w)=\frac1{2\sigma^2}\sum_{i=1}^n(y_i-w^\top x_i)^2+\text{const}=\frac1{2\sigma^2}\|y-Xw\|^2+\text{const}.
 $$
 
-**Maximum likelihood = least squares.**
+Maximising the likelihood is therefore equivalent to minimising the residual sum of squares.
 
-**Solving.** The gradient of $\|y-Xw\|^2$ is $-2X^\top(y-Xw)$. Setting it to zero gives the **normal equations** $X^\top Xw=X^\top y$, hence
+**Theorem 2.2 (normal equations).** The gradient of $\|y-Xw\|^2$ is $-2X^\top(y-Xw)$. Its minimisers satisfy
 
 $$
-\hat w=(X^\top X)^{-1}X^\top y\quad\text{when }X^\top X\text{ is invertible.}
+X^\top X\,\hat w=X^\top y,
 $$
 
-**Geometry.** $X\hat w$ is the orthogonal projection of $y$ onto the column space of $X$ (the closest point you can reach with a linear combination of the features). So the residual $y-X\hat w$ is orthogonal to every column; that is exactly what $X^\top(y-X\hat w)=0$ says.
+so that $\hat w=(X^\top X)^{-1}X^\top y$ when $X^\top X$ is invertible.
 
-For one feature plus an intercept, the slope is $\hat w=S_{xy}/S_{xx}$ with $S_{xy}=\sum_i(x_i-\bar x)(y_i-\bar y)$ and $S_{xx}=\sum_i(x_i-\bar x)^2$: the sample covariance over the sample variance.
+**Geometric interpretation.** $X\hat w$ is the orthogonal projection of $y$ onto the column space of $X$: the closest point to $y$ among all linear combinations of the features. The normal equations $X^\top(y-X\hat w)=0$ state that the residual is orthogonal to every column of $X$.
+
+**Simple regression.** With one feature and an intercept, the slope is $\hat w=S_{xy}/S_{xx}$, where
+
+$$
+S_{xy}=\sum_i(x_i-\bar x)(y_i-\bar y),\qquad S_{xx}=\sum_i(x_i-\bar x)^2.
+$$
+
+That is, the sample covariance divided by the sample variance.
 
 ```quiz
 type: numeric
@@ -73,29 +81,42 @@ diff: 1
 tag: mle
 ```
 
-## Ridge regression is MAP
+## 2.2 Ridge regression
 
-**Ridge** adds a penalty on the size of the weights:
+**Definition 2.3.** For $\lambda>0$, *ridge regression* solves
 
 $$
-\min_w\ \|y-Xw\|^2+\lambda\|w\|^2,\qquad \hat w_{\text{ridge}}=(X^\top X+\lambda I)^{-1}X^\top y,\quad\lambda>0.
+\min_w\ \|y-Xw\|^2+\lambda\|w\|^2,\qquad\text{with solution}\qquad \hat w_{\text{ridge}}=(X^\top X+\lambda I)^{-1}X^\top y.
 $$
 
-- The matrix $X^\top X+\lambda I$ is always invertible and better conditioned than $X^\top X$. This helps when features are nearly collinear or $d>n$.
-- The solution shrinks the weights towards zero.
-- $\lambda$ sets the trade-off: $\lambda=0$ is ordinary least squares, and $\lambda\to\infty$ forces $w\to0$.
+**Properties.**
+- The matrix $X^\top X+\lambda I$ is always invertible and better conditioned than $X^\top X$. This is useful under near-collinearity or when $d>n$.
+- The estimate is shrunk towards zero.
+- $\lambda=0$ recovers least squares, and $\lambda\to\infty$ forces $\hat w\to 0$.
 
-**Derivation as MAP.** Maximum a posteriori (MAP) estimation picks the $w$ with the highest posterior density, $p(w\mid\text{data})\propto p(\text{data}\mid w)\,p(w)$. Put a Gaussian prior $w\sim N(0,\tau^2I)$, which says "weights are probably small". Its log-density is $-\|w\|^2/(2\tau^2)$ plus a constant. Adding the negative log-likelihood from above:
+**Theorem 2.4 (ridge regression is MAP estimation).** Under the model of Section 2.1, with prior $w\sim N(0,\tau^2I)$, the maximum a posteriori estimate equals the ridge estimate with
+
+$$
+\lambda=\frac{\sigma^2}{\tau^2}.
+$$
+
+*Proof.* The posterior satisfies $p(w\mid\text{data})\propto p(\text{data}\mid w)\,p(w)$. The negative log-prior is $\|w\|^2/(2\tau^2)$ plus a constant, so
 
 $$
 -\log p(w\mid\text{data})=\frac{1}{2\sigma^2}\|y-Xw\|^2+\frac1{2\tau^2}\|w\|^2+\text{const}.
 $$
 
-Multiply by $2\sigma^2$ (which does not move the minimiser): this is the ridge objective with $\lambda=\sigma^2/\tau^2$.
-- A tight prior (small $\tau$) or noisy data (large $\sigma$) means strong regularisation.
-- MLE is the special case of a flat prior ($\tau\to\infty$).
+Multiplication by $2\sigma^2$ does not change the minimiser and yields the ridge objective with $\lambda=\sigma^2/\tau^2$. $\square$
 
-**Lasso** uses the penalty $\lambda\|w\|_1$, where $\|w\|_1=\sum_j\lvert w_j\rvert$; this corresponds to a Laplace prior. The $L_1$ ball has corners on the coordinate axes, and the optimum often lands on a corner. That gives **sparse** solutions with some weights exactly zero, which does feature selection. Ridge shrinks weights but rarely sets them to zero. Lasso has no closed form and is solved by coordinate descent.
+**Consequences.**
+- A concentrated prior (small $\tau$) or high noise (large $\sigma$) implies strong regularisation.
+- Maximum likelihood corresponds to the flat-prior limit $\tau\to\infty$.
+
+## 2.3 The lasso
+
+**Definition 2.5.** The *lasso* replaces the ridge penalty with $\lambda\|w\|_1$, where $\|w\|_1=\sum_j\lvert w_j\rvert$. It corresponds to MAP estimation under a Laplace prior.
+
+**Sparsity.** The $L_1$ ball has corners on the coordinate axes, and the constrained optimum frequently lies at a corner. Lasso solutions are therefore *sparse*: some coefficients are exactly zero, so the method performs variable selection. Ridge regression shrinks coefficients but rarely sets them to zero. The lasso has no closed-form solution and is usually computed by coordinate descent.
 
 ```quiz
 type: fill

@@ -4,15 +4,25 @@ subject: algorithms
 order: 5
 title: "Graph algorithms, network flow and matching"
 minutes: 35
-summary: "Traversals and shortest paths, then max-flow min-cut, bipartite matching, Hall's theorem and König's theorem."
+summary: "Graph traversal and shortest-path algorithms, the max-flow min-cut theorem and Ford–Fulkerson, bipartite matching, Hall's theorem and König's theorem."
 ---
 
-## Traversals and shortest paths
+## 5.1 Traversal and shortest paths
 
-- **BFS**: shortest paths in unweighted graphs, $O(n+m)$. **DFS** and edge classification give topological order of a DAG and strongly connected components, $O(n+m)$.
-- **Dijkstra**: non-negative weights, $O((n+m)\log n)$ with a heap.
-- **Bellman–Ford**: negative edges allowed, $O(nm)$; if the $n$-th relaxation round still improves a distance, there is a negative cycle reachable from the source. It is a DP over the number of edges used.
-- **Floyd–Warshall**: all pairs, $O(n^3)$, DP over the set of allowed intermediate vertices.
+Throughout, a graph has $n$ vertices and $m$ edges.
+
+| Algorithm | Problem | Conditions | Time |
+| --- | --- | --- | --- |
+| Breadth-first search | Single-source shortest paths | Unweighted | $O(n+m)$ |
+| Depth-first search | Topological order, strongly connected components | Directed | $O(n+m)$ |
+| Dijkstra | Single-source shortest paths | Non-negative weights | $O((n+m)\log n)$ with a heap |
+| Bellman–Ford | Single-source shortest paths | Negative weights allowed | $O(nm)$ |
+| Floyd–Warshall | All-pairs shortest paths | No negative cycles | $O(n^3)$ |
+
+**Remarks.**
+- Bellman–Ford is a dynamic programme over the number of edges a path may use. Shortest paths use at most $n-1$ edges, so $n-1$ rounds of relaxation suffice. If an $n$-th round still improves some distance, a negative cycle is reachable from the source.
+- Floyd–Warshall is a dynamic programme over the set of vertices permitted as intermediate points.
+- Depth-first search classifies edges (tree, back, forward, cross). A directed graph is acyclic exactly when there are no back edges, and the reverse order of finishing times is a topological order.
 
 ```quiz
 type: mcq
@@ -38,31 +48,45 @@ diff: 1
 tag: shortest-paths
 ```
 
-## Maximum flow and minimum cut
+## 5.2 Flow networks and cuts
 
-**Flow networks.** A flow network is a directed graph with a capacity $c(e)\ge0$ on each edge, a source $s$ and a sink $t$. A **flow** assigns each edge an amount $f(e)$ with:
-- $0\le f(e)\le c(e)$ (capacity);
-- flow in equals flow out at every vertex other than $s$ and $t$ (conservation).
+**Definition 5.1.** A *flow network* is a directed graph with a capacity $c(e)\ge0$ on each edge, a *source* $s$ and a *sink* $t$. A *flow* assigns each edge an amount $f(e)$ subject to:
+- the *capacity constraint* $0\le f(e)\le c(e)$;
+- *conservation*: at every vertex other than $s$ and $t$, flow in equals flow out.
 
-The **value** $\lvert f\rvert$ of a flow is the net amount leaving $s$.
+The *value* $\lvert f\rvert$ of the flow is the net amount leaving $s$.
 
-**Cuts.** An $s$–$t$ **cut** $(S,\,V\setminus S)$ splits the vertices into a set $S$ containing $s$ and the rest, which contains $t$. Its capacity is the total capacity of the edges going from $S$ to $V\setminus S$. Every unit of flow must cross every cut, so **any flow value is at most any cut capacity**.
+**Definition 5.2.** An *$s$–$t$ cut* $(S,\,V\setminus S)$ partitions the vertices into a set $S$ containing $s$ and its complement containing $t$. Its *capacity* is the total capacity of the edges directed from $S$ to $V\setminus S$.
 
-**Residual graph.** This records how the current flow could still change. For each edge $u\to v$ with flow $f$ and capacity $c$:
-- a forward edge $u\to v$ with residual capacity $c-f$: room to push more;
-- a backward edge $v\to u$ with capacity $f$: we may cancel flow already sent.
+**Lemma 5.3 (weak duality).** The value of every flow is at most the capacity of every $s$–$t$ cut.
 
-Backward edges let the algorithm undo earlier bad choices.
+*Proof sketch.* Every unit of flow travels from $s$ to $t$ and must therefore cross every cut from the $s$ side to the $t$ side. $\square$
 
-**Ford–Fulkerson.** Repeatedly find an $s$–$t$ path in the residual graph (an *augmenting path*) and push as much flow along it as its smallest residual capacity allows.
-- With integer capacities each augmentation adds at least 1, so it takes at most $\lvert f^*\rvert$ rounds, $O(m\,\lvert f^*\rvert)$ in total, where $f^*$ is a maximum flow. That is pseudo-polynomial.
-- **Edmonds–Karp** always picks a shortest augmenting path (by BFS) and runs in $O(nm^2)$.
+## 5.3 The Ford–Fulkerson method
 
-**Max-flow min-cut theorem.** The value of a maximum flow equals the capacity of a minimum $s$–$t$ cut. When no augmenting path remains, let $S$ be the vertices reachable from $s$ in the residual graph. Every edge leaving $S$ is full and every edge entering $S$ is empty, so the flow value equals the capacity of $(S,\,V\setminus S)$. By the inequality above, that flow is maximum and that cut is minimum.
+**Definition 5.4.** The *residual graph* of a flow records how the flow could still change. Each edge $u\to v$ with flow $f$ and capacity $c$ contributes:
+- a *forward* edge $u\to v$ with residual capacity $c-f$, the room to send more;
+- a *backward* edge $v\to u$ with residual capacity $f$, the amount of existing flow that may be cancelled.
 
-**Integrality.** If all capacities are integers, there is a maximum flow in which every edge carries an integer amount.
+Backward edges allow the algorithm to undo earlier choices.
 
-Example: edges $s\to a\,(3)$, $s\to b\,(2)$, $a\to b\,(1)$, $a\to t\,(2)$, $b\to t\,(3)$. The cut $\{s\}$ has capacity 5, and a flow of value 5 exists, so the maximum flow is 5.
+**Algorithm 5.5 (Ford–Fulkerson).** While the residual graph contains an $s$–$t$ path (an *augmenting path*), send along it as much flow as its smallest residual capacity allows.
+
+**Running time.**
+- With integer capacities each augmentation increases the flow value by at least $1$. There are at most $\lvert f^*\rvert$ augmentations, where $f^*$ is a maximum flow, for $O(m\,\lvert f^*\rvert)$ time in total. This bound is pseudo-polynomial.
+- The *Edmonds–Karp* rule, which always augments along a shortest path found by breadth-first search, runs in $O(nm^2)$ time.
+
+**Theorem 5.6 (max-flow min-cut).** The maximum value of an $s$–$t$ flow equals the minimum capacity of an $s$–$t$ cut.
+
+*Proof.* Run Ford–Fulkerson until no augmenting path remains, and let $S$ be the set of vertices reachable from $s$ in the residual graph; $t\notin S$.
+- Every edge leaving $S$ is saturated, since otherwise its forward residual edge would extend $S$.
+- Every edge entering $S$ carries zero flow, since otherwise its backward residual edge would extend $S$.
+
+The flow value therefore equals the capacity of $(S,\,V\setminus S)$. By Lemma 5.3, this flow is maximum and this cut is minimum. $\square$
+
+**Theorem 5.7 (integrality).** If all capacities are integers, some maximum flow assigns an integer amount to every edge. (Ford–Fulkerson produces one.)
+
+**Example 5.8.** Take edges $s\to a\,(3)$, $s\to b\,(2)$, $a\to b\,(1)$, $a\to t\,(2)$ and $b\to t\,(3)$. The cut $S=\{s\}$ has capacity $5$, and a flow of value $5$ exists, so the maximum flow is $5$.
 
 ```quiz
 type: numeric
@@ -94,21 +118,25 @@ diff: 3
 tag: max-flow
 ```
 
-## Bipartite matching
+## 5.4 Bipartite matching
 
-A **matching** is a set of edges no two of which share a vertex. In a bipartite graph with sides $L$ and $R$, a maximum matching reduces to max-flow:
-- add an edge from the source to each vertex of $L$;
-- direct each $L$–$R$ edge from $L$ to $R$;
-- add an edge from each vertex of $R$ to the sink;
-- give every edge capacity 1.
+**Definition 5.9.** A *matching* is a set of edges no two of which share a vertex.
 
-An integral flow sends at most one unit through each vertex, so the middle edges carrying flow form a matching, and vice versa.
+**Reduction to maximum flow.** For a bipartite graph with sides $L$ and $R$:
+- add an edge from a new source to each vertex of $L$;
+- direct each edge between $L$ and $R$ from $L$ to $R$;
+- add an edge from each vertex of $R$ to a new sink;
+- give every edge capacity $1$.
 
-**Hall's theorem.** Write $N(S)$ for the set of neighbours of $S$. A bipartite graph has a matching that covers every vertex of $L$ iff $\lvert N(S)\rvert\ge\lvert S\rvert$ for every $S\subseteq L$.
-- Necessity is obvious: $S$ cannot be matched into fewer than $\lvert S\rvert$ partners.
-- Sufficiency follows from max-flow min-cut.
+By Theorem 5.7 there is an integral maximum flow. It sends at most one unit through each vertex, so the middle edges carrying flow form a matching; conversely every matching yields a flow of the same value. A maximum flow therefore gives a maximum matching.
 
-**König's theorem.** A **vertex cover** is a set of vertices touching every edge. In a bipartite graph, the size of a maximum matching equals the size of a minimum vertex cover.
+**Theorem 5.10 (Hall).** Write $N(S)$ for the set of neighbours of $S\subseteq L$. A bipartite graph has a matching covering every vertex of $L$ if and only if $\lvert N(S)\rvert\ge\lvert S\rvert$ for every $S\subseteq L$.
+
+Necessity is immediate, since the vertices of $S$ cannot be matched to fewer than $\lvert S\rvert$ partners. Sufficiency follows from the max-flow min-cut theorem.
+
+**Definition 5.11.** A *vertex cover* is a set of vertices that touches every edge.
+
+**Theorem 5.12 (König).** In a bipartite graph, the size of a maximum matching equals the size of a minimum vertex cover.
 
 ```quiz
 type: mcq

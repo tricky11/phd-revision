@@ -4,34 +4,51 @@ subject: algorithms
 order: 6
 title: "Randomized and streaming algorithms"
 minutes: 30
-summary: "Las Vegas versus Monte Carlo, randomized quicksort, Karger's min cut, then reservoir sampling, Misra-Gries and Count-Min."
+summary: "Las Vegas and Monte Carlo algorithms, the analysis of randomized quicksort, Karger's minimum-cut algorithm, and streaming algorithms: reservoir sampling, Misra–Gries, Count-Min and distinct-element estimation."
 ---
 
-## Randomized algorithms
+## 6.1 Las Vegas and Monte Carlo algorithms
 
-A **Las Vegas** algorithm always returns a correct answer and its running time is random (randomized quicksort). A **Monte Carlo** algorithm runs in bounded time but may return a wrong answer with small probability (Karger's min cut); repeating independently drives the error down exponentially.
+**Definition 6.1.**
+- A *Las Vegas* algorithm always returns a correct answer; its running time is random. Randomized quicksort is an example.
+- A *Monte Carlo* algorithm runs within a fixed time bound but may return an incorrect answer with small probability. Karger's minimum-cut algorithm is an example.
 
-**Randomized quicksort.** Let $z_1<z_2<\dots<z_n$ be the elements in sorted order, so $z_i$ is the element of rank $i$.
+For a Monte Carlo algorithm with one-sided error, independent repetition reduces the failure probability exponentially in the number of repetitions.
 
-**When are two elements compared?** Consider the block $z_i,z_{i+1},\dots,z_j$, which has $j-i+1$ elements.
-- As long as no pivot has been chosen from this block, all of it stays together in one subarray.
-- The first pivot chosen from the block decides the matter. If it is $z_i$ or $z_j$, the two are compared (every element is compared with the pivot).
-- If it is any element strictly between them, they are sent to different sides and never compared.
-- Each element of the block is equally likely to be that first pivot, so
+## 6.2 Randomized quicksort
 
-  $$
-  P(z_i\text{ and }z_j\text{ are compared})=\frac{2}{j-i+1}.
-  $$
+Randomized quicksort chooses each pivot uniformly at random from the current subarray. Let $z_1<z_2<\dots<z_n$ denote the elements in sorted order, so that $z_i$ has rank $i$.
 
-**Counting.** Let $I_{ij}$ indicate that $z_i$ and $z_j$ are compared. By linearity of expectation,
+**Lemma 6.2.** For $i<j$,
 
 $$
-E[\text{comparisons}]=\sum_{i<j}\frac{2}{j-i+1}\le 2n\,H_n\approx2n\ln n\approx1.39\,n\log_2n,
+P(z_i\text{ and }z_j\text{ are compared})=\frac{2}{j-i+1}.
 $$
 
-where $H_n=1+\tfrac12+\dots+\tfrac1n\approx\ln n$ is the $n$-th harmonic number. This is the indicator-variable method again.
+*Proof.* Consider the block $z_i,z_{i+1},\dots,z_j$ of $j-i+1$ elements.
+- Until a pivot is chosen from this block, the whole block remains within one subarray.
+- If the first pivot chosen from the block is $z_i$ or $z_j$, the two elements are compared, since every element is compared with the pivot.
+- If it is any element strictly between them, they are sent to different subarrays and are never compared.
 
-**Karger's contraction**: repeatedly contract a uniformly random edge until two super-vertices remain; the surviving edges form a cut. One run returns a fixed minimum cut with probability at least $\frac{2}{n(n-1)}$; running $\binom n2\ln n$ times independently fails with probability at most $1/n$.
+Each element of the block is equally likely to be the first pivot chosen from it, so the probability is $2/(j-i+1)$. $\square$
+
+**Theorem 6.3.** The expected number of comparisons made by randomized quicksort is at most $2nH_n\approx 1.39\,n\log_2 n$, where $H_n=1+\tfrac12+\dots+\tfrac1n\approx\ln n$ is the $n$-th harmonic number.
+
+*Proof.* Let $I_{ij}$ indicate that $z_i$ and $z_j$ are compared. The number of comparisons is $\sum_{i<j}I_{ij}$. By linearity of expectation and Lemma 6.2,
+
+$$
+E[\text{comparisons}]=\sum_{i<j}\frac{2}{j-i+1}\le 2n\,H_n\approx2n\ln n. \qquad\square
+$$
+
+The proof is an instance of the *indicator-variable method*: express a count as a sum of indicators and apply linearity of expectation, which requires no independence.
+
+## 6.3 Karger's minimum-cut algorithm
+
+**Algorithm 6.4 (Karger's contraction).** Repeatedly choose an edge uniformly at random and contract it, merging its endpoints into a single vertex and discarding self-loops. Stop when two vertices remain; the edges between them form a cut.
+
+**Theorem 6.5.**
+- A single run returns a given minimum cut with probability at least $\dfrac{2}{n(n-1)}$.
+- Consequently, $\binom n2\ln n$ independent runs all fail with probability at most $1/n$.
 
 ```quiz
 type: mcq
@@ -64,17 +81,45 @@ diff: 1
 tag: karger
 ```
 
-## Streaming algorithms
+## 6.4 The streaming model
 
-Model: one pass over a huge stream with memory far smaller than the input.
+In the *streaming model*, the input arrives as a sequence of $n$ items that may be read once, in order, using memory far smaller than $n$.
 
-- **Reservoir sampling** (uniform sample of size $k$ from a stream of unknown length): keep the first $k$ items. For item $i>k$, with probability $k/i$ let it replace a uniformly random reservoir item. After $n$ items, each item is in the reservoir with probability exactly $k/n$.
-  - Item $i$ enters with probability $k/i$.
-  - At each later step $j$ it is evicted with probability $\frac kj\cdot\frac1k=\frac1j$.
-  - So it survives with probability $\frac{k}{i}\prod_{j=i+1}^n\frac{j-1}{j}=\frac ki\cdot\frac in=\frac kn$.
-- **Misra–Gries** (heavy hitters): keep $k-1$ counters. On an item with a counter, increment; if free counter exists, start one; otherwise decrement all counters. Any item with frequency $>n/k$ survives, and counts under-estimate by at most $n/k$.
-- **Count-Min sketch**: a $d\times w$ array of counters with $d$ hash functions; on each item increment one counter per row; estimate is the minimum over rows. It never under-estimates, and with $w=\lceil e/\varepsilon\rceil$, $d=\lceil\ln(1/\delta)\rceil$ the over-estimate is at most $\varepsilon n$ with probability $\ge1-\delta$.
-- **Distinct elements**: Flajolet–Martin / HyperLogLog hash items and use the maximum number of leading zeros as a cardinality estimate, using $O(\log\log n)$ bits per register.
+## 6.5 Reservoir sampling
+
+**Algorithm 6.6.** To maintain a uniform random sample of size $k$ from a stream of unknown length:
+- store the first $k$ items in the reservoir;
+- for item $i>k$, with probability $k/i$ replace a uniformly chosen reservoir item by item $i$.
+
+**Theorem 6.7.** After $n$ items, each item is in the reservoir with probability exactly $k/n$.
+
+*Proof.* Consider item $i>k$.
+- It enters the reservoir with probability $k/i$.
+- At each later step $j$ it is evicted with probability $\frac kj\cdot\frac1k=\frac1j$.
+- It therefore survives to the end with probability
+
+  $$
+  \frac{k}{i}\prod_{j=i+1}^n\frac{j-1}{j}=\frac ki\cdot\frac in=\frac kn.
+  $$
+
+For $i\le k$ the same product starting from $j=k+1$ gives $\frac kn$. $\square$
+
+## 6.6 Frequency estimation
+
+**Algorithm 6.8 (Misra–Gries heavy hitters).** Maintain at most $k-1$ counters, each attached to an item.
+- If the arriving item has a counter, increment it.
+- Otherwise, if fewer than $k-1$ counters are in use, start a counter for it at $1$.
+- Otherwise, decrement every counter and discard those that reach zero.
+
+**Guarantee.** Every item with frequency greater than $n/k$ retains a counter at the end, and every count underestimates the true frequency by at most $n/k$.
+
+**Algorithm 6.9 (Count-Min sketch).** Maintain a $d\times w$ array of counters and $d$ hash functions, one per row. For each arriving item, increment one counter in each row, at the position given by that row's hash. The estimate of an item's frequency is the minimum of its $d$ counters.
+
+**Guarantee.** The estimate never underestimates. With $w=\lceil e/\varepsilon\rceil$ and $d=\lceil\ln(1/\delta)\rceil$, it overestimates by at most $\varepsilon n$ with probability at least $1-\delta$.
+
+## 6.7 Distinct elements
+
+The Flajolet–Martin algorithm and its refinement HyperLogLog estimate the number of distinct items. Each item is hashed, and the maximum number of leading zeros observed among the hash values serves as a logarithmic estimate of the cardinality. Each register needs only $O(\log\log n)$ bits.
 
 ```quiz
 type: mcq

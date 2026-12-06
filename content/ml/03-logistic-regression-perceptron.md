@@ -4,42 +4,70 @@ subject: ml
 order: 3
 title: "Logistic regression and the perceptron"
 minutes: 30
-summary: "The model, the likelihood, the gradient, and why it is convex but has no closed form. Includes the correction to your answer."
+summary: "The logistic regression model, its likelihood and gradient, convexity without a closed-form solution, and the perceptron with Novikoff's mistake bound."
 ---
 
-## Logistic regression
+## 3.1 The logistic model
 
-Binary label $y\in\{0,1\}$. Model the probability with the sigmoid of a linear score:
+Consider a binary label $y\in\{0,1\}$ and a feature vector $x\in\mathbb R^d$. A linear score $w^\top x$ can take any real value, whereas a probability lies in $(0,1)$. Logistic regression connects the two through the sigmoid function.
+
+**Definition 3.1.** The *sigmoid* (logistic) function is $\sigma(z)=1/(1+e^{-z})$. The *logistic regression model* is
 
 $$
 p(y=1\mid x)=\sigma(w^\top x)=\frac1{1+e^{-w^\top x}}.
 $$
 
-Useful facts: $\sigma(0)=\tfrac12$, $\sigma(-z)=1-\sigma(z)$, $\sigma'(z)=\sigma(z)(1-\sigma(z))\le\tfrac14$. The **log-odds are linear**: $\log\frac{p}{1-p}=w^\top x$, and the decision boundary $w^\top x=0$ is a hyperplane.
+**Properties of the sigmoid.**
+- $\sigma(0)=\tfrac12$ and $\sigma(-z)=1-\sigma(z)$.
+- $\sigma'(z)=\sigma(z)\big(1-\sigma(z)\big)\le\tfrac14$.
 
-**Why this model.** A linear score $w^\top x$ can be any real number, but a probability must lie in $(0,1)$. The sigmoid squashes the score into that range. Equivalently, we model the *log-odds* as linear, and the log-odds can take any real value.
+**Log-odds form.** Writing $p=p(y=1\mid x)$, the model is equivalent to
 
-**Likelihood.** Let $p_i=\sigma(w^\top x_i)$ be the predicted probability for example $i$. Then $y_i\sim\mathrm{Bernoulli}(p_i)$, so $P(y_i\mid x_i)=p_i^{y_i}(1-p_i)^{1-y_i}$. Taking minus the log of the product over examples gives the **cross-entropy loss**:
+$$
+\log\frac{p}{1-p}=w^\top x.
+$$
+
+The *log-odds* are linear in $x$ and, unlike $p$, range over all real numbers. The decision boundary $\{x: w^\top x=0\}$, where $p=\tfrac12$, is a hyperplane.
+
+## 3.2 Likelihood and the cross-entropy loss
+
+Let $p_i=\sigma(w^\top x_i)$ be the model probability for example $i$. Under the model $y_i\sim\mathrm{Bernoulli}(p_i)$, so
+
+$$
+P(y_i\mid x_i)=p_i^{y_i}(1-p_i)^{1-y_i}.
+$$
+
+**Definition 3.2.** The negative log-likelihood of the sample is the *cross-entropy loss*
 
 $$
 \mathcal L(w)=-\sum_{i=1}^n\big[y_i\log p_i+(1-y_i)\log(1-p_i)\big].
 $$
 
-Each term is $-\log p_i$ when $y_i=1$ and $-\log(1-p_i)$ when $y_i=0$. You pay a lot for being confidently wrong.
+Each term equals $-\log p_i$ when $y_i=1$ and $-\log(1-p_i)$ when $y_i=0$. The loss is therefore large for predictions that are confident and wrong.
 
-**Gradient.** Using $\sigma'(z)=\sigma(z)(1-\sigma(z))$, the derivative of one term with respect to $w$ simplifies to $(p_i-y_i)\,x_i$. Summing over the examples:
+**Proposition 3.3 (gradient).** With $p=\sigma(Xw)$ applied elementwise,
 
 $$
-\nabla\mathcal L(w)=\sum_{i=1}^n(p_i-y_i)\,x_i=X^\top(p-y),\qquad p=\sigma(Xw)\text{ elementwise}.
+\nabla\mathcal L(w)=\sum_{i=1}^n(p_i-y_i)\,x_i=X^\top(p-y).
 $$
 
-That is prediction minus label, times the features, the same form as least squares.
+*Proof.* By the identity $\sigma'(z)=\sigma(z)(1-\sigma(z))$, the derivative of the $i$-th term with respect to $w$ reduces to $(p_i-y_i)\,x_i$. $\square$
 
-**Convexity.** The Hessian is $X^\top SX$ with $S=\mathrm{diag}\big(p_1(1-p_1),\dots,p_n(1-p_n)\big)$, which is positive semi-definite (written $\succeq0$). So $\mathcal L$ is **convex**: every local minimum is global.
+The gradient has the same form as in least squares: the residual (prediction minus label) multiplied by the features.
 
-**No closed form.** Setting the gradient to zero gives equations that are non-linear in $w$, because $w$ sits inside the sigmoid. So we use gradient descent, or Newton's method, which for this problem is called IRLS (iteratively reweighted least squares).
+## 3.3 Convexity and computation
 
-**Separable data.** If the classes are linearly separable, scaling $w$ up always improves the likelihood, so $\|w\|\to\infty$ and the MLE does not exist. Adding an $L_2$ penalty fixes this.
+**Proposition 3.4 (convexity).** The Hessian of $\mathcal L$ is
+
+$$
+\nabla^2\mathcal L(w)=X^\top SX,\qquad S=\mathrm{diag}\big(p_1(1-p_1),\dots,p_n(1-p_n)\big).
+$$
+
+This matrix is positive semi-definite ($\succeq0$), so $\mathcal L$ is convex and every local minimum is a global minimum.
+
+**Absence of a closed form.** The first-order condition $X^\top(p-y)=0$ is non-linear in $w$, since $w$ appears inside the sigmoid. The minimiser is found iteratively, by gradient descent or by Newton's method; in this setting Newton's method is known as *iteratively reweighted least squares* (IRLS).
+
+**Separable data.** If the two classes are linearly separable, scaling $w$ up by a positive factor always increases the likelihood. Consequently $\|w\|\to\infty$ and the maximum likelihood estimate does not exist. An $L_2$ penalty restores a finite minimiser.
 
 ```quiz
 type: numeric
@@ -93,19 +121,29 @@ diff: 3
 tag: logistic
 ```
 
-## The perceptron
+## 3.4 The perceptron
 
-Here labels are $y_i\in\{-1,+1\}$, and the perceptron predicts $\mathrm{sign}(w^\top x)$.
-- **Mistake:** a point is misclassified when $y_i\,w^\top x_i\le0$, meaning the score has the wrong sign.
-- **Update:** on a mistake, set $w\leftarrow w+y_ix_i$. This tilts $w$ towards $x_i$ if it is a positive example and away from it if negative, since $y_i\,w^\top x_i$ grows by $\|x_i\|^2$.
+In this section labels are $y_i\in\{-1,+1\}$, and the classifier predicts $\mathrm{sign}(w^\top x)$.
 
-**Novikoff's theorem.** Suppose:
-- every point has norm $\|x_i\|\le R$;
-- there is a unit vector $w^*$ with $y_i\,{w^*}^\top x_i\ge\gamma>0$ for all $i$ (the data are separable with **margin** $\gamma$).
+**Algorithm 3.5 (perceptron).** Start from $w=0$ and pass repeatedly over the data.
+- A point is *misclassified* when $y_i\,w^\top x_i\le0$, that is, when the score has the wrong sign.
+- On each mistake, update $w\leftarrow w+y_ix_i$.
 
-Then the perceptron makes at most $(R/\gamma)^2$ mistakes. The bound does not depend on the dimension or on the number of examples.
+The update increases $y_i\,w^\top x_i$ by $\|x_i\|^2$. It tilts $w$ towards a misclassified positive example and away from a misclassified negative one.
 
-The perceptron never converges if the data are not separable (XOR is the classic example), and unlike logistic regression it gives no probabilities.
+**Theorem 3.6 (Novikoff).** Suppose that
+- every point satisfies $\|x_i\|\le R$, and
+- the data are separable with *margin* $\gamma>0$: there is a unit vector $w^*$ with $y_i\,{w^*}^\top x_i\ge\gamma$ for all $i$.
+
+Then the perceptron makes at most $(R/\gamma)^2$ mistakes.
+
+The bound is independent of the dimension and of the number of examples.
+
+**Remarks.**
+- On non-separable data the perceptron never converges; the XOR configuration is the standard example.
+- Unlike logistic regression, the perceptron produces no probability estimates.
+
+## Exercises
 
 ```quiz
 type: tf

@@ -4,16 +4,32 @@ subject: algorithms
 order: 8
 title: "Approximation algorithms and linear programming"
 minutes: 35
-summary: "The vertex cover 2-approximation with its proof (you left this blank), set cover, TSP, FPTAS, then LP duality and rounding."
+summary: "Approximation ratios, the 2-approximation for vertex cover with its proof, set cover, TSP and FPTAS, then linear programming duality and LP rounding."
 ---
 
-## Approximation
+## 8.1 Approximation ratios
 
-An algorithm is an **$\alpha$-approximation** if on every instance it returns a solution within a factor $\alpha$ of the optimum (cost $\le\alpha\cdot \mathrm{OPT}$ for minimisation). The proof pattern is always: find a *lower bound* on $\mathrm{OPT}$ that is easy to compute, and show your output is at most $\alpha$ times it.
+**Definition 8.1.** For a minimisation problem, an algorithm is an *$\alpha$-approximation* if on every instance it returns a feasible solution of cost $\mathrm{ALG}\le\alpha\cdot\mathrm{OPT}$, where $\mathrm{OPT}$ is the optimal cost.
 
-**Vertex cover, factor 2.** Compute a maximal matching $M$ (greedily pick edges with no shared endpoint until none left) and output all $2|M|$ endpoints. *Feasible*: if some edge were uncovered, both of its endpoints would be unmatched and the edge could be added to $M$, contradicting maximality. *Ratio*: any cover must contain at least one endpoint of each matching edge, and matching edges are disjoint, so $\mathrm{OPT}\ge|M|$. Hence $\mathrm{ALG}=2|M|\le2\,\mathrm{OPT}$.
+**Proof pattern.** Since $\mathrm{OPT}$ is unknown, an approximation guarantee is proved by identifying a quantity $\mathrm{LB}$ that is easy to relate to the output and satisfies $\mathrm{LB}\le\mathrm{OPT}$, then showing $\mathrm{ALG}\le\alpha\cdot\mathrm{LB}$.
 
-Other results: **Set cover** greedy (pick the set covering most uncovered elements) is an $H_n\approx\ln n$ approximation, and that is essentially tight. **Metric TSP**: build an MST, double the edges, shortcut the Euler tour: factor 2 (Christofides improves it to 1.5). General TSP has no constant-factor approximation unless $\mathrm{P}=\mathrm{NP}$. **Knapsack** has an FPTAS.
+## 8.2 Vertex cover
+
+**Algorithm 8.2.** Compute a *maximal* matching $M$, by repeatedly selecting an edge that shares no endpoint with the edges already selected until no such edge remains. Output all $2\lvert M\rvert$ endpoints of the edges of $M$.
+
+**Theorem 8.3.** Algorithm 8.2 is a 2-approximation for minimum vertex cover.
+
+*Proof.*
+- *Feasibility.* Suppose some edge were uncovered. Then neither of its endpoints is matched, so the edge could be added to $M$, contradicting maximality.
+- *Lower bound.* Any vertex cover contains at least one endpoint of each edge of $M$. The edges of $M$ share no endpoints, so $\mathrm{OPT}\ge\lvert M\rvert$.
+- *Ratio.* $\mathrm{ALG}=2\lvert M\rvert\le2\,\mathrm{OPT}$. $\square$
+
+## 8.3 Further results
+
+- **Set cover.** The greedy algorithm, which repeatedly selects the set covering the most uncovered elements, is an $H_n\approx\ln n$ approximation. This ratio is essentially the best possible in polynomial time.
+- **Metric TSP.** Build a minimum spanning tree, double its edges, take an Euler tour and shortcut repeated vertices; the result is a 2-approximation. Christofides' algorithm improves the factor to $1.5$.
+- **General TSP** admits no constant-factor approximation unless $\mathrm{P}=\mathrm{NP}$.
+- **Knapsack** admits a fully polynomial-time approximation scheme (FPTAS).
 
 ```quiz
 type: explain
@@ -47,43 +63,61 @@ diff: 3
 tag: tsp
 ```
 
-## Linear programming
+## 8.4 Linear programming
 
-An LP: $\min c^\top x$ subject to $Ax\ge b,\ x\ge0$. The feasible set is a polyhedron; an optimum, if it exists, is attained at a vertex. The simplex method walks vertices (exponential worst case, excellent in practice); ellipsoid and interior-point methods solve LPs in polynomial time.
-
-**Duality.** The primal problem
+**Definition 8.4.** A *linear programme* (LP) in standard form is
 
 $$
-\min_x\ c^\top x\quad\text{s.t.}\quad Ax\ge b,\ x\ge0
+\min_x\ c^\top x\quad\text{subject to}\quad Ax\ge b,\ x\ge0.
 $$
 
-has the dual
+**Properties.**
+- The feasible set is a polyhedron. An optimum, if one exists, is attained at a vertex.
+- The *simplex method* moves between adjacent vertices. It has exponential worst-case running time but performs very well in practice.
+- The *ellipsoid* and *interior-point* methods solve LPs in polynomial time.
+
+## 8.5 Duality
+
+**Definition 8.5.** The *dual* of the LP in Definition 8.4 is
 
 $$
-\max_y\ b^\top y\quad\text{s.t.}\quad A^\top y\le c,\ y\ge0.
+\max_y\ b^\top y\quad\text{subject to}\quad A^\top y\le c,\ y\ge0.
 $$
 
-**Where the dual comes from.** Each dual variable $y_i\ge0$ multiplies the $i$-th primal constraint. Adding them up gives $y^\top Ax\ge y^\top b$. If $A^\top y\le c$, then for every feasible $x\ge0$,
+**Derivation.** Multiply the $i$-th primal constraint by $y_i\ge0$ and add the results, obtaining $y^\top Ax\ge y^\top b$. If moreover $A^\top y\le c$, then for every feasible $x\ge0$,
 
 $$
 c^\top x\ \ge\ y^\top Ax\ \ge\ b^\top y.
 $$
 
-So every feasible $y$ certifies a lower bound $b^\top y$ on the primal minimum, and the dual searches for the best such bound.
+Every dual-feasible $y$ thus certifies the lower bound $b^\top y$ on the primal minimum, and the dual problem seeks the best such bound.
 
-- *Weak duality* is exactly this inequality: every dual-feasible value is at most every primal-feasible value.
-- *Strong duality:* if either problem has a finite optimum, both do and the optima are equal.
+**Theorem 8.6 (weak duality).** Every dual-feasible objective value is at most every primal-feasible objective value.
 
-Max-flow and min-cut are a primal–dual pair. In approximation algorithms, a dual solution is the standard way to prove a lower bound on $\mathrm{OPT}$.
+**Theorem 8.7 (strong duality).** If either the primal or the dual has a finite optimum, then both do, and the two optimal values are equal.
 
-**LP relaxation and rounding** for vertex cover:
-1. **Integer program.** Write $x_v=1$ if vertex $v$ is in the cover and $0$ otherwise. Then the problem is $\min\sum_v x_v$ subject to $x_u+x_v\ge1$ for each edge $\{u,v\}$, with $x_v\in\{0,1\}$. This is still NP-hard.
-2. **Relax.** Allow fractional values $0\le x_v\le1$ and solve the resulting LP in polynomial time. The relaxation has more feasible solutions, so its optimum $\mathrm{LP}^*$ satisfies $\mathrm{LP}^*\le\mathrm{OPT}$.
-3. **Round.** Output $C=\{v: x_v\ge\tfrac12\}$.
-   - *Feasible:* each edge has $x_u+x_v\ge1$, so at least one endpoint has $x\ge\frac12$.
-   - *Cost:* every chosen vertex had $x_v\ge\frac12$, so $\lvert C\rvert\le2\sum_v x_v=2\,\mathrm{LP}^*\le2\,\mathrm{OPT}$.
+**Remarks.**
+- Maximum flow and minimum cut form a primal–dual pair of LPs.
+- In approximation algorithms, a dual-feasible solution is the standard means of proving a lower bound on $\mathrm{OPT}$.
 
-This is another 2-approximation.
+## 8.6 LP relaxation and rounding
+
+**Example 8.8 (vertex cover).**
+1. *Integer programme.* Let $x_v=1$ if vertex $v$ belongs to the cover and $0$ otherwise. Minimum vertex cover is
+
+   $$
+   \min\sum_v x_v\quad\text{subject to}\quad x_u+x_v\ge1\ \text{for each edge }\{u,v\},\quad x_v\in\{0,1\}.
+   $$
+
+   This problem is NP-hard.
+2. *Relaxation.* Replace $x_v\in\{0,1\}$ by $0\le x_v\le1$ and solve the resulting LP in polynomial time. The relaxation has more feasible solutions, so its optimum satisfies $\mathrm{LP}^*\le\mathrm{OPT}$.
+3. *Rounding.* Output $C=\{v: x_v\ge\tfrac12\}$.
+
+**Theorem 8.9.** The rounded set $C$ is a vertex cover with $\lvert C\rvert\le2\,\mathrm{OPT}$.
+
+*Proof.*
+- *Feasibility.* Each edge satisfies $x_u+x_v\ge1$, so at least one endpoint has $x\ge\frac12$.
+- *Cost.* Each chosen vertex has $x_v\ge\frac12$, so $\lvert C\rvert\le2\sum_v x_v=2\,\mathrm{LP}^*\le2\,\mathrm{OPT}$. $\square$
 
 ```quiz
 type: mcq

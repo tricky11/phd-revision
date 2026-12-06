@@ -4,12 +4,28 @@ subject: ml
 order: 9
 title: "Neural networks, backpropagation and a tour of deep learning"
 minutes: 40
-summary: "MLPs, why non-linear activations matter, backpropagation as the chain rule, vanishing gradients, optimisers, and short notes on CNNs, RNNs and attention."
+summary: "Multi-layer perceptrons and the role of non-linear activations, backpropagation as the chain rule, vanishing gradients, optimisers and regularisation, and an overview of CNNs, RNNs and attention."
 ---
 
-## Multi-layer perceptrons
+## 9.1 Multi-layer perceptrons
 
-A neuron computes $a=\phi(w^\top x+b)$. An MLP stacks layers: $h^{(1)}=\phi(W^{(1)}x+b^{(1)})$, $h^{(2)}=\phi(W^{(2)}h^{(1)}+b^{(2)})$, and so on. **Without a non-linear $\phi$ the whole network collapses to a single linear map** (a product of matrices is a matrix), so depth would add nothing. With a non-linearity, a network with one hidden layer can approximate any continuous function on a compact set to arbitrary accuracy (**universal approximation**), though that says nothing about how easily it is learned. Common activations: sigmoid, tanh, **ReLU** $\max(0,z)$ (cheap, does not saturate for positive inputs).
+**Definition 9.1.** A *neuron* computes $a=\phi(w^\top x+b)$, where $\phi$ is an *activation function*. A *multi-layer perceptron* (MLP) composes layers of neurons:
+
+$$
+h^{(1)}=\phi\big(W^{(1)}x+b^{(1)}\big),\qquad h^{(2)}=\phi\big(W^{(2)}h^{(1)}+b^{(2)}\big),\qquad\dots
+$$
+
+Superscripts in parentheses index layers, not powers.
+
+**The need for non-linearity.** If $\phi$ is linear, the network computes a composition of affine maps, which is itself an affine map. Additional layers then add no expressive power.
+
+**Theorem 9.2 (universal approximation).** With a suitable non-linear activation, a network with a single hidden layer of sufficient width can approximate any continuous function on a compact set to arbitrary accuracy.
+
+The theorem guarantees existence only. It says nothing about the width required or about whether gradient-based training will find such a network.
+
+**Common activations.**
+- sigmoid $\sigma(z)$ and $\tanh z$, which saturate for large $\lvert z\rvert$;
+- the *rectified linear unit* $\mathrm{ReLU}(z)=\max(0,z)$, which is cheap to compute and does not saturate for positive inputs.
 
 ```quiz
 type: tf
@@ -32,16 +48,21 @@ diff: 1
 tag: activations
 ```
 
-## Backpropagation
+## 9.2 Backpropagation
 
-Training minimises a loss $\mathcal L$ with (stochastic) gradient descent. **Backpropagation** is the chain rule organised efficiently: a **forward pass** stores each layer's pre-activations $z^{(l)}$ and activations $a^{(l)}$; a **backward pass** propagates the error signal $\delta^{(l)}=\partial\mathcal L/\partial z^{(l)}$ from the output backwards, reusing earlier results, so the whole gradient costs about two forward passes.
+Training minimises a loss $\mathcal L$ by (stochastic) gradient descent, which requires the gradient of $\mathcal L$ with respect to every weight. *Backpropagation* computes all of these gradients by the chain rule, organised so that intermediate results are reused.
+- The *forward pass* computes and stores each layer's pre-activations and activations.
+- The *backward pass* propagates error signals from the output towards the input.
 
-**Notation.** Superscripts in parentheses label layers ($W^{(2)}$ is the weight matrix of layer 2), not powers. For layer $l$:
-- the pre-activation is $z^{(l)}=W^{(l)}a^{(l-1)}$ (biases omitted for brevity);
-- the activation is $a^{(l)}=\phi(z^{(l)})$, with $a^{(0)}=x$ the input;
-- $\odot$ is elementwise multiplication.
+The full gradient costs roughly as much as two forward passes.
 
-**A two-layer example.** Take the network
+**Notation.** For layer $l$:
+- the *pre-activation* is $z^{(l)}=W^{(l)}a^{(l-1)}$ (biases omitted for brevity);
+- the *activation* is $a^{(l)}=\phi(z^{(l)})$, with $a^{(0)}=x$ the input;
+- the *error signal* is $\delta^{(l)}=\partial\mathcal L/\partial z^{(l)}$;
+- $\odot$ denotes elementwise multiplication.
+
+**Example 9.3 (two-layer network).** Consider
 
 $$
 z^{(1)}=W^{(1)}x,\quad a^{(1)}=\phi(z^{(1)}),\quad z^{(2)}=W^{(2)}a^{(1)},\quad \hat y=\sigma(z^{(2)}),
@@ -59,12 +80,16 @@ $$
 \frac{\partial\mathcal L}{\partial W^{(l)}}=\delta^{(l)}\,a^{(l-1)\top}.
 $$
 
-**Where each piece comes from.**
-- **Output layer.** The sigmoid's derivative $\hat y(1-\hat y)$ cancels against the derivative of the cross-entropy, leaving just $\hat y-y$.
-- **Hidden layer.** $z^{(2)}$ depends on $a^{(1)}$ through $W^{(2)}$, so by the chain rule the error flows back through $W^{(2)\top}$, then through the activation, which multiplies by $\phi'(z^{(1)})$.
-- **Weights.** $z^{(l)}_j=\sum_k W^{(l)}_{jk}a^{(l-1)}_k$, so $\partial z^{(l)}_j/\partial W^{(l)}_{jk}=a^{(l-1)}_k$. The gradient for the weight from unit $k$ to unit $j$ is therefore $\delta^{(l)}_j\,a^{(l-1)}_k$: the error at its output times the activation at its input. The outer product $\delta^{(l)}a^{(l-1)\top}$ collects these for all $j,k$.
+**Derivation of each term.**
+- *Output layer.* The sigmoid derivative $\hat y(1-\hat y)$ cancels against the derivative of the cross-entropy, leaving $\hat y-y$.
+- *Hidden layer.* $z^{(2)}$ depends on $a^{(1)}$ through $W^{(2)}$, so by the chain rule the error passes back through $W^{(2)\top}$. Passing back through the activation multiplies it elementwise by $\phi'(z^{(1)})$.
+- *Weights.* Since $z^{(l)}_j=\sum_k W^{(l)}_{jk}a^{(l-1)}_k$, we have $\partial z^{(l)}_j/\partial W^{(l)}_{jk}=a^{(l-1)}_k$. The gradient for the weight from unit $k$ to unit $j$ is therefore $\delta^{(l)}_j\,a^{(l-1)}_k$: the error at its output times the activation at its input. The outer product $\delta^{(l)}a^{(l-1)\top}$ collects these for all $j$ and $k$.
 
-So each layer's $\delta$ is the next layer's $\delta$ multiplied back by the transposed weights and the local derivative.
+**General rule.** Each layer's error signal is the next layer's error signal multiplied by the transposed weights and then by the local derivative of the activation:
+
+$$
+\delta^{(l)}=\big(W^{(l+1)\top}\delta^{(l+1)}\big)\odot\phi'(z^{(l)}).
+$$
 
 ```quiz
 type: order
@@ -102,12 +127,30 @@ diff: 3
 tag: backprop
 ```
 
-## Training issues and a tour of deep learning
+## 9.3 Training deep networks
 
-- **Vanishing/exploding gradients**: products of many small ($\sigma'\le\frac14$) or large factors. Remedies: ReLU, careful initialisation (Xavier/He), normalisation layers, residual connections, gradient clipping.
-- **Optimisers**: SGD with mini-batches; momentum; Adam (per-parameter adaptive step from running means of the gradient and its square).
-- **Regularisation**: weight decay ($L_2$), dropout (randomly zero activations; approximates an ensemble), early stopping, data augmentation.
-- **CNNs**: convolution with shared filters (weight sharing, translation equivariance) for images. **RNN/LSTM**: recurrence over sequences, gated cells to cope with vanishing gradients. **Transformers**: self-attention lets every position weigh every other, parallelisable, now standard for sequences.
+**Vanishing and exploding gradients.** By the general rule of Section 9.2, the gradient at an early layer is a product of many factors, one per layer. If these are small (for the sigmoid, $\sigma'\le\tfrac14$) the gradient vanishes; if large, it explodes. Standard remedies are:
+- ReLU activations;
+- careful initialisation (Xavier or He);
+- normalisation layers;
+- residual connections;
+- gradient clipping.
+
+**Optimisers.**
+- *Mini-batch SGD:* gradient steps estimated from small random batches.
+- *Momentum:* steps follow a running average of past gradients.
+- *Adam:* per-parameter adaptive step sizes, computed from running means of the gradient and of its square.
+
+**Regularisation.**
+- *Weight decay:* an $L_2$ penalty on the weights.
+- *Dropout:* activations are zeroed at random during training; this approximates averaging an ensemble of sub-networks.
+- *Early stopping* and *data augmentation*.
+
+## 9.4 Architectures
+
+- *Convolutional networks* (CNNs) apply shared filters across positions. Weight sharing gives translation equivariance and suits images.
+- *Recurrent networks* (RNNs) apply the same cell along a sequence. Gated cells such as the *LSTM* mitigate vanishing gradients over long sequences.
+- *Transformers* use *self-attention*, in which every position computes a weighted combination of all positions. Their computation parallelises across the sequence, and they are now the standard architecture for sequence data.
 
 ```quiz
 type: numeric

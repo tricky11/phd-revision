@@ -4,12 +4,22 @@ subject: algorithms
 order: 10
 title: "Interview drill: design, proofs and finance-flavoured problems"
 minutes: 40
-summary: "Oral questions a research interviewer might ask, including proof templates and problems from your quant background."
+summary: "Oral review questions on algorithm design and proof, including problems drawn from quantitative finance, each with a model answer and a rubric."
 ---
 
-## How to answer a design question out loud
+## 10.1 Structure of an algorithm-design answer
 
-1. Restate the problem and the input size. 2. Give a brute force and its cost. 3. Name the structure (greedy, DP, divide and conquer, flow). 4. State the algorithm and its cost. 5. Give the key correctness argument in two sentences. 6. Mention a limitation or an improvement.
+A complete oral answer to an algorithm-design question normally covers six points, in order:
+1. A restatement of the problem, including the input size.
+2. A brute-force solution and its cost.
+3. The applicable technique: greedy, dynamic programming, divide and conquer, network flow, or another.
+4. The algorithm and its running time.
+5. The key correctness argument, in two or three sentences.
+6. A limitation of the solution or a possible improvement.
+
+## 10.2 Oral review questions
+
+Each question below should be answered aloud before the model answer is consulted; the rubric lists the points a complete answer covers.
 
 ```quiz
 type: explain

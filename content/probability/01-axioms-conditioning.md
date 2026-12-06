@@ -4,19 +4,31 @@ subject: probability
 order: 1
 title: "Axioms, conditioning, Bayes, independence"
 minutes: 25
-summary: "The foundations: axioms, conditional probability, total probability, Bayes' rule and what independence really means."
+summary: "Probability spaces and the Kolmogorov axioms, their elementary consequences, conditional probability, the law of total probability, Bayes' rule, and independence of events."
 ---
 
-## The axioms and what follows
+## 1.1 Probability spaces and the axioms
 
-A probability model is a sample space $\Omega$, a collection of events, and a function $P$ with three axioms: $P(A)\ge 0$; $P(\Omega)=1$; and for disjoint events $P(\bigcup_i A_i)=\sum_i P(A_i)$ (countable additivity).
+**Definition 1.1 (probability space).** A *probability space* consists of:
+- a *sample space* $\Omega$, the set of all possible outcomes;
+- a collection of subsets of $\Omega$ called *events*;
+- a *probability measure* $P$, which assigns a number to each event.
 
-Everything else is a consequence:
+**The Kolmogorov axioms.** $P$ satisfies:
+1. *Non-negativity:* $P(A)\ge 0$ for every event $A$.
+2. *Normalisation:* $P(\Omega)=1$.
+3. *Countable additivity:* if $A_1,A_2,\dots$ are pairwise disjoint, then $P\big(\bigcup_i A_i\big)=\sum_i P(A_i)$.
 
-- $P(A^c)=1-P(A)$ and $P(\emptyset)=0$.
-- Monotonicity: $A\subseteq B \Rightarrow P(A)\le P(B)$.
-- Inclusion–exclusion: $P(A\cup B)=P(A)+P(B)-P(A\cap B)$.
-- Union bound: $P(\bigcup_i A_i)\le\sum_i P(A_i)$ (no independence needed).
+**Proposition 1.2 (elementary consequences).** For all events $A$, $B$ and $A_1,A_2,\dots$:
+- $P(A^c)=1-P(A)$, and $P(\emptyset)=0$.
+- *Monotonicity:* if $A\subseteq B$, then $P(A)\le P(B)$.
+- *Inclusion–exclusion:* $P(A\cup B)=P(A)+P(B)-P(A\cap B)$.
+- *Union bound (Boole's inequality):* $P\big(\bigcup_i A_i\big)\le\sum_i P(A_i)$. No independence assumption is needed.
+
+*Proof sketch.* Each identity follows from additivity applied to a disjoint decomposition.
+- $\Omega=A\cup A^c$ gives the complement rule.
+- $B=A\cup(B\setminus A)$ gives monotonicity.
+- $A\cup B=A\cup(B\setminus A)$, together with $B=(A\cap B)\cup(B\setminus A)$, gives inclusion–exclusion. $\square$
 
 ```quiz
 type: mcq
@@ -50,35 +62,56 @@ diff: 1
 tag: axioms
 ```
 
-## Conditional probability, total probability, Bayes
+## 1.2 Conditional probability
 
-For $P(B)>0$: $P(A\mid B)=\dfrac{P(A\cap B)}{P(B)}$. Conditioning restricts the sample space to $B$ and renormalises. We are told $B$ happened, so outcomes outside $B$ are impossible. Of what is left, the fraction where $A$ also happens is $P(A\cap B)/P(B)$. Rearranged, this is the multiplication rule $P(A\cap B)=P(A\mid B)P(B)$.
-
-If $B_1,\dots,B_k$ partition $\Omega$ (they are disjoint and together cover every outcome, like "sick" and "healthy"), then the **law of total probability** says $P(A)=\sum_i P(A\mid B_i)P(B_i)$, and **Bayes' rule** says
+**Definition 1.3.** For events $A$, $B$ with $P(B)>0$, the *conditional probability of $A$ given $B$* is
 
 $$
-P(B_j\mid A)=\frac{P(A\mid B_j)P(B_j)}{\sum_i P(A\mid B_i)P(B_i)}.
+P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
 $$
 
-**What the pieces mean.**
-- $P(B_j)$ is the **prior**: how plausible the explanation $B_j$ was before seeing the evidence $A$.
-- $P(A\mid B_j)$ is the **likelihood**: how well $B_j$ predicts the evidence.
-- $P(B_j\mid A)$ is the **posterior**.
-- The denominator is $P(A)$, from total probability. It just rescales so the posteriors add to 1.
+Conditioning on $B$ restricts the sample space to $B$ and renormalises. Outcomes outside $B$ receive probability zero, and the conditional probability of $A$ is the proportion of $B$'s probability that lies in $A$.
 
-In words: posterior $\propto$ likelihood $\times$ prior.
+Rearranging the definition gives the *multiplication rule*
 
-Worked example: a disease has prevalence 1%. A test is positive for 99% of the sick and for 5% of the healthy. Then
+$$
+P(A\cap B)=P(A\mid B)\,P(B).
+$$
+
+## 1.3 Total probability and Bayes' rule
+
+A collection $B_1,\dots,B_k$ of events is a *partition* of $\Omega$ if the events are pairwise disjoint and $\bigcup_i B_i=\Omega$.
+
+**Theorem 1.4 (law of total probability).** If $B_1,\dots,B_k$ partition $\Omega$ and each $P(B_i)>0$, then
+
+$$
+P(A)=\sum_{i=1}^k P(A\mid B_i)\,P(B_i).
+$$
+
+**Theorem 1.5 (Bayes' rule).** Under the same assumptions, and if $P(A)>0$,
+
+$$
+P(B_j\mid A)=\frac{P(A\mid B_j)\,P(B_j)}{\sum_{i=1}^k P(A\mid B_i)\,P(B_i)}.
+$$
+
+**Terminology.**
+- $P(B_j)$ is the *prior* probability of $B_j$.
+- $P(A\mid B_j)$ is the *likelihood* of the evidence $A$ under $B_j$.
+- $P(B_j\mid A)$ is the *posterior* probability.
+
+The denominator equals $P(A)$ by Theorem 1.4 and serves only to normalise. In short: posterior $\propto$ likelihood $\times$ prior.
+
+**Example 1.6 (diagnostic testing).** A disease has prevalence $0.01$. A test is positive with probability $0.99$ for a diseased person (the *sensitivity*), and with probability $0.05$ for a healthy person (the *false-positive rate*). Then
 
 $$
 P(+)=0.99\cdot0.01+0.05\cdot0.99=0.0594,\qquad P(\text{sick}\mid +)=\frac{0.0099}{0.0594}\approx 0.167.
 $$
 
-**The same calculation with counts**, which is the easiest way to explain it out loud. Out of 10,000 people:
-- 100 are sick, and 99 of them test positive.
-- 9,900 are healthy, and 5% of them, 495, test positive anyway.
+The same computation can be phrased in natural frequencies. In a population of 10,000:
+- 100 people are diseased, of whom 99 test positive;
+- 9,900 are healthy, of whom 495 test positive.
 
-Of the $99+495=594$ positives only 99 are sick, about one in six. A positive test is mostly a false alarm because the healthy group is so much larger.
+Only 99 of the 594 positives are diseased. The posterior is small because the healthy group, and hence the number of false positives, is large compared with the diseased group. This is the *base-rate effect*.
 
 ```quiz
 type: numeric
@@ -112,13 +145,28 @@ diff: 2
 tag: conditioning
 ```
 
-## Independence
+## 1.4 Independence
 
-Events are **independent** if $P(A\cap B)=P(A)P(B)$, equivalently $P(A\mid B)=P(A)$ when $P(B)>0$. Three or more events are **mutually independent** if every sub-collection factorises; pairwise independence is weaker. Events can be **conditionally independent** given $C$ ($P(A\cap B\mid C)=P(A\mid C)P(B\mid C)$) without being independent, and vice versa.
+**Definition 1.7.** Events $A$ and $B$ are *independent* if $P(A\cap B)=P(A)\,P(B)$. When $P(B)>0$ this is equivalent to $P(A\mid B)=P(A)$: knowing that $B$ occurred does not change the probability of $A$.
 
-Classic traps: disjoint events with positive probabilities are never independent (the intersection is empty, so the product rule fails), and independence is not about causation.
+**Definition 1.8.** Events $A_1,\dots,A_n$ are *mutually independent* if
 
-Example of pairwise-but-not-mutual: toss two fair coins; let $A$ = first is heads, $B$ = second is heads, $C$ = both tosses agree. Each event has probability $\tfrac12$ and each pair is independent: $P(A\cap B)=P(A\cap C)=P(B\cap C)=\tfrac14=\tfrac12\cdot\tfrac12$. Yet $A\cap B$ forces $C$, so $P(A\cap B\cap C)=\tfrac14\ne\tfrac18$. Knowing two of the events determines the third.
+$$
+P\Big(\bigcap_{i\in S}A_i\Big)=\prod_{i\in S}P(A_i)\quad\text{for every subset } S\subseteq\{1,\dots,n\}.
+$$
+
+They are *pairwise independent* if this holds for every subset $S$ with two elements. Pairwise independence is strictly weaker than mutual independence.
+
+**Definition 1.9.** $A$ and $B$ are *conditionally independent given $C$* if $P(A\cap B\mid C)=P(A\mid C)\,P(B\mid C)$. Conditional independence neither implies nor is implied by independence.
+
+**Remarks.**
+- *Disjoint events are dependent.* If $A$ and $B$ are disjoint with $P(A),P(B)>0$, then $P(A\cap B)=0\ne P(A)\,P(B)$. Occurrence of one excludes the other.
+- *Independence is not causation.* Independence is a property of the probability measure, not of any causal mechanism.
+
+**Example 1.10 (pairwise but not mutually independent).** Toss two fair coins independently. Let $A$ be the event that the first coin shows heads, $B$ that the second shows heads, and $C$ that the two coins agree.
+- Each event has probability $\tfrac12$.
+- Each pair is independent: $P(A\cap B)=P(A\cap C)=P(B\cap C)=\tfrac14$.
+- However $A\cap B\subseteq C$, so $P(A\cap B\cap C)=\tfrac14\ne\tfrac18$. Any two of the events determine the third.
 
 ```quiz
 type: tf

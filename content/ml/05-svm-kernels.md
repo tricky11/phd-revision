@@ -4,38 +4,46 @@ subject: ml
 order: 5
 title: "Support vector machines and kernels"
 minutes: 30
-summary: "Maximum margin, hinge loss, support vectors, the dual, and the kernel trick."
+summary: "The maximum-margin classifier, soft margins and the hinge loss, the dual problem and support vectors, and the kernel trick."
 ---
 
-## Maximum-margin classification
+## 5.1 Maximum-margin classification
 
-**Setting.** Labels are $y_i\in\{-1,+1\}$ and the classifier is $\mathrm{sign}\big(f(x)\big)$ with $f(x)=w^\top x+b$. The decision boundary is the hyperplane $w^\top x+b=0$.
+**Setting.** Labels are $y_i\in\{-1,+1\}$. The classifier is $\mathrm{sign}\big(f(x)\big)$ with $f(x)=w^\top x+b$, and its decision boundary is the hyperplane $w^\top x+b=0$.
 
-**The idea.** If the data can be separated, many hyperplanes do it. The SVM picks the one that stays as far as possible from the closest training points. This is the most robust choice: small perturbations of the points will not flip their predicted labels.
+When the data are linearly separable, infinitely many hyperplanes separate them. The support vector machine (SVM) selects the hyperplane farthest from the nearest training points. Under this choice, small perturbations of the points do not change their predicted labels.
 
-**Computing the margin.**
-1. The distance from a point $x_i$ to the hyperplane is $\lvert w^\top x_i+b\rvert/\|w\|$.
-2. Rescaling $w$ and $b$ by the same constant does not move the hyperplane, so we may choose the scale where the closest points satisfy $y_i(w^\top x_i+b)=1$.
-3. Their distance is then $1/\|w\|$, and the gap between the two parallel hyperplanes $w^\top x+b=\pm1$ is $2/\|w\|$.
+**Derivation of the margin.**
+1. The distance from $x_i$ to the hyperplane is $\lvert w^\top x_i+b\rvert/\|w\|$.
+2. Multiplying $w$ and $b$ by a common positive constant leaves the hyperplane unchanged. The scale can therefore be fixed so that the nearest points satisfy $y_i(w^\top x_i+b)=1$.
+3. Under this normalisation the nearest points lie at distance $1/\|w\|$. The *margin*, the gap between the parallel hyperplanes $w^\top x+b=\pm1$, equals $2/\|w\|$.
 
-So maximising the margin is the same as minimising $\|w\|$. This gives the **hard-margin SVM**:
+Maximising the margin is thus equivalent to minimising $\|w\|$.
+
+**Definition 5.1.** The *hard-margin SVM* solves
 
 $$
 \min_{w,b}\ \tfrac12\|w\|^2\quad\text{subject to}\quad y_i(w^\top x_i+b)\ge1\ \text{ for all } i.
 $$
 
-It is a convex quadratic programme. A large margin acts as regularisation and generalises better.
+This is a convex quadratic programme. A large margin acts as a form of regularisation.
 
-**Soft margin.** Real data are rarely separable, so we allow violations. A slack variable $\xi_i\ge0$ measures how far point $i$ falls inside the margin or on the wrong side:
+## 5.2 Soft margins and the hinge loss
+
+Real data are seldom separable, so margin violations are permitted at a cost. The slack variable $\xi_i\ge0$ measures how far point $i$ lies inside the margin or on the wrong side of the boundary.
+
+**Definition 5.2.** The *soft-margin SVM* solves
 
 $$
 \min_{w,b,\xi}\ \tfrac12\|w\|^2+C\sum_{i=1}^n\xi_i\quad\text{subject to}\quad y_i(w^\top x_i+b)\ge1-\xi_i,\ \ \xi_i\ge0.
 $$
 
-At the optimum $\xi_i=\max\big(0,\,1-y_if(x_i)\big)$, which is the **hinge loss**. So the soft-margin SVM is hinge loss plus an $L_2$ penalty on $w$.
-- The quantity $y_if(x_i)$ is positive when the prediction is correct, and at least 1 when the point is correct with room to spare.
-- **Large $C$** makes violations expensive: a narrow margin, low bias and high variance.
-- **Small $C$** gives a wider margin and more regularisation.
+**Proposition 5.3.** At the optimum, $\xi_i=\max\big(0,\,1-y_if(x_i)\big)$, the *hinge loss* of point $i$. The soft-margin SVM is therefore equivalent to minimising hinge loss plus an $L_2$ penalty on $w$.
+
+**Remarks.**
+- The quantity $y_if(x_i)$ is positive exactly when the prediction is correct. It is at least $1$ when the point is correct and outside the margin, in which case the hinge loss is zero.
+- A *large* $C$ makes violations expensive and produces a narrow margin: low bias, high variance.
+- A *small* $C$ produces a wider margin and stronger regularisation.
 
 ```quiz
 type: mcq
@@ -71,27 +79,36 @@ diff: 1
 tag: hinge
 ```
 
-## Dual form, support vectors and the kernel trick
+## 5.3 The dual problem and support vectors
 
-**The dual.** Attach a Lagrange multiplier $\alpha_i\ge0$ to each constraint $y_i(w^\top x_i+b)\ge1-\xi_i$. Eliminating $w$, $b$ and $\xi$ gives an equivalent problem in the $\alpha_i$ alone:
+Attach a Lagrange multiplier $\alpha_i\ge0$ to each constraint $y_i(w^\top x_i+b)\ge1-\xi_i$. Eliminating $w$, $b$ and $\xi$ yields an equivalent problem in the $\alpha_i$ alone.
+
+**Theorem 5.4 (SVM dual).** The soft-margin SVM is equivalent to
 
 $$
 \max_{\alpha}\ \sum_{i=1}^n\alpha_i-\frac12\sum_{i=1}^n\sum_{j=1}^n\alpha_i\alpha_j\,y_iy_j\,x_i^\top x_j\quad\text{subject to}\quad 0\le\alpha_i\le C,\ \ \sum_{i=1}^n\alpha_iy_i=0.
 $$
 
-**Reading the solution.**
-- The weights are a weighted sum of training points: $w=\sum_i\alpha_iy_ix_i$.
-- $\alpha_i$ is how hard point $i$ pushes on the boundary. Points comfortably on the right side have $\alpha_i=0$ and do not matter at all.
-- The points with $\alpha_i>0$ are the **support vectors**, lying on or inside the margin.
-- The prediction is $\mathrm{sign}\big(\sum_i\alpha_iy_i\,x_i^\top x+b\big)$.
+**Interpretation of the solution.**
+- The weight vector is a weighted sum of training points: $w=\sum_i\alpha_iy_ix_i$.
+- $\alpha_i$ measures how strongly point $i$ constrains the boundary. Points strictly outside the margin have $\alpha_i=0$ and do not affect the solution.
+- Predictions take the form $\mathrm{sign}\big(\sum_i\alpha_iy_i\,x_i^\top x+b\big)$.
 
-Both training and prediction touch the data **only through inner products** $x_i^\top x_j$.
+**Definition 5.5.** The training points with $\alpha_i>0$ are the *support vectors*. They lie on or inside the margin, and the solution depends on them alone.
 
-**Kernel trick.** Map each point through a feature map $\phi$ into a richer space, for example all degree-2 products of the coordinates. A linear separator there is a curved boundary in the original space. Because only inner products are needed, we can replace $x_i^\top x_j$ by a **kernel** $k(x_i,x_j)=\phi(x_i)^\top\phi(x_j)$ that computes that inner product directly, without ever forming $\phi(x)$.
-- **Polynomial kernel** $k(x,z)=(x^\top z+1)^p$: all monomials up to degree $p$.
-- **RBF (Gaussian) kernel** $k(x,z)=\exp(-\gamma\|x-z\|^2)$: an infinite-dimensional feature space. It acts like a similarity that decays with distance, and a larger $\gamma$ gives more local, wigglier boundaries.
+Both training and prediction depend on the data only through inner products $x_i^\top x_j$.
 
-A function is a valid (Mercer) kernel iff every Gram matrix $K_{ij}=k(x_i,x_j)$ it produces is positive semi-definite. That keeps the dual a convex problem.
+## 5.4 The kernel trick
+
+Let $\phi$ be a feature map into a richer space, for example the space of all degree-2 products of the coordinates. A linear separator in that space corresponds to a curved boundary in the original space.
+
+**Definition 5.6.** A *kernel* is a function $k(x,z)=\phi(x)^\top\phi(z)$. Since the dual requires only inner products, replacing $x_i^\top x_j$ by $k(x_i,x_j)$ trains a linear SVM in the feature space without ever computing $\phi(x)$. This substitution is the *kernel trick*.
+
+**Standard kernels.**
+- *Polynomial kernel* $k(x,z)=(x^\top z+1)^p$. Its feature space consists of all monomials up to degree $p$.
+- *RBF (Gaussian) kernel* $k(x,z)=\exp(-\gamma\|x-z\|^2)$. Its feature space is infinite-dimensional. The kernel behaves as a similarity that decays with distance, and a larger $\gamma$ produces more local, more irregular boundaries.
+
+**Theorem 5.7 (Mercer's condition).** A symmetric function $k$ is a valid kernel if and only if every Gram matrix $K_{ij}=k(x_i,x_j)$ it produces is positive semi-definite. This condition keeps the dual a convex problem.
 
 ```quiz
 type: mcq

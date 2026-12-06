@@ -4,34 +4,48 @@ subject: ml
 order: 8
 title: "Principal component analysis"
 minutes: 30
-summary: "Derive the first principal component as the top eigenvector of the covariance, connect it to the SVD, and use variance explained."
+summary: "The first principal component as the leading eigenvector of the covariance matrix, the connection with the singular value decomposition, and variance explained."
 ---
 
-## Derivation
+## 8.1 Setting
 
-**Goal.** Data in $d$ dimensions often vary mostly along a few directions. PCA finds those directions so we can describe each point with $k\ll d$ numbers while losing as little as possible.
+Data in $d$ dimensions frequently vary mainly along a few directions. *Principal component analysis* (PCA) identifies those directions, so that each point can be described by $k\ll d$ coordinates with minimal loss of information.
 
-**Setup.** Centre the data so each column of $X\in\mathbb R^{n\times d}$ has mean zero; row $i$ is the point $x_i^\top$. The sample covariance matrix is $S=\frac1nX^\top X$, a $d\times d$ symmetric matrix with $S_{jl}$ the covariance of features $j$ and $l$. (Some texts divide by $n-1$; it does not change the directions.)
+**Notation.**
+- The data matrix $X\in\mathbb R^{n\times d}$ has $i$-th row $x_i^\top$ and is *centred*: each column has mean zero.
+- The sample covariance matrix is $S=\frac1nX^\top X$. It is a $d\times d$ symmetric matrix whose entry $S_{jl}$ is the covariance of features $j$ and $l$. (Dividing by $n-1$ instead of $n$ does not change the directions.)
 
-**Variance along a direction.** For a unit vector $w$, each point's coordinate along $w$ is $w^\top x_i$. These have mean zero, so their variance is
+**Lemma 8.1 (variance along a direction).** For a unit vector $w$, the coordinates $w^\top x_i$ of the points along $w$ have mean zero and variance
 
 $$
 \frac1n\sum_{i=1}^n(w^\top x_i)^2=\frac1n\,w^\top X^\top Xw=w^\top Sw.
 $$
 
-**First principal component.** Maximise $w^\top Sw$ subject to $\|w\|=1$. The constraint matters, because without it we could make the variance as large as we like by scaling $w$.
-- Form the Lagrangian $w^\top Sw-\lambda(w^\top w-1)$.
-- Its gradient is $2Sw-2\lambda w$, which is zero when $Sw=\lambda w$. So $w$ must be an **eigenvector** of $S$.
-- For such a $w$, the variance is $w^\top Sw=\lambda\,w^\top w=\lambda$, the eigenvalue.
-- To maximise the variance, choose the eigenvector with the **largest eigenvalue**.
+## 8.2 Derivation of the principal components
 
-**Further components.** The next components are the next eigenvectors, in decreasing order of eigenvalue $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_d\ge0$. They are mutually orthogonal because $S$ is symmetric.
+**Definition 8.2.** The *first principal component* is the unit vector $w$ that maximises $w^\top Sw$. The constraint $\|w\|=1$ is essential: without it the variance could be made arbitrarily large by scaling $w$.
 
-**Reconstruction.** Keeping the top $k$ components gives the best rank-$k$ linear approximation of the data: it minimises the squared reconstruction error, and that error equals $n$ times the sum of the discarded eigenvalues, $n\sum_{i=k+1}^d\lambda_i$.
+**Theorem 8.3.** The first principal component is an eigenvector of $S$ with the largest eigenvalue, and the variance along it equals that eigenvalue.
 
-**Variance explained** by the first $k$ components is $\sum_{i=1}^k\lambda_i\big/\sum_{i=1}^d\lambda_i$.
+*Proof.* Form the Lagrangian $w^\top Sw-\lambda(w^\top w-1)$. Its gradient $2Sw-2\lambda w$ vanishes exactly when
 
-*Example:* $S=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ has eigenvalues 3 and 1, with eigenvectors $\tfrac{1}{\sqrt2}(1,1)$ and $\tfrac1{\sqrt2}(1,-1)$. The two features move together, so the first component is their normalised sum and explains $3/4$ of the variance.
+$$
+Sw=\lambda w,
+$$
+
+so a constrained maximiser is an eigenvector of $S$. For such $w$ the variance is $w^\top Sw=\lambda\,w^\top w=\lambda$. The maximum is therefore attained at an eigenvector with the largest eigenvalue. $\square$
+
+**Subsequent components.** Order the eigenvalues as $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_d\ge0$. The $j$-th principal component is the eigenvector for $\lambda_j$. Because $S$ is symmetric, the components are mutually orthogonal.
+
+**Proposition 8.4 (optimal reconstruction).** Projecting onto the top $k$ components gives the best rank-$k$ linear approximation of the data in squared error. The minimal reconstruction error is $n\sum_{i=k+1}^d\lambda_i$, that is, $n$ times the sum of the discarded eigenvalues.
+
+**Definition 8.5.** The *proportion of variance explained* by the first $k$ components is
+
+$$
+\frac{\sum_{i=1}^k\lambda_i}{\sum_{i=1}^d\lambda_i}.
+$$
+
+**Example 8.6.** The matrix $S=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ has eigenvalues $3$ and $1$, with eigenvectors $\tfrac{1}{\sqrt2}(1,1)$ and $\tfrac1{\sqrt2}(1,-1)$. The two features are positively correlated, so the first component is their normalised sum. It explains $3/4$ of the variance.
 
 ```quiz
 type: fill
@@ -64,15 +78,24 @@ diff: 3
 tag: pca
 ```
 
-## PCA via the SVD, practical points
+## 8.3 Computation by the singular value decomposition
 
-Write the SVD of the centred data as $X=U\Sigma V^\top$:
-- $U$ ($n\times d$) and $V$ ($d\times d$) have orthonormal columns.
-- $\Sigma=\mathrm{diag}(\sigma_1,\dots,\sigma_d)$ holds the singular values. In this section $\Sigma$ means the singular-value matrix, not a covariance.
+Write the singular value decomposition of the centred data as $X=U\Sigma V^\top$, where
+- $U$ ($n\times d$) and $V$ ($d\times d$) have orthonormal columns;
+- $\Sigma=\mathrm{diag}(\sigma_1,\dots,\sigma_d)$ contains the singular values. In this section $\Sigma$ denotes this matrix, not a covariance.
 
-Then $X^\top X=V\Sigma U^\top U\Sigma V^\top=V\Sigma^2V^\top$, which is an eigen-decomposition. So the **principal directions are the columns of $V$**, and the eigenvalues of $S$ are $\lambda_i=\sigma_i^2/n$. The principal-component scores are $XV=U\Sigma$. Computing via the SVD is numerically stable and avoids forming $X^\top X$.
+**Proposition 8.7.** The principal directions are the columns of $V$, and the eigenvalues of $S$ are $\lambda_i=\sigma_i^2/n$. The principal-component scores are $XV=U\Sigma$.
 
-Practical points: always **centre**; **scale** features if they have different units (otherwise large-variance features dominate); PCA is linear, unsupervised and finds directions of high variance, which are not necessarily the most predictive. In finance the first three components of the yield curve are famously *level, slope and curvature*, and PCA of a return covariance matrix gives a market factor and a few sector factors.
+*Proof.* $X^\top X=V\Sigma U^\top U\Sigma V^\top=V\Sigma^2V^\top$, which is an eigen-decomposition of $X^\top X=nS$. $\square$
+
+The SVD route is numerically more stable than forming $X^\top X$ and diagonalising it.
+
+## 8.4 Practical considerations
+
+- *Centring* is required; without it the first component points towards the mean.
+- *Scaling.* Features measured in different units should be standardised, since otherwise those with large variance dominate.
+- *Scope.* PCA is linear and unsupervised. It finds directions of high variance, which need not be the directions most predictive of a target.
+- *Applications in finance.* The first three principal components of yield-curve changes are conventionally interpreted as *level*, *slope* and *curvature*. PCA of a covariance matrix of asset returns typically yields a market factor followed by a few sector factors.
 
 ```quiz
 type: mcq
